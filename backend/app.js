@@ -8,7 +8,6 @@ require('./jobs/inactividadCron');
 // Dependencias principales del servidor
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
 
 // Routers de cada entidad de la aplicación
 const authRouter = require('./routes/auth');
@@ -17,14 +16,14 @@ const partidasRouter = require('./routes/partidas');
 const estadisticasRouter = require('./routes/estadisticas');
 const refranesRouter = require('./routes/refranes');
 const intrusosRouter = require('./routes/intrusos');
+const informesRouter = require('./routes/informes');
 
 // Instancia principal de la aplicación Express
 const app = express();
 
-// Middlewares globales: habilitan CORS, lectura de JSON y servicio de PDFs
+// Middlewares globales: habilitan CORS y lectura de JSON
 app.use(cors());
 app.use(express.json());
-app.use('/informes', express.static(path.join(__dirname, 'public/informes')));
 
 // Registro de rutas agrupadas por entidad
 app.use('/auth', authRouter);
@@ -33,6 +32,7 @@ app.use('/partidas', partidasRouter);
 app.use('/estadisticas', estadisticasRouter);
 app.use('/refranes', refranesRouter);
 app.use('/intrusos', intrusosRouter);
+app.use('/informes', informesRouter);   // informes enlazados en los correos (token aleatorio)
 
 // Puerto de escucha y servicio de envío de correos
 const PORT = process.env.PORT || 3000;

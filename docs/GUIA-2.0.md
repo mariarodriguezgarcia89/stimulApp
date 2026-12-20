@@ -31,7 +31,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Formularios: fechas válidas y botón deshabilitado mientras se envía
 
 ## Fase 2 · Backend listo para producción
-- [ ] Informes privados: fuera de la carpeta pública, nombres no predecibles y escape del HTML
+- [x] Informes privados: fuera de la carpeta pública, nombres no predecibles y escape del HTML
 - [ ] Quitar `/test-informe` y `/test-inactividad`, o protegerlos solo para desarrollo
 - [ ] `express-rate-limit` en login, registro y check-email
 - [ ] CORS restringido al dominio de la app y `helmet`
