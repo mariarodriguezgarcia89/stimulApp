@@ -9,15 +9,17 @@ import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import EstadoCarga from '@/components/EstadoCarga.vue'
 import fondoIntruso from '@/assets/fondo-intruso.png'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesIntrusoFacil, instruccionesIntrusoDificil, elementosTableroIntruso } from '@/utils/mensajes.js'
 
-const { finalizarPartida, puntuacionHistorica } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
 const intrusos = ref([])
+const errorCarga = ref(false)
 const puntos = ref(0)
 const indiceActual = ref(0)
 const opcionElegida = ref(null)
@@ -28,17 +30,47 @@ const mostrarModalFin = ref(false)
 const mostrarModalAyuda = ref(true)
 const acertados = ref(0)
 const fechaInicio = ref(null)
+const duracionPartida = ref(null)
 const dificultad = route.query.dificultad
 
 const instruccionesIntruso = dificultad === 'facil' ? instruccionesIntrusoFacil : instruccionesIntrusoDificil
 const elementosTablero = elementosTableroIntruso(dificultad)
 
-onMounted(() => {
-    intrusoService.obtenerIntrusos(dificultad).then(data => {
-        intrusos.value = data
-        fechaInicio.value = Date.now()
-    })
-})
+function cargarIntrusos() {
+    errorCarga.value = false
+    intrusoService.obtenerIntrusos(dificultad)
+        .then(data => {
+            if (!Array.isArray(data) || data.length === 0) throw new Error('Sin rondas')
+            intrusos.value = data
+            empezarSiListo()
+        })
+        .catch(() => { errorCarga.value = true })
+}
+
+onMounted(cargarIntrusos)
+
+// La partida empieza cuando hay rondas cargadas y la ayuda inicial está cerrada
+function empezarSiListo() {
+    if (fechaInicio.value || mostrarModalAyuda.value || intrusos.value.length === 0) return
+    fechaInicio.value = Date.now()
+    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+}
+
+// Al cerrar un modal, el reloj solo sigue si hay una ronda en juego sin responder
+function reanudarSiProcede() {
+    if (!fechaInicio.value) return empezarSiListo()
+    if (dificultad === 'dificil' && !respondido.value && !mostrarModalFin.value) reanudarTemporizador()
+}
+
+function cerrarAyuda() {
+    mostrarModalAyuda.value = false
+    reanudarSiProcede()
+}
+
+function cancelarSalir() {
+    mostrarModalSalir.value = false
+    reanudarSiProcede()
+}
 
 onUnmounted(() => detenerTemporizador())
 
@@ -74,10 +106,11 @@ function seleccionarOpcion(imagen) {
 }
 
 function siguiente() {
+    if (!respondido.value) return // un doble clic en "Siguiente" se saltaría una ronda
     if (indiceActual.value + 1 >= intrusos.value.length) {
         detenerTemporizador()
-        const duracion = Math.floor((Date.now() - fechaInicio.value) / 1000)
-        finalizarPartida(2, puntos.value, duracion, dificultad, mostrarModalFin)
+        duracionPartida.value = Math.floor((Date.now() - fechaInicio.value) / 1000)
+        finalizarPartida(2, puntos.value, duracionPartida.value, dificultad, mostrarModalFin)
         return
     }
     indiceActual.value++
@@ -185,23 +218,23 @@ function jugarOtraVez() {
 
     </div>
 
-    <div class="cargando" v-else-if="intrusos.length === 0">
-      <p>Cargando imágenes...</p>
-    </div>
+    <EstadoCarga v-else-if="intrusos.length === 0" :error="errorCarga" texto="Cargando imágenes..." @reintentar="cargarIntrusos" />
 
     <ModalSalir
       v-if="mostrarModalSalir"
       @confirmar="router.push('/menu')"
-      @cancelar="mostrarModalSalir = false; if (dificultad === 'dificil' && !respondido) reanudarTemporizador()"
+      @cancelar="cancelarSalir"
     />
     <ModalFinPartida
       v-if="mostrarModalFin"
       :puntos="puntos"
       :acertados="acertados"
       :total="intrusos.length"
-      :tiempo="dificultad === 'dificil' ? (30 - tiempoRestante) : null"
+      :tiempo="duracionPartida"
         :puntuacionHistorica="puntuacionHistorica"
       labelAcertados="intrusos"
+      :estadoGuardado="estadoGuardado"
+      @reintentar="reintentarGuardado"
       @cerrar="router.push('/menu')"
       @jugarOtraVez="jugarOtraVez"
     />
@@ -209,7 +242,7 @@ function jugarOtraVez() {
       v-if="mostrarModalAyuda"
       :instrucciones="instruccionesIntruso"
       :elementos="elementosTablero"
-      @cerrar="mostrarModalAyuda = false; if (dificultad === 'dificil' && !respondido) reanudarTemporizador()"
+      @cerrar="cerrarAyuda"
     />
 
   </div>
@@ -460,14 +493,6 @@ html[data-size="large"] .ilustracion {
 .tablero-salir,
 .tablero-ayuda {
   font-size: 1rem;
-}
-
-/* ── CARGANDO ── */
-.cargando {
-  text-align: center;
-  padding: 60px;
-  font-size: 1.2rem;
-  color: var(--color-texto-suave);
 }
 
 /* ── MODO OSCURO ── */

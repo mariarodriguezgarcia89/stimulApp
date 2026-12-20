@@ -4,12 +4,14 @@ import refranService from '@/services/refranService'
 import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import EstadoCarga from '@/components/EstadoCarga.vue'
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePartida } from '@/composables/usePartida'
 import { useTemporizador } from '@/composables/useTemporizador'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import fondoRefran from '@/assets/fondo-refran.png'
+import { barajar } from '@/utils/barajar.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesRefranFacil, instruccionesRefranDificil, elementosTableroRefran } from '@/utils/mensajes.js'
 
@@ -20,9 +22,10 @@ const instruccionesRefran = dificultad === 'facil' ? instruccionesRefranFacil : 
 const mostrarModalAyuda = ref(true)
 const avisoRespuestaVacia = ref(false)
 const elementosTablero = elementosTableroRefran(dificultad)
-const { finalizarPartida, puntuacionHistorica } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
 const refranes = ref([])
+const errorCarga = ref(false)
 const indiceActual = ref(0)
 const puntos = ref(0)
 const respondido = ref(false)
@@ -34,28 +37,46 @@ const mostrarModalFin = ref(false)
 const acertados = ref(0)
 const saltados = ref(0)
 const fechaInicio = ref(null)
+const duracionPartida = ref(null)
 const refranActual = computed(() => refranes.value[indiceActual.value])
 
 const opcionesAleatorias = computed(() => {
     if (!refranActual.value) return []
-    const opciones = [
+    // Solo depende de refranActual: se baraja una vez por pregunta y el orden no cambia al responder
+    return barajar([
         refranActual.value.opcion_uno,
         refranActual.value.opcion_dos,
         refranActual.value.opcion_correcta
-    ]
-    return opciones.sort(() => Math.random() - 0.5)
+    ])
 })
 
-onMounted(() => {
-    refranService.obtenerRefranes().then(data => {
-        refranes.value = data
-        fechaInicio.value = Date.now()
+function cargarRefranes() {
+    errorCarga.value = false
+    refranService.obtenerRefranes()
+        .then(data => {
+            if (!Array.isArray(data) || data.length === 0) throw new Error('Sin refranes')
+            refranes.value = data
+            empezarSiListo()
+        })
+        .catch(() => { errorCarga.value = true })
+}
+
+onMounted(cargarRefranes)
+
+// La partida empieza cuando hay refranes cargados y la ayuda inicial está cerrada
+function empezarSiListo() {
+    if (fechaInicio.value || mostrarModalAyuda.value || refranes.value.length === 0) return
+    fechaInicio.value = Date.now()
+    if (dificultad === 'dificil') iniciarTemporizador(() => {
+        respondido.value = true
+        ultimaRespuestaCorrecta.value = false
     })
-})
+}
 
 onUnmounted(() => detenerTemporizador())
 
 function responder(opcion) {
+    if (respondido.value) return // evita sumar dos veces con clics rápidos
     respondido.value = true
     opcionElegida.value = opcion
     ultimaRespuestaCorrecta.value = opcion === refranActual.value.opcion_correcta
@@ -75,6 +96,7 @@ function normalizarTexto(texto) {
     .replace(/\s+/g, ' ')
 }
 function responderTexto() {
+    if (respondido.value) return // Enter + clic en el botón contarían dos veces
     if (!respuestaTexto.value.trim()) {
         avisoRespuestaVacia.value = true
         return
@@ -92,10 +114,21 @@ function responderTexto() {
 }
 
 function siguiente() {
+    if (!respondido.value) return // un doble clic en "Siguiente" se saltaría un refrán
+    avanzar()
+}
+
+function saltar() {
+    if (respondido.value) return
+    saltados.value++
+    avanzar()
+}
+
+function avanzar() {
     if (indiceActual.value + 1 >= refranes.value.length) {
       detenerTemporizador()
-      const duracion = Math.floor((Date.now() - fechaInicio.value) / 1000)
-      finalizarPartida(1, puntos.value, duracion, dificultad, mostrarModalFin)
+      duracionPartida.value = Math.floor((Date.now() - fechaInicio.value) / 1000)
+      finalizarPartida(1, puntos.value, duracionPartida.value, dificultad, mostrarModalFin)
       return
     }
     indiceActual.value++
@@ -107,11 +140,6 @@ function siguiente() {
         respondido.value = true
         ultimaRespuestaCorrecta.value = false
     })
-}
-
-function saltar() {
-    saltados.value++
-    siguiente()
 }
 
 function jugarOtraVez() {
@@ -139,6 +167,22 @@ function abrirModalSalir() {
 function abrirModalAyuda() {
     pausarTemporizador()
     mostrarModalAyuda.value = true
+}
+
+// Al cerrar un modal, el reloj solo sigue si hay una pregunta en juego sin responder
+function reanudarSiProcede() {
+    if (!fechaInicio.value) return empezarSiListo()
+    if (dificultad === 'dificil' && !respondido.value && !mostrarModalFin.value) reanudarTemporizador()
+}
+
+function cerrarAyuda() {
+    mostrarModalAyuda.value = false
+    reanudarSiProcede()
+}
+
+function cancelarSalir() {
+    mostrarModalSalir.value = false
+    reanudarSiProcede()
 }
 
 function reanudarTemporizador() {
@@ -249,14 +293,13 @@ function reanudarTemporizador() {
           </button>
         </div>
 
-      </div> <div class="cargando" v-else>
-        <p>Cargando refranes...</p>
       </div>
+      <EstadoCarga v-else :error="errorCarga" texto="Cargando refranes..." @reintentar="cargarRefranes" />
 
     </div> <ModalSalir
       v-if="mostrarModalSalir"
       @confirmar="router.push('/menu')"
-      @cancelar="mostrarModalSalir = false; if (dificultad === 'dificil' && !respondido) reanudarTemporizador()"
+      @cancelar="cancelarSalir"
     />
     <ModalFinPartida
       v-if="mostrarModalFin"
@@ -266,6 +309,9 @@ function reanudarTemporizador() {
       :acertados="acertados"
       :total="refranes.length"
       :saltados="saltados"
+      :tiempo="duracionPartida"
+      :estadoGuardado="estadoGuardado"
+      @reintentar="reintentarGuardado"
       @jugarOtraVez="jugarOtraVez"
       @cerrar="router.push('/menu')"
     />
@@ -273,7 +319,7 @@ function reanudarTemporizador() {
       v-if="mostrarModalAyuda"
       :instrucciones="instruccionesRefran"
       :elementos="elementosTablero"
-      @cerrar="mostrarModalAyuda = false; if (dificultad === 'dificil') reanudarTemporizador()"
+      @cerrar="cerrarAyuda"
     />
 
   </div>
@@ -487,14 +533,6 @@ html[data-size="large"] .ilustracion {
 .btn-saltar:hover {
   background: linear-gradient(180deg, #f0eded 0%, #e8e4e4 100%);
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-/* ── CARGANDO ── */
-.cargando {
-  text-align: center;
-  padding: 60px;
-  font-size: 1.2rem;
-  color: var(--color-texto-suave);
 }
 
 @media (max-width: 768px) {

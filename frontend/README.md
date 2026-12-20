@@ -6,7 +6,7 @@ Cliente web de StimulApp, desarrollado con **Vue 3 + Vite**.
 - **Rutas:** Vue Router (con protección de páginas privadas)
 - **Peticiones a la API:** Axios
 - **Gráficas:** ApexCharts
-- **App Android:** Capacitor
+- **App instalable:** PWA con vite-plugin-pwa (móvil y escritorio)
 
 ## Arranque en local
 

@@ -2,14 +2,13 @@
 const jwt = require('jsonwebtoken');
 
 const auth = (req, res, next) => {
+    // Extrae el token de la cabecera Authorization (formato esperado: "Bearer <token>")
+    const [tipo, token] = (req.header('Authorization') ?? '').split(' ');
+    if (tipo !== 'Bearer' || !token) {
+        return res.status(401).json({ error: 'Por favor, autentícate.' });
+    }
+
     try {
-        // Extrae el token de la cabecera Authorization (formato esperado: "Bearer <token>")
-        const token = req.header('Authorization').replace('Bearer ', '');
-
-        if (!token) {
-            return res.status(401).json({ error: 'Por favor, autentícate.' });
-        }
-
         // Verifica la firma y la expiración del token con el secreto del .env
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
@@ -19,8 +18,8 @@ const auth = (req, res, next) => {
         next();
 
     } catch (error) {
-        // Token inválido, expirado o cabecera ausente: siempre responde con 401
-        console.log('Error en el middleware:', error.message);
+        // Token inválido o expirado: siempre responde con 401 (caducar es lo normal, no se registra)
+        if (error.name !== 'TokenExpiredError') console.warn('Token rechazado:', error.message);
         res.status(401).json({ error: 'Por favor, autentícate.' });
     }
 };

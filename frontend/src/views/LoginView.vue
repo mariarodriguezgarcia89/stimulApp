@@ -3,6 +3,7 @@
 import { ref } from 'vue'
 import authService from '@/services/authService'
 import { useAuthStore } from '@/stores/auth'
+import { enviarPendientes } from '@/services/partidasPendientes'
 import { useRouter, useRoute } from 'vue-router'
 import fondoLogin from '@/assets/fondo-login.png'
 
@@ -14,25 +15,38 @@ const error = ref('')
 const route = useRoute()
 const exito = ref(route.query.registro === 'exitoso' ?
   '✅ ¡Cuenta creada correctamente! Ya puede iniciar sesión con su correo y contraseña.' : '')
+const avisoSesion = route.query.sesion === 'caducada'
+  ? 'Su sesión ha caducado por seguridad. Vuelva a iniciar sesión: si tenía una partida sin guardar, se guardará automáticamente.'
+  : ''
 
 const authStore = useAuthStore()
 const router = useRouter()
 
+const enviando = ref(false)
+
 function handleLogin() {
+  // Enter y clic a la vez, o un doble clic, harían dos peticiones
+  if (enviando.value) return
   error.value = ''
+  enviando.value = true
   authService.login(email.value, password.value)
     .then(datos => {
       authStore.login(datos.token, datos.nombre, datos.foto_perfil)
+      enviarPendientes()
       router.push('/menu')
     })
     .catch(err => {
       const status = err.response?.status
       if (status === 403) {
         error.value = 'Esta cuenta ha sido desactivada. Contacte con su cuidador para recuperarla.'
-      } else {
+      } else if (status === 400 || status === 401) {
         error.value = 'Correo o contraseña incorrectos. Por favor, inténtelo de nuevo.'
+      } else {
+        // Sin respuesta o fallo del servidor: no es culpa de la contraseña
+        error.value = 'No se ha podido conectar con StimulApp. Compruebe su conexión a internet e inténtelo de nuevo en unos minutos.'
       }
     })
+    .finally(() => { enviando.value = false })
 }
 </script>
 
@@ -49,6 +63,7 @@ function handleLogin() {
       <p class="bienvenida">Bienvenido/a a StimulApp 😊</p>
 
       <p v-if="exito" class="exito">{{ exito }}</p>
+      <p v-if="avisoSesion" class="aviso-sesion" role="status">{{ avisoSesion }}</p>
 
       <div class="campo">
         <label for="email">Correo electrónico</label>
@@ -91,7 +106,9 @@ function handleLogin() {
         <button class="error-cerrar" @click="error = ''" aria-label="Cerrar mensaje de error">✕</button>
       </div>
 
-      <button class="btn-principal" @click="handleLogin">Iniciar sesión</button>
+      <button class="btn-principal" :disabled="enviando" @click="handleLogin">
+        {{ enviando ? 'Entrando…' : 'Iniciar sesión' }}
+      </button>
 
       <p class="registro-link">
         ¿No tienes cuenta?

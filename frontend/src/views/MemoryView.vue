@@ -10,10 +10,11 @@ import cartaReverso from '@/assets/carta-reverso.png'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import fondoMemory from '@/assets/fondo-memory.png'
+import { barajar } from '@/utils/barajar.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE, PUNTOS_PENALIZACION } from '@/utils/constantes.js'
 import { instruccionesMemoryFacil, instruccionesMemoryDificil, elementosTableroMemory } from '@/utils/mensajes.js'
 
-const { finalizarPartida, puntuacionHistorica } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(60)
@@ -23,6 +24,7 @@ const puntos = ref(0)
 const mostrarModalSalir = ref(false)
 const mostrarModalFin = ref(false)
 const fechaInicio = ref(null)
+const duracionPartida = ref(null)
 const dificultad = route.query.dificultad
 const bloqueado = ref(false)
 const fallos = ref(0)
@@ -37,9 +39,31 @@ const totalParejas = dificultad === 'facil' ? 4 : 8
 const EMOJIS_FACIL = ['🍎', '🚗', '🐶', '🎵']
 const EMOJIS_DIFICIL = ['🍎', '🚗', '🐶', '🎵', '⚽', '📚', '🌟', '🏆']
 
+// Fases de la partida: 'espera' (ayuda inicial abierta), 'vistaPrevia' (cartas boca arriba 3 s),
+// 'jugando' y 'fin'. Solo se pueden voltear cartas en 'jugando'.
+const fase = ref('espera')
+const DURACION_VISTA_PREVIA = 3000
+const DURACION_FALLO = 1000
+let timeoutVistaPrevia = null
+let timeoutFallo = null
+
+function limpiarTimeouts() {
+    clearTimeout(timeoutVistaPrevia)
+    clearTimeout(timeoutFallo)
+    timeoutVistaPrevia = null
+    timeoutFallo = null
+}
+
+function terminarPartida() {
+    fase.value = 'fin'
+    detenerTemporizador()
+    limpiarTimeouts()
+    duracionPartida.value = Math.floor((Date.now() - fechaInicio.value) / 1000)
+    finalizarPartida(3, puntos.value, duracionPartida.value, dificultad, mostrarModalFin)
+}
+
 function onTiempoAgotado() {
-    const duracion = Math.floor((Date.now() - fechaInicio.value) / 1000)
-    finalizarPartida(3, puntos.value, duracion, dificultad, mostrarModalFin)
+    terminarPartida()
 }
 
 function generarCartas() {
@@ -48,29 +72,62 @@ function generarCartas() {
         { id: index * 2,     valor: emoji, visible: false, emparejada: false, incorrecta: false },
         { id: index * 2 + 1, valor: emoji, visible: false, emparejada: false, incorrecta: false }
     ])
-    cartas.value = pares.sort(() => Math.random() - 0.5)
+    cartas.value = barajar(pares)
 }
 
-onMounted(() => {
-    generarCartas()
+// Enseña las cartas 3 s y después empieza la partida (y el reloj, en difícil)
+function iniciarVistaPrevia() {
+    fase.value = 'vistaPrevia'
     cartas.value.forEach(carta => carta.visible = true)
-    setTimeout(() => {
+    timeoutVistaPrevia = setTimeout(() => {
+        timeoutVistaPrevia = null
         cartas.value.forEach(carta => carta.visible = false)
-    }, 3000)
-    fechaInicio.value = Date.now()
-    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+        fase.value = 'jugando'
+        fechaInicio.value = Date.now()
+        if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+    }, DURACION_VISTA_PREVIA)
+}
+
+// Pausa lo que esté en marcha al abrir un modal (reloj o vista previa)
+function pausarJuego() {
+    pausarTemporizador()
+    if (fase.value === 'vistaPrevia') {
+        clearTimeout(timeoutVistaPrevia)
+        timeoutVistaPrevia = null
+    }
+}
+
+// Al cerrar un modal: la primera vez empieza la partida; si no, se retoma donde estaba
+function reanudarJuego() {
+    if (fase.value === 'espera' || fase.value === 'vistaPrevia') iniciarVistaPrevia()
+    else if (fase.value === 'jugando' && dificultad === 'dificil') reanudarTemporizador()
+}
+
+onMounted(generarCartas)
+
+onUnmounted(() => {
+    detenerTemporizador()
+    limpiarTimeouts()
 })
 
-onUnmounted(() => detenerTemporizador())
-
 function abrirModalSalir() {
-    pausarTemporizador()
+    pausarJuego()
     mostrarModalSalir.value = true
 }
 
+function cancelarSalir() {
+    mostrarModalSalir.value = false
+    reanudarJuego()
+}
+
 function abrirModalAyuda() {
-    pausarTemporizador()
+    pausarJuego()
     mostrarModalAyuda.value = true
+}
+
+function cerrarAyuda() {
+    mostrarModalAyuda.value = false
+    reanudarJuego()
 }
 
 function reanudarTemporizador() {
@@ -78,6 +135,7 @@ function reanudarTemporizador() {
 }
 
 function voltearCarta(carta) {
+    if (fase.value !== 'jugando') return
     if (bloqueado.value) return
     if (carta.emparejada) return
     if (carta.visible) return
@@ -94,17 +152,14 @@ function voltearCarta(carta) {
             carta2.emparejada = true
             acertados.value++
             puntos.value += PUNTOS_ACIERTO
-            if (acertados.value === totalParejas) {
-                detenerTemporizador()
-                const duracion = Math.floor((Date.now() - fechaInicio.value) / 1000)
-                finalizarPartida(3, puntos.value, duracion, dificultad, mostrarModalFin)
-            }
             cartasVolteadas.value = []
+            if (acertados.value === totalParejas) terminarPartida()
         } else {
             bloqueado.value = true
             carta1.incorrecta = true
             carta2.incorrecta = true
-            setTimeout(() => {
+            timeoutFallo = setTimeout(() => {
+                timeoutFallo = null
                 carta1.visible = false
                 carta2.visible = false
                 carta1.incorrecta = false
@@ -113,26 +168,22 @@ function voltearCarta(carta) {
                 puntos.value = Math.max(0, puntos.value - PUNTOS_PENALIZACION)
                 cartasVolteadas.value = []
                 bloqueado.value = false
-            }, 1000)
+            }, DURACION_FALLO)
         }
     }
 }
 
 function jugarOtraVez() {
+    limpiarTimeouts()
+    detenerTemporizador()
     puntos.value = 0
     fallos.value = 0
     acertados.value = 0
     cartasVolteadas.value = []
     bloqueado.value = false
     mostrarModalFin.value = false
-    detenerTemporizador()
     generarCartas()
-    cartas.value.forEach(carta => carta.visible = true)
-    setTimeout(() => {
-        cartas.value.forEach(carta => carta.visible = false)
-    }, 3000)
-    fechaInicio.value = Date.now()
-    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+    iniciarVistaPrevia()
 }
 </script>
 
@@ -198,7 +249,7 @@ function jugarOtraVez() {
     <ModalSalir
     v-if="mostrarModalSalir"
     @confirmar="router.push('/menu')"
-    @cancelar="mostrarModalSalir = false; if (dificultad === 'dificil') reanudarTemporizador()"
+    @cancelar="cancelarSalir"
 />
 <ModalFinPartida
     v-if="mostrarModalFin"
@@ -207,17 +258,19 @@ function jugarOtraVez() {
     :total="totalParejas"
     :saltados="null"
     :fallos="fallos"
-    :tiempo="dificultad === 'dificil' ? (60 - tiempoRestante) : null"
+    :tiempo="duracionPartida"
     labelAcertados="parejas"
       :puntuacionHistorica="puntuacionHistorica"
     @cerrar="router.push('/menu')"
+    :estadoGuardado="estadoGuardado"
+    @reintentar="reintentarGuardado"
     @jugarOtraVez="jugarOtraVez"
 />
 <ModalAyuda
     v-if="mostrarModalAyuda"
     :instrucciones="instruccionesMemory"
     :elementos="elementosTablero"
-    @cerrar="mostrarModalAyuda = false; if (dificultad === 'dificil') reanudarTemporizador()"
+    @cerrar="cerrarAyuda"
 />
   </div>
 </template>

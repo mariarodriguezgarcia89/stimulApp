@@ -4,6 +4,7 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const { Partida, Estadistica, Juego, Usuario } = require('../models');
 const { enviarCorreoAlCuidador } = require('../services/emailService');
+const { validarPartida } = require('../validaciones/partida');
 
 // Umbral para alertar al cuidador si la media de las últimas 3 partidas baja al 40% de la media histórica
 const UMBRAL_ALERTA_CUIDADOR = 0.4;
@@ -23,19 +24,10 @@ router.get('/mis-partidas', auth, async (req, res) => {
 // POST /partidas/nueva-partida — guarda la partida y actualiza estadísticas; alerta al cuidador si hay bajada significativa
 router.post('/nueva-partida', auth, async (req, res) => {
     try {
-        const { juego_id, puntuacion, duracion_segundos, nivel, completada } = req.body;
-
-        // Validación de los parámetros de entrada
-        const JUEGOS_VALIDOS = [1, 2, 3];
-        const NIVELES_VALIDOS = ['facil', 'dificil'];
-        const MAX_PUNTUACION = { 1: 100, 2: 30, 3: 80 };
-
-        if (!JUEGOS_VALIDOS.includes(Number(juego_id)))
-            return res.status(400).json({ error: 'Juego no válido.' });
-        if (!NIVELES_VALIDOS.includes(nivel))
-            return res.status(400).json({ error: 'Nivel no válido.' });
-        if (!Number.isInteger(Number(puntuacion)) || Number(puntuacion) < 0 || Number(puntuacion) > MAX_PUNTUACION[Number(juego_id)])
-            return res.status(400).json({ error: 'Puntuación no válida.' });
+        // Tipos estrictos: un "10" en texto se sumaría como cadena al calcular la media
+        const { error, datos } = validarPartida(req.body);
+        if (error) return res.status(400).json({ error });
+        const { juego_id, puntuacion, duracion_segundos, nivel, completada } = datos;
 
         const nuevaPartida = await Partida.create({
             usuario_id: req.user.id,

@@ -10,10 +10,12 @@ const props = defineProps({
     fallos: { type: Number, default: null },
     tiempo: { type: Number, default: null },
     puntuacionHistorica: Number,
-    labelAcertados: { type: String, default: 'elementos' }
+    labelAcertados: { type: String, default: 'elementos' },
+    // null | 'guardando' | 'guardada' | 'error' | 'rechazada' (ver usePartida)
+    estadoGuardado: { type: String, default: null }
 })
 
-const emit = defineEmits(['jugarOtraVez', 'cerrar'])
+defineEmits(['jugarOtraVez', 'cerrar', 'reintentar'])
 
 const medalla = computed(() => {
     const ratio = props.total > 0 ? props.acertados / props.total : 0
@@ -45,6 +47,18 @@ const diferencia = computed(() =>
             </div>
 
             <div class="fin-cuerpo">
+
+                <!-- Aviso si la partida no se ha podido guardar -->
+                <div v-if="estadoGuardado === 'error' || estadoGuardado === 'guardando'" class="aviso-guardado" role="status">
+                    <template v-if="estadoGuardado === 'guardando'">Guardando la partida…</template>
+                    <template v-else>
+                        ⚠️ No se ha podido guardar la partida. Revise la conexión: se volverá a intentar automáticamente.
+                        <button class="btn-reintentar" @click="$emit('reintentar')">Reintentar ahora</button>
+                    </template>
+                </div>
+                <p v-else-if="estadoGuardado === 'rechazada'" class="aviso-guardado" role="status">
+                    ⚠️ Esta partida no se ha podido registrar.
+                </p>
 
                 <!-- Puntuación destacada -->
                 <div class="puntos-hero">
@@ -97,6 +111,24 @@ const diferencia = computed(() =>
 </template>
 
 <style scoped>
+.aviso-guardado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+}
+
+.btn-reintentar {
+    min-height: 44px;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    border: 2px solid var(--color-principal);
+    background: var(--color-caja);
+    color: var(--color-principal);
+    font-weight: 700;
+    cursor: pointer;
+}
+
 .modal-fin {
     padding: 0 !important;
     gap: 0 !important;
