@@ -296,33 +296,33 @@ function jugarOtraVez() {
   position: relative;
 }
 
-/* ── ILUSTRACIÓN: pegada al tablero de cartas, izquierda ── */
+/* ── ILUSTRACIÓN: a la izquierda del tablero, solo si cabe entera ── */
 .ilustracion-wrapper {
   position: absolute;
-  left: -340px;
-  bottom: 0;
+  left: -300px;
+  bottom: 12px;
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 400px;
+  width: 280px;
   height: auto;
   display: block;
 }
 
-html[data-size="large"] .ilustracion {
-  width: 300px;
+@media (max-width: 1340px) {
+  .ilustracion-wrapper { display: none; }
 }
 
-/* ── CONTENEDOR DEL TABLERO DE CARTAS ── */
+/* ── CONTENEDOR DEL TABLERO DE CARTAS ──
+   En fácil la caja se ajusta a las cartas (no ocupa toda la altura);
+   en difícil (4×4) sí se estira para que quepan sin scroll. */
 .cartas-card {
-  flex: 1;
-  min-height: 0;
   background-color: var(--color-caja);
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border-radius: var(--radio-l);
+  padding: var(--esp-5);
+  box-shadow: var(--sombra-m);
   border-left: 6px solid var(--color-principal);
   display: flex;
   flex-direction: column;
@@ -332,14 +332,17 @@ html[data-size="large"] .ilustracion {
 .tablero-cartas {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  gap: var(--esp-3);
   width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 /* ── CARTAS ── */
 .carta {
   background-color: var(--color-principal);
-  border-radius: 12px;
+  border-radius: var(--radio-m);
+  box-shadow: var(--sombra-s);
   aspect-ratio: 1;
   display: flex;
   align-items: center;
@@ -377,7 +380,9 @@ html[data-size="large"] .ilustracion {
 
 /* ── MODO DIFÍCIL: 4×4, cartas llenan la altura disponible ── */
 .cartas-card--dificil {
-  padding: 12px;
+  flex: 1;
+  min-height: 0;
+  padding: var(--esp-3);
   overflow: hidden;
 }
 
