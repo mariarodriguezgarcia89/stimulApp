@@ -5,6 +5,8 @@ const puppeteer = require('puppeteer');
 const { Op } = require('sequelize');
 const fs = require('fs');
 const path = require('path');
+const { escaparHTML } = require('../utils/escaparHTML.js');
+const { guardarInforme, limpiarInformesAntiguos } = require('./almacenInformes.js');
 
 // Plantillas HTML cargadas una sola vez al iniciar el módulo
 const TEMPLATE_CUIDADOR = fs.readFileSync(
@@ -85,8 +87,9 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
     let html = TEMPLATE_CUIDADOR;
 
     // Construye el nombre completo evitando duplicar nombre dentro de apellidos
-        const nombre = (usuario.nombre || '').trim();
-        const apellidos = (usuario.apellidos || '').trim();
+        // Escapados: van dentro del HTML del informe
+        const nombre = escaparHTML((usuario.nombre || '').trim());
+        const apellidos = escaparHTML((usuario.apellidos || '').trim());
 
         let nombreCompleto;
         if (!apellidos) {
@@ -217,7 +220,7 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
 
     // Sustitución de placeholders en la plantilla HTML del cuidador
     html = html.replaceAll('{{NOMBRE_USUARIO}}', nombreCompleto);
-    html = html.replaceAll('{{INICIAL_USUARIO}}',       usuario.nombre.charAt(0).toUpperCase());
+    html = html.replaceAll('{{INICIAL_USUARIO}}',       escaparHTML((usuario.nombre || '').trim().charAt(0).toUpperCase()));
     html = html.replaceAll('{{TOTAL_PARTIDAS}}',        partidas.length);
     html = html.replaceAll('{{DIAS_USO}}',              diasUnicos);
     html = html.replaceAll('{{TOTAL_JUEGOS}}',          juegosConDatos.length);
@@ -241,8 +244,9 @@ function generarHTMLInformeUsuario(usuario, partidas, mediasPorJuego, diasUnicos
     let html = TEMPLATE_USUARIO;
 
     // Construye el nombre completo evitando duplicar nombre dentro de apellidos
-        const nombre = (usuario.nombre || '').trim();
-        const apellidos = (usuario.apellidos || '').trim();
+        // Escapados: van dentro del HTML del informe
+        const nombre = escaparHTML((usuario.nombre || '').trim());
+        const apellidos = escaparHTML((usuario.apellidos || '').trim());
 
         let nombreCompleto;
         if (!apellidos) {
@@ -312,12 +316,12 @@ function generarHTMLInformeUsuario(usuario, partidas, mediasPorJuego, diasUnicos
     const { fechaHoy, fechaIni, fechaFin } = calcularFechas();
 
     const mensajeFinal = diasUnicos >= 7
-        ? `¡Excelente trabajo, ${usuario.nombre}! Cada día que practicas estás cuidando tu mente. Tu constancia marca la diferencia — ¡sigue adelante con ese ánimo!`
-        : `Recuerda que cuantos más días uses StimulApp, mejor te irás sintiendo. ¡Ánimo, ${usuario.nombre}! Tu mente merece ese cuidado diario.`;
+        ? `¡Excelente trabajo, ${nombre}! Cada día que practicas estás cuidando tu mente. Tu constancia marca la diferencia — ¡sigue adelante con ese ánimo!`
+        : `Recuerda que cuantos más días uses StimulApp, mejor te irás sintiendo. ¡Ánimo, ${nombre}! Tu mente merece ese cuidado diario.`;
 
     // Sustitución de placeholders en la plantilla HTML del usuario
     html = html.replaceAll('{{NOMBRE_USUARIO}}', nombreCompleto);
-    html = html.replaceAll('{{INICIAL_USUARIO}}',  usuario.nombre.charAt(0).toUpperCase());
+    html = html.replaceAll('{{INICIAL_USUARIO}}',  escaparHTML((usuario.nombre || '').trim().charAt(0).toUpperCase()));
     html = html.replaceAll('{{TOTAL_PARTIDAS}}',   partidas.length);
     html = html.replaceAll('{{DIAS_USO}}',         diasUnicos);
     html = html.replaceAll('{{TOTAL_JUEGOS}}',     juegosConDatos.length);
@@ -430,42 +434,6 @@ function obtenerRecomendacionesUsuario(juegoId, porcentajeRendimiento) {
     return recomendacionesPorJuego[juegoId]?.[categoria] || [];
 }
 
-// Borra los HTMLs de informes con más de X días de antigüedad del directorio público
-function limpiarInformesAntiguos(diasMaximos = 60) {
-    const directorio = path.join(__dirname, '../public/informes');
-    
-    // Si el directorio aún no existe, no hay nada que limpiar
-    if (!fs.existsSync(directorio)) return;
-    
-    const ahora = Date.now();
-    const limiteMs = diasMaximos * 24 * 60 * 60 * 1000;
-    let borrados = 0;
-    
-    const ficheros = fs.readdirSync(directorio);
-    for (const fichero of ficheros) {
-        // Solo procesa HTMLs de informes generados por este servicio
-        if (!fichero.endsWith('.html')) continue;
-        if (!fichero.startsWith('informe_')) continue;
-        
-        const ruta = path.join(directorio, fichero);
-        try {
-            const stats = fs.statSync(ruta);
-            const edadMs = ahora - stats.mtimeMs;
-            
-            if (edadMs > limiteMs) {
-                fs.unlinkSync(ruta);
-                borrados++;
-            }
-        } catch (err) {
-            console.error(`⚠️  No se pudo procesar ${fichero}:`, err.message);
-        }
-    }
-    
-    if (borrados > 0) {
-        console.log(`🧹 Limpieza: ${borrados} informe(s) antiguo(s) borrado(s).`);
-    }
-}
-
 // Genera y envía los informes mensuales en PDF a cada usuario y su cuidador
 async function enviarInformes() {
     limpiarInformesAntiguos();
@@ -476,9 +444,10 @@ async function enviarInformes() {
     try {
         for (const usuario of usuarios) {
             try {
-                const nombreUsuario  = usuario.nombre;
+                // Escapados: van dentro del HTML de los correos
+                const nombreUsuario  = escaparHTML(usuario.nombre);
                 const emailUsuario   = usuario.email;
-                const nombreCuidador = usuario.nombre_cuidador || 'Cuidador no asignado';
+                const nombreCuidador = usuario.nombre_cuidador ? escaparHTML(usuario.nombre_cuidador) : 'cuidador/a';
                 const emailCuidador  = usuario.email_cuidador;
 
                 const hoy = new Date();
@@ -508,10 +477,7 @@ async function enviarInformes() {
                 const htmlInformeUsuario = generarHTMLInformeUsuario(usuario, partidas, mediasPorJuego, diasUnicos);
 
                 // Guarda el HTML del usuario en disco y genera su PDF con Puppeteer
-                const nombreFicheroUsuario = `informe_usuario_${Date.now()}.html`;
-                const rutaFicheroUsuario   = path.join(__dirname, '../public/informes', nombreFicheroUsuario);
-                fs.writeFileSync(rutaFicheroUsuario, htmlInformeUsuario);
-                const enlaceUsuario = `http://localhost:3000/informes/${nombreFicheroUsuario}`;
+                const enlaceUsuario = guardarInforme(htmlInformeUsuario);
 
                 const pageUsuario = await browser.newPage();
                 await pageUsuario.setViewport({ width: 794, height: 1123 });
@@ -536,10 +502,7 @@ async function enviarInformes() {
                 await pageUsuario.close();
 
                 // Guarda el HTML del cuidador en disco y genera su PDF con Puppeteer
-                const nombreFichero = `informe_cuidador_${Date.now()}.html`;
-                const rutaFichero   = path.join(__dirname, '../public/informes', nombreFichero);
-                fs.writeFileSync(rutaFichero, htmlInforme);
-                const enlace = `http://localhost:3000/informes/${nombreFichero}`;
+                const enlace = guardarInforme(htmlInforme);
 
                 const pageCuidador = await browser.newPage();
                 await pageCuidador.setViewport({ width: 794, height: 1123 });
@@ -606,7 +569,7 @@ async function enviarInformes() {
                     await transporter.sendMail({
                         from:        process.env.EMAIL_USER,
                         to:          emailCuidador,
-                        subject:     `Informe mensual de ${nombreUsuario} — StimulApp 📋`,
+                        subject:     `Informe mensual de ${usuario.nombre} — StimulApp 📋`,
                         html:        htmlCorreoCuidador,
                         attachments: [{ filename: 'informe_cuidador.pdf', content: pdfBuffer }]
                     });
@@ -641,13 +604,13 @@ async function enviarRecordatorioInactividad() {
 
         if (!partidaReciente) {
             const htmlInactividad = generarHTMLEmail({
-                saludo:  `Hola, ${usuario.nombre}`,
+                saludo:  `Hola, ${escaparHTML(usuario.nombre)}`,
                 icono:   '🧠',
                 titulo:  '¡Te echamos de menos!',
                 cuerpo:  `<p>Llevamos unos días sin verte por aquí. Tu gimnasio mental sigue abierto y tus juegos favoritos te están esperando.</p>
                           <p>Recuerda que unos pocos minutos al día marcan la diferencia. ¿Te animas con una partida hoy?</p>`,
                 boton:   `<div style="text-align:center; margin-top:8px;">
-                            <a href="http://localhost:5173" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
+                            <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
                                 Volver a jugar
                             </a>
                           </div>`

@@ -2,6 +2,7 @@
 const nodemailer = require('nodemailer');
 const fs = require('fs');
 const path = require('path');
+const { escaparHTML } = require('../utils/escaparHTML.js');
 
 // Transporter con conexión SSL a Gmail, reutilizado en cada envío
 const transporter = nodemailer.createTransport({
@@ -25,6 +26,8 @@ transporter.verify((error, success) => {
 
 // Envía un correo al cuidador cuando el rendimiento del usuario cae significativamente
 async function enviarCorreoAlCuidador(emailCuidador, nombreUsuario, nombreJuego, puntuacion, media) {
+    // El nombre lo escribe el usuario: se escapa antes de meterlo en el HTML
+    nombreUsuario = escaparHTML(nombreUsuario);
 
     const bloqueDestacado = `
         <div style="background-color:#FAEAEA; border-left:4px solid #8B2020; border-radius:0 8px 8px 0; padding:20px 24px; margin-bottom:24px;">
