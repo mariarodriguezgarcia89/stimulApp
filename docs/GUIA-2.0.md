@@ -36,7 +36,7 @@ Marca `[x]` al completar cada tarea.
 - [x] `express-rate-limit` en login, registro y check-email
 - [x] CORS restringido al dominio de la app y `helmet`
 - [ ] Dependencias: subir `nodemailer` a la 10 y `puppeteer` a la 26 (cambios de versión mayor que `npm audit fix` no aplica); probar el envío real de correos y PDF
-- [ ] Middleware de auth: rechazar cuentas inactivas
+- [x] Middleware de auth: rechazar cuentas inactivas
 - [ ] Contraseña de 8 caracteres o más; pedir la actual para cambiarla
 - [ ] Transacción de Sequelize al guardar partida y actualizar estadísticas
 - [ ] Emails fuera de la petición (no bloquear la respuesta)
