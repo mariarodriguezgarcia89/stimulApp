@@ -11,6 +11,7 @@ import { usePartida } from '@/composables/usePartida'
 import { useTemporizador } from '@/composables/useTemporizador'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import fondoRefran from '@/assets/fondo-refran.png'
+import { barajar } from '@/utils/barajar.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesRefranFacil, instruccionesRefranDificil, elementosTableroRefran } from '@/utils/mensajes.js'
 
@@ -40,12 +41,12 @@ const refranActual = computed(() => refranes.value[indiceActual.value])
 
 const opcionesAleatorias = computed(() => {
     if (!refranActual.value) return []
-    const opciones = [
+    // Solo depende de refranActual: se baraja una vez por pregunta y el orden no cambia al responder
+    return barajar([
         refranActual.value.opcion_uno,
         refranActual.value.opcion_dos,
         refranActual.value.opcion_correcta
-    ]
-    return opciones.sort(() => Math.random() - 0.5)
+    ])
 })
 
 function cargarRefranes() {
@@ -55,6 +56,8 @@ function cargarRefranes() {
             if (!Array.isArray(data) || data.length === 0) throw new Error('Sin refranes')
             refranes.value = data
             fechaInicio.value = Date.now()
+            // Si la ayuda ya se cerró mientras cargaba, el temporizador arranca ahora
+            if (dificultad === 'dificil' && !mostrarModalAyuda.value) reanudarTemporizador()
         })
         .catch(() => { errorCarga.value = true })
 }
@@ -64,6 +67,7 @@ onMounted(cargarRefranes)
 onUnmounted(() => detenerTemporizador())
 
 function responder(opcion) {
+    if (respondido.value) return // evita sumar dos veces con clics rápidos
     respondido.value = true
     opcionElegida.value = opcion
     ultimaRespuestaCorrecta.value = opcion === refranActual.value.opcion_correcta
@@ -83,6 +87,7 @@ function normalizarTexto(texto) {
     .replace(/\s+/g, ' ')
 }
 function responderTexto() {
+    if (respondido.value) return // Enter + clic en el botón contarían dos veces
     if (!respuestaTexto.value.trim()) {
         avisoRespuestaVacia.value = true
         return
@@ -100,6 +105,17 @@ function responderTexto() {
 }
 
 function siguiente() {
+    if (!respondido.value) return // un doble clic en "Siguiente" se saltaría un refrán
+    avanzar()
+}
+
+function saltar() {
+    if (respondido.value) return
+    saltados.value++
+    avanzar()
+}
+
+function avanzar() {
     if (indiceActual.value + 1 >= refranes.value.length) {
       detenerTemporizador()
       const duracion = Math.floor((Date.now() - fechaInicio.value) / 1000)
@@ -115,11 +131,6 @@ function siguiente() {
         respondido.value = true
         ultimaRespuestaCorrecta.value = false
     })
-}
-
-function saltar() {
-    saltados.value++
-    siguiente()
 }
 
 function jugarOtraVez() {
@@ -147,6 +158,17 @@ function abrirModalSalir() {
 function abrirModalAyuda() {
     pausarTemporizador()
     mostrarModalAyuda.value = true
+}
+
+// Al cerrar un modal, el reloj solo sigue si hay una pregunta en juego sin responder
+function cerrarAyuda() {
+    mostrarModalAyuda.value = false
+    if (dificultad === 'dificil' && !respondido.value && refranActual.value) reanudarTemporizador()
+}
+
+function cancelarSalir() {
+    mostrarModalSalir.value = false
+    if (dificultad === 'dificil' && !respondido.value && refranActual.value) reanudarTemporizador()
 }
 
 function reanudarTemporizador() {
@@ -263,7 +285,7 @@ function reanudarTemporizador() {
     </div> <ModalSalir
       v-if="mostrarModalSalir"
       @confirmar="router.push('/menu')"
-      @cancelar="mostrarModalSalir = false; if (dificultad === 'dificil' && !respondido) reanudarTemporizador()"
+      @cancelar="cancelarSalir"
     />
     <ModalFinPartida
       v-if="mostrarModalFin"
@@ -282,7 +304,7 @@ function reanudarTemporizador() {
       v-if="mostrarModalAyuda"
       :instrucciones="instruccionesRefran"
       :elementos="elementosTablero"
-      @cerrar="mostrarModalAyuda = false; if (dificultad === 'dificil') reanudarTemporizador()"
+      @cerrar="cerrarAyuda"
     />
 
   </div>
