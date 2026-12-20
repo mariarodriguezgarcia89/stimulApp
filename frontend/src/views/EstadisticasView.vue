@@ -8,6 +8,7 @@ import iconoMemory from '@/assets/icono-memory.png'
 import iconoIntruso from '@/assets/icono-intruso.png'
 import { mensajesTendencia, mensajesStats, mensajesGrafico, mensajesComparar } from '@/utils/mensajes'
 import fondoEstadisticas from '@/assets/fondo-estadisticas.png'
+import es from 'apexcharts/dist/locales/es.json'
 
 const juegos = [
   { id: 1, nombre: 'Acaba el refrán', icono: iconoRefran },
@@ -103,7 +104,9 @@ const opcionesGrafico = computed(() => ({
     type: 'line',
     toolbar: { show: false },
     animations: { enabled: true, speed: 600 },
-    fontFamily: 'Nunito, sans-serif'
+    fontFamily: 'Nunito, sans-serif',
+    locales: [es],
+    defaultLocale: 'es'
   },
   colors: ['#7b1f2e'],
   stroke: { curve: 'smooth', width: 4 },
@@ -288,8 +291,8 @@ function formatearPorcentaje(porcentaje) {
     </div>
 
     <div v-else-if="!juegoSeleccionado" class="area-detalles">
-      <p class="mensaje-intro">📊 Aquí puede ver cómo va progresando en cada juego.</p>
-      <p class="mensaje-intro">Pulse en uno de los juegos de arriba para ver sus estadísticas detalladas 😊</p>
+      <p class="mensaje-intro">Aquí puedes ver cómo vas progresando en cada juego.</p>
+      <p class="mensaje-intro">Pulsa en uno de los juegos de arriba para ver sus estadísticas en detalle.</p>
     </div>
 
     <div v-else-if="!datosJuegoActual" class="area-detalles">
@@ -317,25 +320,25 @@ function formatearPorcentaje(porcentaje) {
       <!-- Stat-cards -->
       <div class="stats-grid">
         <div class="stat-card stat-color-azul">
-          <div class="stat-icono">🎮</div>
+          <div class="stat-icono" aria-hidden="true">🎮</div>
           <div class="stat-numero">{{ datosJuegoActual.total_partidas }}</div>
           <div class="stat-label">Total de partidas</div>
           <p class="stat-descripcion">{{ mensajesStats.total_partidas }}</p>
         </div>
         <div class="stat-card stat-color-dorado">
-          <div class="stat-icono">🏆</div>
+          <div class="stat-icono" aria-hidden="true">🏆</div>
           <div class="stat-numero">{{ datosJuegoActual.mejor_puntuacion }}</div>
           <div class="stat-label">Mejor puntuación</div>
           <p class="stat-descripcion">{{ mensajesStats.mejor_puntuacion }}</p>
         </div>
         <div class="stat-card stat-color-granate">
-          <div class="stat-icono">📊</div>
+          <div class="stat-icono" aria-hidden="true">📊</div>
           <div class="stat-numero">{{ formatearMedia(datosJuegoActual.puntuacion_media) }}</div>
           <div class="stat-label">Puntuación media</div>
           <p class="stat-descripcion">{{ mensajesStats.puntuacion_media }}</p>
         </div>
         <div class="stat-card stat-color-verde">
-          <div class="stat-icono">📅</div>
+          <div class="stat-icono" aria-hidden="true">📅</div>
           <div class="stat-numero stat-fecha">{{ formatearFecha(datosJuegoActual.ultima_partida) }}</div>
           <div class="stat-label">Última partida</div>
           <p class="stat-descripcion">{{ mensajesStats.ultima_partida }}</p>
@@ -457,7 +460,7 @@ function formatearPorcentaje(porcentaje) {
 .titulo-estadisticas {
   text-align: center;
   color: var(--color-principal);
-  font-size: 24px;
+  font-size: 1.5rem;
   margin-bottom: 16px;
 }
 
@@ -501,7 +504,7 @@ function formatearPorcentaje(porcentaje) {
 }
 
 .nombre-juego {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   text-align: center;
 }
@@ -516,12 +519,12 @@ function formatearPorcentaje(porcentaje) {
 
 .mensaje-vacio {
   color: var(--color-texto-suave);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .mensaje-intro {
   color: var(--color-texto);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.6;
   text-align: center;
   margin: 4px 0;
@@ -542,28 +545,28 @@ function formatearPorcentaje(porcentaje) {
 }
 
 .panel-tendencia.positiva {
-  border-left-color: #2e7d32;
-  background: linear-gradient(135deg, #e8f5e9 0%, var(--color-caja) 60%);
+  border-left-color: var(--color-exito);
+  background: linear-gradient(135deg, var(--color-exito-fondo) 0%, var(--color-caja) 60%);
 }
 
 .panel-tendencia.negativa {
-  border-left-color: #c62828;
-  background: linear-gradient(135deg, #ffebee 0%, var(--color-caja) 60%);
+  border-left-color: var(--color-error);
+  background: linear-gradient(135deg, var(--color-error-fondo) 0%, var(--color-caja) 60%);
 }
 
 .panel-tendencia.neutra {
-  border-left-color: #6c757d;
-  background: linear-gradient(135deg, #e8e8e8 0%, var(--color-caja) 60%);
+  border-left-color: var(--color-texto-suave);
+  background: linear-gradient(135deg, var(--color-neutro-fondo) 0%, var(--color-caja) 60%);
 }
 
 .panel-tendencia.sin-datos,
 .panel-tendencia.cargando {
   border-left-color: var(--color-borde);
-  background: linear-gradient(135deg, #ede8e0 0%, var(--color-caja) 60%);
+  background: linear-gradient(135deg, var(--color-neutro-fondo) 0%, var(--color-caja) 60%);
 }
 
 .tendencia-icono {
-  font-size: 40px;
+  font-size: 2.5rem;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -575,20 +578,20 @@ function formatearPorcentaje(porcentaje) {
 }
 
 .tendencia-titulo {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 800;
   color: var(--color-texto);
   margin: 0;
 }
 
 .tendencia-subtitulo {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--color-texto-suave);
   margin: 0;
 }
 
 .tendencia-consejo {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-texto);
   margin: 6px 0 0 0;
   padding: 8px 12px;
@@ -626,34 +629,34 @@ function formatearPorcentaje(porcentaje) {
   transform: translateY(-3px);
 }
 
-.stat-color-azul       { border-top-color: #1976d2; }
-.stat-color-dorado     { border-top-color: #f9a825; }
+.stat-color-azul       { border-top-color: var(--color-principal); }
+.stat-color-dorado     { border-top-color: var(--color-acento); }
 .stat-color-granate    { border-top-color: var(--color-principal); }
-.stat-color-verde      { border-top-color: #2e7d32; }
+.stat-color-verde      { border-top-color: var(--color-exito); }
 
 .stat-icono {
-  font-size: 22px;
+  font-size: 1.375rem;
   line-height: 1;
 }
 
 .stat-numero {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 900;
   color: var(--color-texto);
   line-height: 1.1;
 }
 
-.stat-color-azul .stat-numero    { color: #1976d2; }
-.stat-color-dorado .stat-numero  { color: #f9a825; }
+.stat-color-azul .stat-numero    { color: var(--color-principal); }
+.stat-color-dorado .stat-numero  { color: var(--color-acento); }
 .stat-color-granate .stat-numero { color: var(--color-principal); }
-.stat-color-verde .stat-numero   { color: #2e7d32; }
+.stat-color-verde .stat-numero   { color: var(--color-exito); }
 
 .stat-fecha {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .stat-label {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   color: var(--color-texto-suave);
   text-transform: uppercase;
@@ -661,7 +664,7 @@ function formatearPorcentaje(porcentaje) {
 }
 
 .stat-descripcion {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--color-texto-suave);
   margin: 4px 0 0 0;
   line-height: 1.4;
@@ -678,13 +681,13 @@ function formatearPorcentaje(porcentaje) {
 }
 
 .grafico-titulo {
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--color-principal);
   margin: 0 0 4px 0;
 }
 
 .grafico-descripcion {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-texto-suave);
   margin: 0 0 12px 0;
   line-height: 1.5;
@@ -694,7 +697,7 @@ function formatearPorcentaje(porcentaje) {
   text-align: center;
   padding: 40px 20px;
   color: var(--color-texto-suave);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-style: italic;
 }
 
@@ -713,7 +716,7 @@ function formatearPorcentaje(porcentaje) {
   border: none;
   border-radius: 12px;
   padding: 14px 20px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 800;
   font-family: inherit;
   cursor: pointer;
@@ -732,7 +735,7 @@ function formatearPorcentaje(porcentaje) {
 }
 
 .btn-comparar-flecha {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .comparar-contenido {
@@ -751,7 +754,7 @@ function formatearPorcentaje(porcentaje) {
 }
 
 .comparar-subtitulo {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--color-texto-suave);
   margin: 0 0 14px 0;
   text-align: center;
@@ -774,13 +777,13 @@ function formatearPorcentaje(porcentaje) {
   gap: 6px;
 }
 
-.tarjeta-comparar.tipo-mejor      { border-top-color: #2e7d32; }
-.tarjeta-comparar.tipo-estable    { border-top-color: #6c757d; }
-.tarjeta-comparar.tipo-peor       { border-top-color: #c62828; }
+.tarjeta-comparar.tipo-mejor      { border-top-color: var(--color-exito); }
+.tarjeta-comparar.tipo-estable    { border-top-color: var(--color-texto-suave); }
+.tarjeta-comparar.tipo-peor       { border-top-color: var(--color-error); }
 .tarjeta-comparar.tipo-sin-datos  { border-top-color: var(--color-borde); opacity: 0.85; }
 
 .tarjeta-comparar-etiqueta {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-texto-suave);
   text-transform: uppercase;
@@ -789,24 +792,24 @@ function formatearPorcentaje(porcentaje) {
 }
 
 .tarjeta-comparar-juego {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--color-texto);
   margin: 0;
 }
 
 .tarjeta-comparar-porcentaje {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 900;
   margin: 0;
 }
 
-.tipo-mejor .tarjeta-comparar-porcentaje      { color: #2e7d32; }
-.tipo-estable .tarjeta-comparar-porcentaje    { color: #6c757d; }
-.tipo-peor .tarjeta-comparar-porcentaje       { color: #c62828; }
+.tipo-mejor .tarjeta-comparar-porcentaje      { color: var(--color-exito); }
+.tipo-estable .tarjeta-comparar-porcentaje    { color: var(--color-texto-suave); }
+.tipo-peor .tarjeta-comparar-porcentaje       { color: var(--color-error); }
 
 .tarjeta-comparar-consejo {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-texto);
   margin: 0;
   line-height: 1.5;
@@ -816,7 +819,7 @@ function formatearPorcentaje(porcentaje) {
   text-align: center;
   padding: 20px;
   color: var(--color-texto-suave);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-style: italic;
 }
 
@@ -839,7 +842,7 @@ function formatearPorcentaje(porcentaje) {
   }
 
   .titulo-estadisticas {
-    font-size: 22px;
+    font-size: 1.375rem;
     margin-bottom: 14px;
   }
 
@@ -859,7 +862,7 @@ function formatearPorcentaje(porcentaje) {
   }
 
   .nombre-juego {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.2;
   }
 
@@ -876,11 +879,11 @@ function formatearPorcentaje(porcentaje) {
   }
 
   .tendencia-icono {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
 
   .tendencia-titulo {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 
   .stats-grid {
@@ -894,7 +897,7 @@ function formatearPorcentaje(porcentaje) {
   }
 
   .stat-numero {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .grafico-container {
@@ -908,7 +911,7 @@ function formatearPorcentaje(porcentaje) {
 
   .btn-comparar {
     padding: 12px 16px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .comparar-contenido {

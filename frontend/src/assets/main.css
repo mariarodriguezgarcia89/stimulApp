@@ -3,7 +3,7 @@
    --------------------------------------------------------
    1.  IMPORTACIÓN DE FUENTE
    2.  VARIABLES GLOBALES (PALETA DE COLORES)
-   3.  SISTEMA DE ESCALADO (ZOOM)
+   3.  SISTEMA DE ESCALADO (ZOOM CON REM)
    4.  RESET Y ESTILOS BASE
    5.  TIPOGRAFÍA GLOBAL
    6.  TEXTOS Y ETIQUETAS GLOBALES
@@ -37,34 +37,116 @@
    2. VARIABLES GLOBALES (PALETA DE COLORES)
    ======================================================== */
 :root {
-  --color-fondo: #f5f0e8;
+  /* ── Marca ── */
   --color-principal: #7b1f2e;
   --color-principal-hover: #5e1622;
-  --color-texto: #000000;
-  --color-texto-suave: #555555;
+  --color-principal-claro: #9b2335;
+  --color-principal-suave: #f6e9eb;     /* fondos de hover y selección */
+  --color-principal-borde: #c4707e;
+  --color-sobre-principal: #ffffff;     /* texto encima del granate */
+  --color-acento: #c8893d;              /* dorado: foco y destacados */
+
+  /* ── Superficies y texto ── */
+  --color-fondo: #f5f0e8;
+  --color-caja: #ffffff;
+  --color-caja-hundida: #faf7f2;        /* zonas dentro de una caja */
+  --color-neutro-fondo: #ece6dd;
   --color-borde: #ccbbaa;
-  --color-caja: white;
+  --color-texto: #1f1a17;               /* casi negro, más cálido y menos duro que #000 */
+  --color-texto-suave: #5c534d;
+
+  /* ── Estados (tonos apagados para convivir con el granate) ── */
+  --color-exito: #2e7d32;
+  --color-exito-texto: #1b5e20;
+  --color-exito-fondo: #e8f3e9;
+  --color-exito-borde: #9ccc9f;
+  --color-error: #b3261e;
+  --color-error-hover: #8f1e18;
+  --color-error-texto: #7f1d1d;
+  --color-error-fondo: #fcecea;
+  --color-error-borde: #eeb0ab;
+  --color-aviso-texto: #7a4b00;
+  --color-aviso-fondo: #fff4dc;
+  --color-aviso-borde: #e5b874;
+
+  /* ── Tipografía (en rem: el botón ZOOM escala la raíz) ── */
+  --texto-xs: 0.75rem;
+  --texto-s: 0.875rem;
+  --texto-base: 1rem;
+  --texto-m: 1.125rem;
+  --texto-l: 1.375rem;
+  --texto-xl: 1.75rem;
+  --texto-2xl: 2.25rem;
+
+  /* ── Espaciado ── */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+
+  /* ── Radios ── */
+  --radio-s: 8px;
+  --radio-m: 12px;
+  --radio-l: 16px;
+  --radio-xl: 20px;
+  --radio-pildora: 999px;
+
+  /* ── Sombras (tono cálido en vez de negro puro) ── */
+  --sombra-s: 0 1px 3px rgba(31, 26, 23, 0.08);
+  --sombra-m: 0 4px 16px rgba(31, 26, 23, 0.08);
+  --sombra-l: 0 12px 32px rgba(31, 26, 23, 0.14);
+  --sombra-modal: 0 24px 64px rgba(31, 26, 23, 0.28);
+
+  /* ── Tamaño mínimo de lo que se pulsa (WCAG) ── */
+  --tactil-min: 48px;
 }
 
 [data-theme="dark"] {
-  --color-fondo: #1a1a1a;
-  --color-caja: #2d2d2d;
-  --color-borde: #444444;
+  --color-fondo: #1c1917;
+  --color-caja: #2a2624;
+  --color-caja-hundida: #221f1d;
+  --color-neutro-fondo: #34302d;
+  --color-borde: #4a4440;
   --color-texto: #f5f0e8;
-  --color-texto-suave: #ccbbaa;
+  --color-texto-suave: #d2c4b2;
+  --color-principal-suave: #3a2226;
+  --color-principal-borde: #8b4a55;
+  --color-acento: #f5d27a;
+  --color-exito: #4ade80;
+  --color-exito-texto: #bbf7d0;
+  --color-exito-fondo: #1e3a29;
+  --color-exito-borde: #2f6b45;
+  --color-error: #f87171;
+  --color-error-hover: #fca5a5;
+  --color-error-texto: #fecaca;
+  --color-error-fondo: #3a1a1a;
+  --color-error-borde: #8b3a3a;
+  --color-aviso-texto: #f5d08a;
+  --color-aviso-fondo: #3a2c14;
+  --color-aviso-borde: #8a6a2e;
+  --sombra-s: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --sombra-m: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --sombra-l: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --sombra-modal: 0 24px 64px rgba(0, 0, 0, 0.5);
 }
 
 
 /* ========================================================
    3. SISTEMA DE ESCALADO (ZOOM)
+   --------------------------------------------------------
+   Toda la letra va en rem, así que basta con agrandar la
+   raíz. A diferencia de `zoom`, no deforma la maquetación
+   ni obliga a tratar aparte los modales.
    ======================================================== */
-html[data-size="large"] {
-  zoom: 1.15;
+html {
+  font-size: 100%;
 }
 
-/* Los modales tienen position:fixed y necesitan zoom propio */
-html[data-size="large"] .modal-content {
-  zoom: 1.15;
+html[data-size="large"] {
+  font-size: 118.75%;   /* 16px → 19px */
 }
 
 
@@ -89,7 +171,7 @@ html, body {
 body {
   color: var(--color-texto);
   font-family: 'Nunito', sans-serif;
-  font-size: clamp(18px, 1.3vw, 22px);
+  font-size: clamp(1.125rem, 1rem + 0.35vw, 1.375rem);
   line-height: 1.6;
   transition: background-color 0.3s ease;
   display: flex;
@@ -119,7 +201,7 @@ a:hover {
 }
 
 h1 {
-  font-size: clamp(28px, 2.1vw, 36px);
+  font-size: clamp(var(--texto-xl), 1.4rem + 1vw, var(--texto-2xl));
   color: var(--color-principal);
   text-align: center;
   margin-bottom: 10px;
@@ -147,7 +229,7 @@ h1 {
 label,
 .help-text,
 .registro-link {
-  color: #000000 !important;
+  color: var(--color-texto) !important;
   font-weight: 700;
 }
 
@@ -159,13 +241,13 @@ label,
 }
 
 .help-text {
-  font-size: 16px;
+  font-size: var(--texto-base);
   display: block;
   margin-top: 4px;
 }
 
 .registro-link a {
-  color: #7b1f2e !important;
+  color: var(--color-principal) !important;
   text-decoration: underline;
 }
 
@@ -192,7 +274,7 @@ label,
 .registro-link a:focus-visible,
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid #c8893d;
+  outline: 3px solid var(--color-acento);
   outline-offset: 3px;
 }
 
@@ -213,7 +295,7 @@ button:focus-visible {
    8. BOTONES FLOTANTES DE ACCESIBILIDAD (App.vue)
    ======================================================== */
 .control-group button {
-  color: #000000;
+  color: var(--color-texto);
 }
 
 .control-group:first-child button {
@@ -241,11 +323,11 @@ button:focus-visible {
 /* ── 9.1 Caja principal ── */
 .caja {
   background-color: var(--color-caja);
-  border-radius: 16px;
+  border-radius: var(--radio-l);
   padding: 40px 36px;
   width: 100%;
   max-width: 500px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--sombra-m);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -267,22 +349,23 @@ input {
   padding: 14px;
   font-size: 1rem;
   border: 2px solid var(--color-borde);
-  border-radius: 8px;
+  border-radius: var(--radio-s);
   font-family: inherit;
-  color: #000000;
-  background-color: white;
+  color: var(--color-texto);
+  background-color: var(--color-caja);
+  min-height: var(--tactil-min);
 }
 
 input:focus,
 select:focus {
   border-color: var(--color-principal);
-  outline: 3px solid #c8893d;
+  outline: 3px solid var(--color-acento);
   outline-offset: 3px;
   box-shadow: 0 0 0 4px rgba(123, 31, 46, 0.12);
 }
 
 [data-theme="dark"] input {
-  background-color: #1a1a1a;
+  background-color: var(--color-caja-hundida);
   color: var(--color-texto) !important;
   border-color: var(--color-borde);
 }
@@ -311,11 +394,11 @@ select:focus {
   border: 2px solid var(--color-principal);
   padding: 10px 16px;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: var(--texto-s);
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  min-height: 48px;
+  min-height: var(--tactil-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -326,7 +409,7 @@ select:focus {
 /* Estado activo del botón Mostrar/Ocultar contraseña */
 .btn-mostrar[aria-pressed="true"] {
   background-color: var(--color-principal);
-  color: white;
+  color: var(--color-sobre-principal);
 }
 
 [data-theme="dark"] .password-wrapper button {
@@ -339,12 +422,14 @@ select:focus {
 .btn-principal {
   width: 100%;
   padding: 16px;
-  font-size: 1.1rem;
+  font-size: var(--texto-m);
   font-weight: bold;
+  font-family: inherit;
+  min-height: var(--tactil-min);
   background-color: var(--color-principal);
-  color: white;
+  color: var(--color-sobre-principal);
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radio-m);
   cursor: pointer;
   transition: background-color 0.2s;
   margin-top: 8px;
@@ -370,7 +455,8 @@ select:focus {
   background-color: transparent;
   color: var(--color-principal);
   border: 2px solid var(--color-principal);
-  border-radius: 12px;
+  border-radius: var(--radio-m);
+  min-height: var(--tactil-min);
   cursor: pointer;
   transition: background-color 0.2s;
 }
@@ -396,15 +482,16 @@ select:focus {
   font-weight: bold;
   font-family: inherit;
   background-color: transparent;
-  color: #d32f2f;
-  border: 2px solid #d32f2f;
-  border-radius: 12px;
+  color: var(--color-error);
+  border: 2px solid var(--color-error);
+  border-radius: var(--radio-m);
+  min-height: var(--tactil-min);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .btn-cerrar:hover {
-  background-color: #fdecea;
+  background-color: var(--color-error-fondo);
 }
 
 [data-theme="dark"] .btn-cerrar {
@@ -418,11 +505,13 @@ select:focus {
 
 /* ── 9.7 Caja de errores ── */
 .error {
-  color: #ffffff;
-  font-size: 0.95rem;
+  color: var(--color-error-texto);
+  font-size: var(--texto-base);
   font-weight: bold;
-  background-color: #c0392b;
-  border-radius: 8px;
+  background-color: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+  border-left: 5px solid var(--color-error);
+  border-radius: var(--radio-s);
   padding: 12px 16px;
   width: 100%;
   list-style: none;
@@ -450,9 +539,10 @@ select:focus {
 
 .select-grande {
   padding: 14px;
-  font-size: 18px;
+  font-size: var(--texto-m);
+  min-height: var(--tactil-min);
   border: 2px solid var(--color-borde);
-  border-radius: 8px;
+  border-radius: var(--radio-s);
   background-color: var(--color-caja);
   color: var(--color-texto);
   cursor: pointer;
@@ -460,8 +550,8 @@ select:focus {
 }
 
 [data-theme="dark"] .select-grande {
-  background-color: #1a1a1a;
-  color: #f5f0e8;
+  background-color: var(--color-caja-hundida);
+  color: var(--color-texto);
 }
 
 @media (min-width: 768px) {
@@ -499,25 +589,29 @@ select:focus {
    ======================================================== */
 
 /* ── Tablero base (común a todos los juegos) ── */
+/* Marcador compacto: cada dato en una línea (icono a la izquierda,
+   valor y etiqueta apilados a su lado) para dejar el espacio al juego */
 .tablero {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--esp-2);
   background-color: var(--color-caja);
-  border-radius: 16px;
-  padding: 12px 20px;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.7);
+  border-radius: var(--radio-l);
+  padding: var(--esp-2) var(--esp-4);
+  box-shadow: var(--sombra-s);
   border-top: 4px solid var(--color-principal);
 }
 
 .tablero-dato {
   flex: 1;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  justify-content: center;
   align-items: center;
-  gap: 2px;
+  column-gap: var(--esp-2);
   border-right: 1px solid var(--color-borde);
-  padding: 0 8px;
+  padding: 0 var(--esp-2);
 }
 
 .tablero-dato:last-of-type {
@@ -525,18 +619,19 @@ select:focus {
 }
 
 .tablero-icono {
+  grid-row: 1 / span 2;
   font-size: 1.4rem;
 }
 
 .tablero-valor {
-  font-size: 1.4rem;
+  font-size: var(--texto-l);
   font-weight: 900;
   color: var(--color-principal);
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .tablero-etiqueta {
-  font-size: 0.75rem;
+  font-size: var(--texto-xs);
   font-weight: 700;
   color: var(--color-texto-suave);
   text-transform: uppercase;
@@ -544,7 +639,7 @@ select:focus {
 }
 
 .tiempo-urgente {
-  color: #dc3545 !important;
+  color: var(--color-error) !important;
   animation: pulso 0.5s infinite alternate;
 }
 
@@ -554,10 +649,11 @@ select:focus {
 }
 
 .tablero-salir {
-  background: linear-gradient(180deg, #fff5f5 0%, #ffeaea 100%);
-  color: #c62828;
-  border: 1.5px solid #f5c6cb;
-  border-radius: 10px;
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+  border: 1.5px solid var(--color-error-borde);
+  border-radius: var(--radio-m);
+  min-height: 44px;
   padding: 9px 15px;
   font-size: 0.85rem;
   font-weight: 800;
@@ -569,22 +665,23 @@ select:focus {
   display: flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 2px 6px rgba(211,47,47,0.15), 0 1px 2px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.8);
+  box-shadow: var(--sombra-s);
 }
 
 .tablero-salir:hover {
-  background: linear-gradient(180deg, #e53935 0%, #c62828 100%);
-  border-color: #c62828;
-  color: white;
-  box-shadow: 0 4px 12px rgba(198,40,40,0.35), 0 1px 3px rgba(0,0,0,0.1);
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--color-sobre-principal);
+  box-shadow: var(--sombra-m);
   transform: translateY(-1px);
 }
 
 .tablero-ayuda {
-  background: linear-gradient(180deg, var(--color-caja) 0%, #f8f0f0 100%);
+  background: var(--color-caja);
   color: var(--color-principal);
   border: 1.5px solid var(--color-principal);
-  border-radius: 10px;
+  border-radius: var(--radio-m);
+  min-height: 44px;
   padding: 9px 15px;
   font-size: 0.85rem;
   font-weight: 800;
@@ -597,14 +694,14 @@ select:focus {
   display: flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.8);
+  box-shadow: var(--sombra-s);
 }
 
 .tablero-ayuda:hover {
-  background: linear-gradient(180deg, var(--color-principal) 0%, var(--color-principal-hover, #8b1a2a) 100%);
+  background: var(--color-principal);
   border-color: var(--color-principal);
-  color: white;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  color: var(--color-sobre-principal);
+  box-shadow: var(--sombra-m);
   transform: translateY(-1px);
 }
 
@@ -612,14 +709,14 @@ select:focus {
 .barra-progreso-wrapper {
   height: 8px;
   background-color: var(--color-borde);
-  border-radius: 99px;
+  border-radius: var(--radio-pildora);
   overflow: hidden;
 }
 
 .barra-progreso-fill {
   height: 100%;
   background-color: var(--color-principal);
-  border-radius: 99px;
+  border-radius: var(--radio-pildora);
   transition: width 0.4s ease;
 }
 
@@ -729,12 +826,30 @@ select:focus {
 @media (max-width: 768px) {
   .tablero {
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--esp-2);
+    padding: var(--esp-3);
   }
+
+  /* En móvil los datos vuelven a ir en columna: caben mejor en 1/3 */
+  .tablero-dato {
+    grid-template-columns: auto;
+    justify-items: center;
+    padding: 0 var(--esp-1);
+  }
+
+  .tablero-icono {
+    grid-row: auto;
+    font-size: 1.1rem;
+  }
+
+  .tablero-valor { font-size: var(--texto-m); }
+
+  /* Datos en la primera fila; Salir y Ayuda juntos en la segunda */
+  .tablero-dato { flex: 1 1 20%; }
 
   .tablero-salir,
   .tablero-ayuda {
-    flex: 1;
+    flex: 1 1 45%;
     justify-content: center;
   }
 
@@ -780,7 +895,7 @@ select:focus {
 .modal {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: rgba(31, 26, 23, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -792,7 +907,7 @@ select:focus {
 /* ── Contenedor del modal ── */
 .modal-content {
   background-color: var(--color-caja);
-  border-radius: 20px;
+  border-radius: var(--radio-xl);
   padding: 2.5rem;
   width: 90%;
   max-width: 620px;
@@ -801,7 +916,7 @@ select:focus {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28), 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--sombra-modal);
   border-top: 6px solid var(--color-principal);
   animation: modalEntrada 0.22s ease-out;
 }
@@ -812,8 +927,8 @@ select:focus {
 }
 
 [data-theme="dark"] .modal-content {
-  background-color: #2d2d2d;
-  border: 2px solid #666666;
+  background-color: var(--color-caja);
+  border: 2px solid var(--color-borde);
   border-top: 6px solid var(--color-principal);
 }
 
@@ -832,7 +947,7 @@ select:focus {
 
 .modal-content h2 {
   color: var(--color-principal);
-  font-size: 1.5rem;
+  font-size: var(--texto-l);
   text-align: center;
   margin: 0;
 }
@@ -844,7 +959,7 @@ select:focus {
 /* ── Tarjetas de estadísticas (ModalFinPartida) ── */
 .stat-card {
   border: 1px solid var(--color-borde);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--sombra-s);
 }
 
 [data-theme="dark"] .stat-card {
@@ -936,22 +1051,17 @@ select:focus {
 /* Avisos informativos (sesión caducada, partida sin guardar) */
 .aviso-sesion,
 .aviso-guardado {
-  color: #7a4b00;
-  background-color: #fff4dc;
-  border: 1px solid #c8893d;
-  border-left: 5px solid #c8893d;
-  border-radius: 8px;
+  color: var(--color-aviso-texto);
+  background-color: var(--color-aviso-fondo);
+  border: 1px solid var(--color-aviso-borde);
+  border-left: 5px solid var(--color-acento);
+  border-radius: var(--radio-s);
   padding: 10px 14px;
   width: 100%;
   font-weight: 600;
   line-height: 1.4;
 }
 
-[data-theme="dark"] .aviso-sesion,
-[data-theme="dark"] .aviso-guardado {
-  color: #f5d08a;
-  background-color: #3a2c14;
-}
 
 
 /* ========================================================

@@ -48,7 +48,7 @@ const emit = defineEmits(['cerrar'])
             </div>
 
             <button class="btn-principal" @click="$emit('cerrar')">
-                ¡Entendido, a jugar! 🎮
+                ¡Entendido, a jugar!
             </button>
 
         </div>
@@ -70,7 +70,7 @@ const emit = defineEmits(['cerrar'])
   justify-content: flex-start;
   gap: 8px;
   padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--color-borde, #eee);
+  border-bottom: 1px solid var(--color-borde);
 }
 
 .modal-header h2 {

@@ -11,7 +11,7 @@ defineEmits(['reintentar'])
   <div class="estado-carga" role="status" aria-live="polite">
     <template v-if="error">
       <p class="estado-carga-error">⚠️ No se ha podido cargar el juego.</p>
-      <p>Compruebe su conexión a internet e inténtelo de nuevo.</p>
+      <p>Comprueba tu conexión a internet e inténtalo de nuevo.</p>
       <div class="estado-carga-botones">
         <button class="estado-carga-btn estado-carga-btn--principal" @click="$emit('reintentar')">🔄 Reintentar</button>
         <RouterLink to="/menu" class="estado-carga-btn">← Volver al menú</RouterLink>
@@ -56,19 +56,19 @@ defineEmits(['reintentar'])
   align-items: center;
   background: transparent;
   color: var(--color-texto);
-  border: 2px solid #7b1f2e;
+  border: 2px solid var(--color-principal);
 }
 
 .estado-carga-btn--principal {
-  background: #7b1f2e;
-  color: #fff;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
 }
 
 .estado-carga-btn:focus-visible {
-  outline: 3px solid #c8893d;
+  outline: 3px solid var(--color-acento);
   outline-offset: 2px;
 }
 :global([data-theme="dark"] .estado-carga-btn) {
-  border-color: #c4707e;
+  border-color: var(--color-principal-borde);
 }
 </style>

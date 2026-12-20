@@ -29,7 +29,7 @@ const emit = defineEmits(['confirmar', 'cancelar'])
 .modal-peligro {
     max-width: 440px;
     text-align: center;
-    border-top-color: #c0392b;
+    border-top-color: var(--color-error);
 }
 
 .peligro-header {
@@ -42,8 +42,8 @@ const emit = defineEmits(['confirmar', 'cancelar'])
 .icono-peligro {
     width: 64px;
     height: 64px;
-    background: #ffebee;
-    border: 2px solid #ef9a9a;
+    background: var(--color-error-fondo);
+    border: 2px solid var(--color-error-borde);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -52,21 +52,21 @@ const emit = defineEmits(['confirmar', 'cancelar'])
 }
 
 .aviso-peligro {
-    background: #fff5f5;
-    border: 1.5px solid #ffcdd2;
+    background: var(--color-error-fondo);
+    border: 1.5px solid var(--color-error-borde);
     border-radius: 12px;
     padding: 1rem 1.25rem;
 }
 
 .aviso-peligro p {
     font-size: 1rem;
-    color: #7f1d1d;
+    color: var(--color-error-texto);
     margin: 0;
     line-height: 1.6;
 }
 
 .aviso-peligro strong {
-    color: #c0392b;
+    color: var(--color-error);
 }
 
 .acciones {
@@ -94,7 +94,7 @@ const emit = defineEmits(['confirmar', 'cancelar'])
 
 .btn-eliminar {
     flex: 1;
-    background: #c0392b;
+    background: var(--color-error);
     color: white;
     border: none;
     border-radius: 12px;
@@ -107,7 +107,7 @@ const emit = defineEmits(['confirmar', 'cancelar'])
 }
 
 .btn-eliminar:hover {
-    background: #a93226;
+    background: var(--color-error-hover);
 }
 
 @media (max-width: 768px) {

@@ -38,8 +38,8 @@ const emit = defineEmits(['confirmar', 'cancelar'])
 .icono-aviso {
     width: 64px;
     height: 64px;
-    background: #fff8e1;
-    border: 2px solid #ffe082;
+    background: var(--color-aviso-fondo);
+    border: 2px solid var(--color-aviso-borde);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -80,8 +80,8 @@ const emit = defineEmits(['confirmar', 'cancelar'])
 .btn-salir {
     flex: 1;
     background: transparent;
-    color: #c0392b;
-    border: 1.5px solid #e57373;
+    color: var(--color-error);
+    border: 1.5px solid var(--color-error-borde);
     border-radius: 12px;
     padding: 13px 16px;
     font-size: 1rem;
@@ -92,8 +92,8 @@ const emit = defineEmits(['confirmar', 'cancelar'])
 }
 
 .btn-salir:hover {
-    background: #ffebee;
-    border-color: #c0392b;
+    background: var(--color-error-fondo);
+    border-color: var(--color-error);
 }
 
 @media (max-width: 768px) {
