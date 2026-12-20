@@ -158,7 +158,8 @@ JWT_SECRET=una_clave_secreta_larga_y_segura   # Cadena aleatoria usada para firm
 EMAIL_USER=tu_correo@gmail.com
 EMAIL_PASS=tu_contraseña_de_aplicacion
 
-# URLs públicas (enlaces de los correos e informes)
+# URLs públicas (enlaces de los correos e informes). FRONTEND_URL es también el único
+# origen que CORS deja llamar a la API; admite varios separados por comas
 BACKEND_URL=http://localhost:3000
 FRONTEND_URL=http://localhost:5173
 
