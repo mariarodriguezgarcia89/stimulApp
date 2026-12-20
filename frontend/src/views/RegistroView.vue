@@ -376,12 +376,12 @@ select {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid var(--color-borde, #ccc);
+  border: 2px solid var(--color-borde);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-texto);
   background: var(--color-caja);
   transition: all 0.2s ease;
@@ -390,13 +390,13 @@ select {
 .paso-circulo.activo {
   background: var(--color-principal);
   border-color: var(--color-principal);
-  color: #fff;
+  color: var(--color-sobre-principal);
 }
 
 .paso-circulo.completado {
   background: var(--color-principal);
   border-color: var(--color-principal);
-  color: #fff;
+  color: var(--color-sobre-principal);
   opacity: 0.6;
 }
 
@@ -422,7 +422,7 @@ select {
   border: 2px solid var(--color-principal);
   background: transparent;
   color: var(--color-principal);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -430,7 +430,7 @@ select {
 
 .btn-secundario:hover {
   background: var(--color-principal);
-  color: #fff;
+  color: var(--color-sobre-principal);
 }
 
 /* ─── ERRORES ─── */

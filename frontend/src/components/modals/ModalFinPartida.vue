@@ -142,7 +142,7 @@ const diferencia = computed(() =>
     align-items: center;
     gap: 1rem;
     padding: 1.4rem 1.75rem;
-    background: linear-gradient(135deg, var(--color-principal) 0%, #9b2335 100%);
+    background: linear-gradient(135deg, var(--color-principal) 0%, var(--color-principal-claro) 100%);
 }
 
 .fin-medalla {
@@ -211,7 +211,7 @@ const diferencia = computed(() =>
 .progreso-fill {
     position: absolute;
     left: 0; top: 0; bottom: 0;
-    background: linear-gradient(90deg, #2e7d32, #4caf50);
+    background: linear-gradient(90deg, var(--color-exito), var(--color-exito));
     border-radius: 8px;
     transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -291,8 +291,8 @@ const diferencia = computed(() =>
     border-radius: 20px;
 }
 
-.historico-diff.positivo { color: #2e7d32; background: #e8f5e9; }
-.historico-diff.negativo { color: #c62828; background: #ffebee; }
+.historico-diff.positivo { color: var(--color-exito); background: var(--color-exito-fondo); }
+.historico-diff.negativo { color: var(--color-error); background: var(--color-error-fondo); }
 
 /* ── Acciones ── */
 .acciones {

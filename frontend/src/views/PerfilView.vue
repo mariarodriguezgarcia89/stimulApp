@@ -347,7 +347,7 @@ function handleEliminarCuenta() {
   align-items: center;
   gap: 16px;
   padding-bottom: 12px;
-  border-bottom: 2px solid var(--color-borde, #eee);
+  border-bottom: 2px solid var(--color-borde);
 }
 
 .foto-perfil {
@@ -375,16 +375,16 @@ function handleEliminarCuenta() {
 .tabs-nav {
   display: flex;
   gap: 6px;
-  border-bottom: 2px solid var(--color-borde, #ddd);
+  border-bottom: 2px solid var(--color-borde);
 }
 
 .tab-btn {
   flex: 1;
   padding: 11px 6px;
-  border: 1px solid var(--color-borde, #ddd);
+  border: 1px solid var(--color-borde);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
-  background: var(--color-fondo, #f5f5f5);
+  background: var(--color-fondo);
   cursor: pointer;
   font-size: 0.95rem;
   font-weight: 600;
@@ -396,18 +396,18 @@ function handleEliminarCuenta() {
 .tab-btn.activa {
   background: var(--color-caja);
   color: var(--color-principal);
-  border-color: var(--color-borde, #ddd);
+  border-color: var(--color-borde);
   border-bottom: 2px solid var(--color-caja);
   margin-bottom: -2px;
 }
 
 .tab-btn:hover:not(.activa) {
-  background: var(--color-borde, #eee);
+  background: var(--color-borde);
   color: var(--color-texto);
 }
 
 .tab-contenido {
-  border: 1px solid var(--color-borde, #ddd);
+  border: 1px solid var(--color-borde);
   border-top: none;
   border-radius: 0 0 10px 10px;
   padding: 16px;
@@ -461,12 +461,12 @@ function handleEliminarCuenta() {
 /* ── MENSAJES ── */
 .error {
   position: relative;
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #dc3545;
+  background-color: var(--color-error-fondo);
+  color: var(--color-error-texto);
+  border: 1px solid var(--color-error);
   border-radius: 8px;
   padding: 10px 36px 10px 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: bold;
 }
 
@@ -490,12 +490,12 @@ function handleEliminarCuenta() {
 }
 
 .exito {
-  color: #27ae60;
-  background-color: #eafaf1;
-  border: 1px solid #27ae60;
+  color: var(--color-exito);
+  background-color: var(--color-exito-fondo);
+  border: 1px solid var(--color-exito);
   border-radius: 8px;
   padding: 10px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: bold;
   text-align: center;
   margin: 0;
@@ -520,21 +520,21 @@ function handleEliminarCuenta() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #e74c3c;
+  border-top: 1px solid var(--color-error);
   padding-top: 10px;
 }
 
 .zona-peligro-titulo {
   font-size: 0.9rem;
-  color: #e74c3c;
+  color: var(--color-error);
   font-weight: 600;
   margin: 0;
 }
 
 .btn-eliminar {
   background: transparent;
-  color: #c0392b;
-  border: 1px solid #c0392b;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
   border-radius: 8px;
   padding: 8px 20px;
   font-size: 1rem;
@@ -543,7 +543,7 @@ function handleEliminarCuenta() {
 }
 
 .btn-eliminar:hover {
-  background-color: #fdecea;
+  background-color: var(--color-error-fondo);
 }
 
 /* ── MÓVIL ── */
@@ -581,7 +581,7 @@ function handleEliminarCuenta() {
 
   .fecha-selector-grid .select-grande {
     padding: 8px 4px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .botones-footer {

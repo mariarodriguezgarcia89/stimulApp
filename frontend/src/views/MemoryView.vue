@@ -354,19 +354,19 @@ html[data-size="large"] .ilustracion {
 }
 
 .carta.visible {
-  background-color: #ffffff;
-  border: 2px solid #adb5bd;
+  background-color: var(--color-caja);
+  border: 2px solid var(--color-borde);
 }
 
 .carta.emparejada {
-  background-color: #d4edda;
-  border: 2px solid #28a745;
+  background-color: var(--color-exito-fondo);
+  border: 2px solid var(--color-exito);
   cursor: default;
 }
 
 .carta.incorrecta {
-  background-color: #f8d7da;
-  border: 2px solid #dc3545;
+  background-color: var(--color-error-fondo);
+  border: 2px solid var(--color-error);
 }
 
 .carta-img {

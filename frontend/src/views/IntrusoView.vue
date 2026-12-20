@@ -328,7 +328,7 @@ html[data-size="large"] .ilustracion {
 
 .etiqueta {
   text-align: center;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--color-principal);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -371,13 +371,13 @@ html[data-size="large"] .ilustracion {
 }
 
 .imagen-card.correcta {
-  border-color: #28a745;
-  background-color: #d4edda;
+  border-color: var(--color-exito);
+  background-color: var(--color-exito-fondo);
 }
 
 .imagen-card.incorrecta {
-  border-color: #dc3545;
-  background-color: #f8d7da;
+  border-color: var(--color-error);
+  background-color: var(--color-error-fondo);
 }
 
 .imagen-card.deshabilitada {
@@ -405,15 +405,15 @@ html[data-size="large"] .ilustracion {
 }
 
 .feedback.correcto {
-  background-color: #d4edda;
-  color: #155724;
-  border: 2px solid #28a745;
+  background-color: var(--color-exito-fondo);
+  color: var(--color-exito-texto);
+  border: 2px solid var(--color-exito);
 }
 
 .feedback.incorrecto {
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 2px solid #dc3545;
+  background-color: var(--color-error-fondo);
+  color: var(--color-error-texto);
+  border: 2px solid var(--color-error);
 }
 
 /* ── ACCIONES ── */
@@ -503,7 +503,7 @@ html[data-size="large"] .ilustracion {
 
 [data-theme="dark"] .imagen-card {
   border-color: rgba(255, 255, 255, 0.15);
-  background-color: #1a1a1a;
+  background-color: var(--color-caja-hundida);
 }
 
 /* ── RESPONSIVE ── */

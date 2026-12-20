@@ -125,7 +125,7 @@ function seleccionarDificultad(nivel) {
 
 .saludo-box h1 {
   color: var(--color-principal);
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 
 .grid-juegos-principal {
@@ -148,8 +148,8 @@ function seleccionarDificultad(nivel) {
 .tarjeta-juego:hover { transform: translateY(-5px); }
 
 .logo-juego { width: 90px; margin-bottom: 12px; }
-.juego-detalle h2 { color: var(--color-principal); margin-bottom: 8px; font-size: 20px; }
-.juego-detalle p { margin-bottom: 16px; min-height: 44px; font-size: 15px; }
+.juego-detalle h2 { color: var(--color-principal); margin-bottom: 8px; font-size: 1.25rem; }
+.juego-detalle p { margin-bottom: 16px; min-height: 44px; font-size: 0.9375rem; }
 
 .ilustracion-wrapper {
   position: absolute;
@@ -191,7 +191,7 @@ function seleccionarDificultad(nivel) {
   }
 
   .juego-detalle h2 {
-    font-size: 18px;
+    font-size: 1.125rem;
     margin-bottom: 4px;
     min-height: 2.8rem;
     display: flex;
@@ -200,7 +200,7 @@ function seleccionarDificultad(nivel) {
   }
 
   .juego-detalle p {
-    font-size: 14px;
+    font-size: 0.875rem;
     margin-bottom: 10px;
     min-height: 44px;
   }
