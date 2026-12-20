@@ -3,6 +3,7 @@
 // podía llamar desde internet. Se ejecuta solo desde la terminal del servidor:
 //   npm run correos:informes      → informes mensuales (usuarios y cuidadores)
 //   npm run correos:inactividad   → recordatorio a quien lleva 7 días sin jugar
+//                                   (lanzado dos veces el mismo día, lo envía dos veces)
 // OJO: envía correos REALES a los usuarios de la base de datos a la que apunte el .env.
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 

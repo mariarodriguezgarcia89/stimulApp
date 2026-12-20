@@ -41,7 +41,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Transacción de Sequelize al guardar partida y actualizar estadísticas
 - [x] Emails fuera de la petición (no bloquear la respuesta)
 - [x] Alerta al cuidador: separar por nivel, pausa entre avisos y comprobar que hay email
-- [ ] Recordatorio de inactividad: un aviso por periodo, solo a cuentas activas, try/catch por usuario
+- [x] Recordatorio de inactividad: un aviso por periodo, solo a cuentas activas, try/catch por usuario
 - [ ] Migraciones (sustituyen a `database.sql` a mano); leer `DB_PORT`
 - [ ] URLs configurables por `.env` (nada de `localhost` fijo); `VITE_API_URL` obligatoria en build
 - [ ] Separar `app.js` de `server.js` (para poder testear)
