@@ -312,33 +312,38 @@ function handleEliminarCuenta() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 24px;
+  padding: var(--esp-6) var(--esp-5);
   min-height: 0;
 }
 
-/* ── ILUSTRACIÓN ── */
+/* ── ILUSTRACIÓN: solo con sitio a la derecha de la tarjeta ── */
 .ilustracion-wrapper {
   position: fixed;
   bottom: 0;
-  right: -60px;
+  right: -40px;
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 480px;
+  width: 380px;
   height: auto;
   display: block;
 }
 
+@media (max-width: 1200px) {
+  .ilustracion-wrapper { display: none; }
+}
+
 /* ── TARJETA ── */
 .perfil-layout {
+  position: relative;   /* sin esto el z-index no se aplica y la ilustración la tapa */
+  z-index: 2;
   width: 100%;
-  max-width: 560px;
+  max-width: 580px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  z-index: 2;
+  gap: var(--esp-4);
 }
 
 /* ── CABECERA ── */
@@ -383,11 +388,13 @@ function handleEliminarCuenta() {
   padding: 11px 6px;
   border: 1px solid var(--color-borde);
   border-bottom: none;
-  border-radius: 10px 10px 0 0;
+  border-radius: var(--radio-m) var(--radio-m) 0 0;
   background: var(--color-fondo);
   cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
+  min-height: var(--tactil-min);
+  font-family: inherit;
+  font-size: var(--texto-base);
+  font-weight: 700;
   color: var(--color-texto-suave);
   transition: background 0.15s, color 0.15s;
   line-height: 1.3;
@@ -409,8 +416,8 @@ function handleEliminarCuenta() {
 .tab-contenido {
   border: 1px solid var(--color-borde);
   border-top: none;
-  border-radius: 0 0 10px 10px;
-  padding: 16px;
+  border-radius: 0 0 var(--radio-m) var(--radio-m);
+  padding: var(--esp-4);
   min-height: 148px;
 }
 
@@ -495,7 +502,7 @@ function handleEliminarCuenta() {
   border: 1px solid var(--color-exito);
   border-radius: 8px;
   padding: 10px;
-  font-size: 0.875rem;
+  font-size: var(--texto-s);
   font-weight: bold;
   text-align: center;
   margin: 0;
@@ -504,15 +511,19 @@ function handleEliminarCuenta() {
 /* ── BOTONES ── */
 .botones-footer {
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-3);
+}
+
+.botones-footer .btn-principal {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-top: 0;
 }
 
 .botones-footer button {
-  padding: 10px;
-  font-size: 1rem;
-  white-space: nowrap;
+  padding: var(--esp-3);
+  font-size: var(--texto-base);
 }
 
 /* ── ZONA PELIGRO ── */
@@ -520,8 +531,8 @@ function handleEliminarCuenta() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid var(--color-error);
-  padding-top: 10px;
+  border-top: 1px solid var(--color-error-borde);
+  padding-top: var(--esp-3);
 }
 
 .zona-peligro-titulo {
@@ -535,9 +546,10 @@ function handleEliminarCuenta() {
   background: transparent;
   color: var(--color-error);
   border: 1px solid var(--color-error);
-  border-radius: 8px;
-  padding: 8px 20px;
-  font-size: 1rem;
+  border-radius: var(--radio-s);
+  min-height: 44px;
+  padding: var(--esp-2) var(--esp-5);
+  font-size: var(--texto-base);
   font-family: inherit;
   cursor: pointer;
 }
@@ -584,9 +596,6 @@ function handleEliminarCuenta() {
     font-size: 0.9375rem;
   }
 
-  .botones-footer {
-    grid-template-columns: 1fr;
-  }
 
   .zona-peligro {
     flex-direction: column;

@@ -108,106 +108,138 @@ function seleccionarDificultad(nivel) {
 <style scoped>
 .menu-container {
   position: relative;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .main-content-menu {
-  max-width: 900px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 24px 20px;
+  padding: var(--esp-6) var(--esp-5) var(--esp-7);
 }
 
 .saludo-box {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: var(--esp-6);
 }
 
 .saludo-box h1 {
   color: var(--color-principal);
-  font-size: 1.75rem;
+  font-size: var(--texto-xl);
+  margin-bottom: var(--esp-1);
 }
 
+.saludo-box p {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-m);
+}
+
+/* Las tres tarjetas a la misma altura (stretch) */
 .grid-juegos-principal {
+  position: relative;
+  z-index: 2;            /* por encima de la ilustración */
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 260px));
+  grid-template-columns: repeat(3, minmax(0, 280px));
   justify-content: center;
-  gap: 20px;
+  gap: var(--esp-5);
 }
 
 .tarjeta-juego {
-  padding: 20px 16px;
-  display: flex;
-  flex-direction: column;
+  max-width: none;
+  padding: var(--esp-5) var(--esp-4);
+  gap: var(--esp-3);
   align-items: center;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.tarjeta-juego:hover { transform: translateY(-5px); }
+.tarjeta-juego:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-l);
+}
 
-.logo-juego { width: 90px; margin-bottom: 12px; }
-.juego-detalle h2 { color: var(--color-principal); margin-bottom: 8px; font-size: 1.25rem; }
-.juego-detalle p { margin-bottom: 16px; min-height: 44px; font-size: 0.9375rem; }
+.logo-juego { width: 88px; height: 88px; object-fit: contain; }
+
+/* El texto ocupa el hueco y el botón queda siempre al pie */
+.juego-detalle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.juego-detalle h2 {
+  color: var(--color-principal);
+  margin-bottom: var(--esp-2);
+  font-size: var(--texto-l);
+}
+
+.juego-detalle p {
+  margin-bottom: var(--esp-4);
+  font-size: var(--texto-base);
+  color: var(--color-texto-suave);
+}
+
+.juego-detalle .btn-principal { margin-top: auto; }
 
 .ilustracion-wrapper {
   position: absolute;
   bottom: 0;
-  right: -60px;
+  right: -40px;
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 350px;
+  width: 320px;
   height: auto;
   display: block;
 }
 
+/* Sin anchura suficiente la ilustración se metería bajo las tarjetas */
+@media (max-width: 1100px) {
+  .ilustracion-wrapper { display: none; }
+}
+
+/* Móvil: tarjetas en horizontal (icono a la izquierda) para que quepan las tres */
 @media (max-width: 768px) {
-  .menu-container {
-    height: 100vh;
-    overflow-y: auto;
-    overflow-x: hidden;
+  .main-content-menu {
+    padding: var(--esp-5) var(--esp-3) var(--esp-6);
   }
 
-  .main-content-menu {
-    padding: 16px 10px 32px;
-  }
+  .saludo-box { margin-bottom: var(--esp-4); }
 
   .grid-juegos-principal {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: var(--esp-3);
   }
 
   .tarjeta-juego {
-    padding: 10px;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    padding: var(--esp-4);
+    gap: var(--esp-4);
   }
 
   .logo-juego {
-    width: 80px;
-    margin-bottom: 0;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
   }
 
   .juego-detalle h2 {
-    font-size: 1.125rem;
-    margin-bottom: 4px;
-    min-height: 2.8rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    font-size: var(--texto-m);
+    margin-bottom: var(--esp-1);
   }
 
   .juego-detalle p {
-    font-size: 0.875rem;
-    margin-bottom: 10px;
-    min-height: 44px;
+    font-size: var(--texto-s);
+    margin-bottom: var(--esp-3);
   }
 
-  .ilustracion-wrapper {
-    display: none;
-  }
+  .juego-detalle .btn-principal { margin-top: 0; }
 }
 
 </style>
