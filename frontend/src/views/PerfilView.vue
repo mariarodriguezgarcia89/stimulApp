@@ -58,7 +58,11 @@ onMounted(() => {
         dia.value = parseInt(fecha[2])
       }
     })
-    .catch(() => { router.push('/login') })
+    .catch(err => {
+      // El 401 ya lo gestiona el interceptor de api.js (cierra sesión y explica el motivo)
+      if (err.response?.status === 401) return
+      errores.value = [mensajes.errorServidor]
+    })
 })
 
 function handleGuardar() {

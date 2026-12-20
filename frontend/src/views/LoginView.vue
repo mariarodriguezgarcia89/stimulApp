@@ -16,9 +16,11 @@ const error = ref('')
 const route = useRoute()
 const exito = ref(route.query.registro === 'exitoso' ?
   '✅ ¡Cuenta creada correctamente! Ya puede iniciar sesión con su correo y contraseña.' : '')
-const avisoSesion = route.query.sesion === 'caducada'
-  ? 'Su sesión ha caducado por seguridad. Vuelva a iniciar sesión: si tenía una partida sin guardar, se guardará automáticamente.'
-  : ''
+const AVISOS_SESION = {
+  caducada: 'Su sesión ha caducado por seguridad. Vuelva a iniciar sesión: si tenía una partida sin guardar, se guardará automáticamente.',
+  desactivada: 'Esta cuenta está desactivada y se ha cerrado la sesión. Si cree que es un error, contacte con su cuidador.'
+}
+const avisoSesion = AVISOS_SESION[route.query.sesion] ?? ''
 
 const authStore = useAuthStore()
 const router = useRouter()
