@@ -228,16 +228,19 @@ function jugarOtraVez() {
       <!-- TABLERO DE CARTAS -->
       <div class="cartas-card" :class="{ 'cartas-card--dificil': dificultad === 'dificil' }">
         <div class="tablero-cartas">
-          <div
+          <button
+            type="button"
             v-for="carta in cartas"
             :key="carta.id"
             class="carta"
             :class="{ visible: carta.visible, emparejada: carta.emparejada, incorrecta: carta.incorrecta }"
+            :aria-label="carta.visible || carta.emparejada ? carta.valor : 'Carta boca abajo'"
+            :aria-disabled="carta.emparejada"
             @click="voltearCarta(carta)"
           >
-            <img v-if="!carta.visible && !carta.emparejada" :src="cartaReverso" class="carta-img" />
-            <span v-else>{{ carta.valor }}</span>
-          </div>
+            <img v-if="!carta.visible && !carta.emparejada" :src="cartaReverso" alt="" class="carta-img" />
+            <span v-else aria-hidden="true">{{ carta.valor }}</span>
+          </button>
         </div>
       </div>
 
@@ -340,6 +343,9 @@ function jugarOtraVez() {
 
 /* ── CARTAS ── */
 .carta {
+  border: 2px solid transparent;
+  padding: 0;
+  font-family: inherit;
   background-color: var(--color-principal);
   border-radius: var(--radio-m);
   box-shadow: var(--sombra-s);

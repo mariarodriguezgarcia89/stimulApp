@@ -246,7 +246,7 @@ function reanudarTemporizador() {
 
         <div class="opciones" v-if="dificultad === 'facil'">
           <button
-            v-for="opcion in opcionesAleatorias"
+            v-for="(opcion, i) in opcionesAleatorias"
             :key="opcion"
             class="btn-opcion"
             :class="{
@@ -256,7 +256,8 @@ function reanudarTemporizador() {
             :disabled="respondido"
             @click="responder(opcion)"
           >
-            {{ opcion }}
+            <span class="opcion-letra" aria-hidden="true">{{ 'ABC'[i] }}</span>
+            <span>{{ opcion }}</span>
           </button>
         </div>
 
@@ -392,33 +393,67 @@ html[data-size="large"] .ilustracion {
   line-height: 1.35;
 }
 
-/* ── OPCIONES ── */
+/* ── OPCIONES: grandes y fáciles de pulsar ── */
 .opciones {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: var(--esp-3);
 }
 
 .btn-opcion {
-  background: linear-gradient(180deg, var(--color-caja) 0%, var(--color-caja-hundida) 100%);
-  border: 1.5px solid var(--color-borde);
-  border-radius: 13px;
-  padding: 13px 20px;
-  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  min-height: 64px;
+  background: var(--color-caja);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  padding: var(--esp-3) var(--esp-5) var(--esp-3) var(--esp-3);
+  font-size: var(--texto-m);
   font-family: inherit;
   cursor: pointer;
   text-align: left;
   transition: all 0.18s;
   color: var(--color-texto);
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.9);
+  box-shadow: var(--sombra-s);
+}
+
+/* Letra A/B/C en un círculo: ayuda a localizar cada opción */
+.opcion-letra {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-principal-suave);
+  color: var(--color-principal);
+  font-weight: 900;
+  font-size: var(--texto-base);
+}
+
+[data-theme="dark"] .opcion-letra {
+  color: var(--color-texto);
+  border: 1px solid var(--color-principal-borde);
 }
 
 .btn-opcion:hover:not(:disabled) {
   border-color: var(--color-principal);
-  background: linear-gradient(180deg, var(--color-error-fondo) 0%, var(--color-error-fondo) 100%);
-  transform: translateX(5px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+  background: var(--color-principal-suave);
+  box-shadow: var(--sombra-m);
+}
+
+.btn-opcion:disabled { cursor: default; }
+
+.btn-opcion.correcta .opcion-letra {
+  background: var(--color-exito);
+  color: var(--color-sobre-principal);
+}
+
+.btn-opcion.incorrecta .opcion-letra {
+  background: var(--color-error);
+  color: var(--color-sobre-principal);
 }
 
 .btn-opcion.correcta {
@@ -457,9 +492,9 @@ html[data-size="large"] .ilustracion {
 
 /* ── FEEDBACK ── */
 .feedback {
-  border-radius: 13px;
-  padding: 12px 20px;
-  font-size: 1.05rem;
+  border-radius: var(--radio-m);
+  padding: var(--esp-4) var(--esp-5);
+  font-size: var(--texto-m);
   font-weight: bold;
   text-align: center;
 }
@@ -496,43 +531,48 @@ html[data-size="large"] .ilustracion {
   gap: 8px;
 }
 
+/* Acción principal: la más grande y la única granate rellena */
 .btn-siguiente {
   width: 100%;
-  background: linear-gradient(180deg, var(--color-principal) 0%, var(--color-principal-hover) 100%);
-  color: white;
+  min-height: 60px;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
   border: none;
-  border-radius: 13px;
-  padding: 14px;
-  font-size: 1.05rem;
+  border-radius: var(--radio-m);
+  padding: var(--esp-4);
+  font-size: var(--texto-m);
   font-weight: bold;
   font-family: inherit;
   cursor: pointer;
   transition: all 0.18s;
-  box-shadow: 0 4px 14px rgba(139,26,42,0.3), 0 1px 3px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.15);
+  box-shadow: var(--sombra-m);
 }
 
 .btn-siguiente:hover {
-  box-shadow: 0 6px 20px rgba(139,26,42,0.4), 0 2px 6px rgba(0,0,0,0.15);
-  transform: translateY(-1px);
+  background: var(--color-principal-hover);
+  box-shadow: var(--sombra-l);
 }
 
+/* Saltar es secundaria: discreta, sin competir con las opciones */
 .btn-saltar {
-  width: 100%;
-  background: linear-gradient(180deg, var(--color-caja) 0%, var(--color-caja-hundida) 100%);
+  align-self: center;
+  min-height: var(--tactil-min);
+  background: none;
   color: var(--color-texto-suave);
-  border: 1.5px solid var(--color-borde);
-  border-radius: 13px;
-  padding: 11px;
-  font-size: 0.95rem;
+  border: none;
+  border-radius: var(--radio-m);
+  padding: var(--esp-2) var(--esp-5);
+  font-size: var(--texto-base);
+  font-weight: 700;
   font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
-  transition: all 0.18s;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
 .btn-saltar:hover {
-  background: linear-gradient(180deg, var(--color-neutro-fondo) 0%, var(--color-neutro-fondo) 100%);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: var(--color-neutro-fondo);
+  color: var(--color-texto);
 }
 
 @media (max-width: 768px) {
@@ -543,11 +583,6 @@ html[data-size="large"] .ilustracion {
 
   .ilustracion-wrapper {
     display: none !important;
-  }
-
-  :deep(.navbar-solida .logo-nav) {
-    transform: none !important;
-    top: -10px !important;
   }
 
   .refran-container {
@@ -564,13 +599,12 @@ html[data-size="large"] .ilustracion {
   }
 
   .btn-opcion {
-    padding: 12px 14px;
-    font-size: 1rem;
+    min-height: 60px;
+    font-size: var(--texto-base);
   }
 
   .feedback {
-    padding: 12px 14px;
-    font-size: 1rem;
+    padding: var(--esp-3) var(--esp-4);
   }
 
   .input-respuesta {
@@ -578,15 +612,6 @@ html[data-size="large"] .ilustracion {
     font-size: 1rem;
   }
 
-  .btn-siguiente {
-    padding: 13px;
-    font-size: 1rem;
-  }
-
-  .btn-saltar {
-    padding: 10px;
-    font-size: 0.9rem;
-  }
 }
 
 </style>
