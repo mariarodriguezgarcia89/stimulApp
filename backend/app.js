@@ -34,28 +34,11 @@ app.use('/refranes', refranesRouter);
 app.use('/intrusos', intrusosRouter);
 app.use('/informes', informesRouter);   // informes enlazados en los correos (token aleatorio)
 
-// Puerto de escucha y servicio de envío de correos
+// Puerto de escucha
 const PORT = process.env.PORT || 3000;
-const { enviarInformes, enviarRecordatorioInactividad } = require('./services/informeService');
 
-// Endpoints manuales para probar los jobs de correo en desarrollo
-app.get('/test-informe', async (req, res) => {
-    try {
-        await enviarInformes();
-        res.json({ ok: true });
-    } catch (error) {
-        res.status(500).json({ ok: false, error: error.message });
-    }
-});
-
-app.get('/test-inactividad', async (req, res) => {
-    try {
-        await enviarRecordatorioInactividad();
-        res.json({ ok: true });
-    } catch (error) {
-        res.status(500).json({ ok: false, error: error.message });
-    }
-});
+// Las tareas de correo se lanzan a mano con `npm run correos:informes` o
+// `npm run correos:inactividad` (scripts/enviarCorreos.js), nunca desde la API
 
 // Arranque del servidor en el puerto configurado
 app.listen(PORT, () => {

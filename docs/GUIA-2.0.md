@@ -32,7 +32,7 @@ Marca `[x]` al completar cada tarea.
 
 ## Fase 2 · Backend listo para producción
 - [x] Informes privados: fuera de la carpeta pública, nombres no predecibles y escape del HTML
-- [ ] Quitar `/test-informe` y `/test-inactividad`, o protegerlos solo para desarrollo
+- [x] Quitar `/test-informe` y `/test-inactividad`, o protegerlos solo para desarrollo
 - [ ] `express-rate-limit` en login, registro y check-email
 - [ ] CORS restringido al dominio de la app y `helmet`
 - [ ] Middleware de auth: rechazar cuentas inactivas
