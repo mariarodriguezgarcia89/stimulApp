@@ -34,8 +34,11 @@ function handleLogin() {
       const status = err.response?.status
       if (status === 403) {
         error.value = 'Esta cuenta ha sido desactivada. Contacte con su cuidador para recuperarla.'
-      } else {
+      } else if (status === 400 || status === 401) {
         error.value = 'Correo o contraseña incorrectos. Por favor, inténtelo de nuevo.'
+      } else {
+        // Sin respuesta o fallo del servidor: no es culpa de la contraseña
+        error.value = 'No se ha podido conectar con StimulApp. Compruebe su conexión a internet e inténtelo de nuevo en unos minutos.'
       }
     })
 }

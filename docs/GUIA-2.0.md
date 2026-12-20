@@ -27,7 +27,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Intruso: tiempo total de partida correcto
 - [x] Router: validar `dificultad`, añadir página 404 y redirigir desde login/registro si ya hay sesión
 - [x] Backend: validar `puntuacion`, `duracion_segundos` y `completada` (tipo y rango)
-- [ ] Backend: respuesta correcta en `/register` y validación de campos en `/login`
+- [x] Backend: respuesta correcta en `/register` y validación de campos en `/login`
 - [ ] Formularios: fechas válidas y botón deshabilitado mientras se envía
 
 ## Fase 2 · Backend listo para producción
