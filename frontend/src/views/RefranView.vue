@@ -212,27 +212,27 @@ function reanudarTemporizador() {
         
         <div class="tablero" :class="{ 'tablero--dificil': dificultad === 'dificil' }">
           <div class="tablero-dato">
-            <span class="tablero-icono">📖</span>
+            <span class="tablero-icono" aria-hidden="true">📖</span>
             <span class="tablero-valor">{{ indiceActual + 1 }}/{{ refranes.length }}</span>
             <span class="tablero-etiqueta">Refrán</span>
           </div>
           <div class="tablero-dato">
-            <span class="tablero-icono">⭐</span>
+            <span class="tablero-icono" aria-hidden="true">⭐</span>
             <span class="tablero-valor">{{ puntos }}</span>
             <span class="tablero-etiqueta">Puntos</span>
           </div>
           <div class="tablero-dato" v-if="dificultad === 'dificil'">
-            <span class="tablero-icono">⏱</span>
+            <span class="tablero-icono" aria-hidden="true">⏱</span>
             <span class="tablero-valor" :class="{ 'tiempo-urgente': tiempoRestante <= UMBRAL_TIEMPO_URGENTE }">{{ tiempoRestante }}s</span>
             <span class="tablero-etiqueta">Tiempo</span>
           </div>
           <div class="tablero-dato">
-            <span class="tablero-icono">✅</span>
+            <span class="tablero-icono" aria-hidden="true">✅</span>
             <span class="tablero-valor">{{ acertados }}</span>
             <span class="tablero-etiqueta">Acertados</span>
           </div>
-          <button class="tablero-salir" @click="abrirModalSalir">✕ <span>Salir</span></button>
-          <button class="tablero-ayuda" @click="abrirModalAyuda">❓ <span>Ayuda</span></button>
+          <button class="tablero-salir" @click="abrirModalSalir"><span aria-hidden="true">✕</span> <span>Salir</span></button>
+          <button class="tablero-ayuda" @click="abrirModalAyuda"><span aria-hidden="true">❓</span> <span>Ayuda</span></button>
         </div>
 
         <div class="barra-progreso-wrapper">
@@ -287,10 +287,10 @@ function reanudarTemporizador() {
 
         <div class="acciones">
           <button v-if="respondido" class="btn-siguiente" @click="siguiente">
-            {{ indiceActual + 1 < refranes.length ? 'Siguiente refrán ➡' : 'Ver resultados 🏁' }}
+            {{ indiceActual + 1 < refranes.length ? 'Siguiente refrán' : 'Ver resultados' }} <span aria-hidden="true">→</span>
           </button>
           <button v-if="!respondido" class="btn-saltar" @click="saltar">
-            Saltar este refrán ⏭
+            Saltar este refrán
           </button>
         </div>
 

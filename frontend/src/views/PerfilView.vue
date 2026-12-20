@@ -128,7 +128,7 @@ function handleEliminarCuenta() {
     .then(() => { authStore.logout(); router.push('/login') })
     .catch(() => {
       mostrarModalEliminar.value = false
-      errores.value.push('No se ha podido eliminar la cuenta. Inténtelo de nuevo.')
+      errores.value.push('No se ha podido eliminar la cuenta. Inténtalo de nuevo.')
     })
     .finally(() => { eliminando.value = false })
 }
@@ -177,11 +177,11 @@ function handleEliminarCuenta() {
             <div class="campo-fila">
               <div class="campo">
                 <label for="nombre">Nombre</label>
-                <input id="nombre" v-model="nombre" type="text" placeholder="Su nombre" />
+                <input id="nombre" v-model="nombre" type="text" placeholder="Tu nombre" />
               </div>
               <div class="campo">
                 <label for="apellidos">Apellidos</label>
-                <input id="apellidos" v-model="apellidos" type="text" placeholder="Sus apellidos" />
+                <input id="apellidos" v-model="apellidos" type="text" placeholder="Tus apellidos" />
               </div>
             </div>
             <div class="campo">
@@ -211,7 +211,7 @@ function handleEliminarCuenta() {
                 <input id="passwordActual" v-model="passwordActual"
                   :type="mostrarActual ? 'text' : 'password'"
                   autocomplete="current-password"
-                  placeholder="La que usa ahora para entrar" />
+                  placeholder="La que usas ahora para entrar" />
                 <button type="button" class="btn-mostrar"
                   @click="mostrarActual = !mostrarActual">
                   {{ mostrarActual ? 'Ocultar' : 'Mostrar' }}
@@ -237,7 +237,7 @@ function handleEliminarCuenta() {
                 <input id="confirmarPassword" v-model="confirmarPassword"
                   :type="mostrarConfirmar ? 'text' : 'password'"
                   autocomplete="new-password"
-                  placeholder="Repita la nueva contraseña" />
+                  placeholder="Repite la nueva contraseña" />
                 <button type="button" class="btn-mostrar"
                   @click="mostrarConfirmar = !mostrarConfirmar">
                   {{ mostrarConfirmar ? 'Ocultar' : 'Mostrar' }}
@@ -260,7 +260,7 @@ function handleEliminarCuenta() {
                   placeholder="correo@cuidador.com" />
               </div>
             </div>
-            <small class="help-text">📧 Su cuidador recibirá informes de su progreso en esta dirección</small>
+            <small class="help-text">📧 Tu cuidador recibirá informes de tu progreso en esta dirección</small>
           </div>
 
         </div>

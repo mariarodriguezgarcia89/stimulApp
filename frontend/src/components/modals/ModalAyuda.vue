@@ -48,7 +48,7 @@ const emit = defineEmits(['cerrar'])
             </div>
 
             <button class="btn-principal" @click="$emit('cerrar')">
-                ¡Entendido, a jugar! 🎮
+                ¡Entendido, a jugar!
             </button>
 
         </div>
