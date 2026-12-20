@@ -221,6 +221,9 @@ node app.js
 
 El servidor estará disponible en `http://localhost:3000`. Verás en la consola mensajes de confirmación de conexión a la base de datos y al servidor de correo.
 
+> 📬 Los informes mensuales y los recordatorios de inactividad se envían solos con un cron. Para lanzarlos a mano (desde `backend`):
+> `npm run correos:informes` o `npm run correos:inactividad`. **Ojo: envían correos reales** a los usuarios de la base de datos configurada en `.env`.
+
 ### Terminal 2 — Frontend
 
 ```bash
