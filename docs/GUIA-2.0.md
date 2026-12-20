@@ -22,8 +22,8 @@ Marca `[x]` al completar cada tarea.
 - [x] Refrán: evitar la doble puntuación con clics rápidos
 - [x] Refrán: la ayuda no debe reanudar el temporizador tras responder
 - [x] Refrán: barajar las opciones una sola vez por pregunta (Fisher-Yates)
-- [ ] Memory: no arrancar el reloj ni la vista previa hasta cerrar la ayuda
-- [ ] Memory: limpiar los `setTimeout` al salir o repetir; bloquear el tablero al acabar el tiempo
+- [x] Memory: no arrancar el reloj ni la vista previa hasta cerrar la ayuda
+- [x] Memory: limpiar los `setTimeout` al salir o repetir; bloquear el tablero al acabar el tiempo
 - [ ] Intruso: tiempo total de partida correcto
 - [ ] Router: validar `dificultad`, añadir página 404 y redirigir desde login/registro si ya hay sesión
 - [ ] Backend: validar `puntuacion`, `duracion_segundos` y `completada` (tipo y rango)
