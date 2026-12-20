@@ -2,6 +2,7 @@
 const nodemailer = require('nodemailer');
 const fs = require('fs');
 const path = require('path');
+const { escaparHTML } = require('../utils/escaparHTML.js');
 
 // Transporter con conexión SSL a Gmail, reutilizado en cada envío
 const transporter = nodemailer.createTransport({
@@ -11,7 +12,11 @@ const transporter = nodemailer.createTransport({
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
-    }
+    },
+    // Sin estos límites, un SMTP que no responde deja el envío colgado indefinidamente
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000
 });
 
 // Verificación de la conexión SMTP al arrancar el servidor
@@ -25,6 +30,8 @@ transporter.verify((error, success) => {
 
 // Envía un correo al cuidador cuando el rendimiento del usuario cae significativamente
 async function enviarCorreoAlCuidador(emailCuidador, nombreUsuario, nombreJuego, puntuacion, media) {
+    // El nombre lo escribe el usuario: se escapa antes de meterlo en el HTML
+    nombreUsuario = escaparHTML(nombreUsuario);
 
     const bloqueDestacado = `
         <div style="background-color:#FAEAEA; border-left:4px solid #8B2020; border-radius:0 8px 8px 0; padding:20px 24px; margin-bottom:24px;">
@@ -64,12 +71,9 @@ async function enviarCorreoAlCuidador(emailCuidador, nombreUsuario, nombreJuego,
         html
     };
 
-    try {
-        const info = await transporter.sendMail(mailOptions);
-        console.log('Correo enviado:', info.response);
-    } catch (error) {
-        console.error('Error al enviar correo:', error);
-    }
+    // Los errores se propagan: quien llama decide cómo registrarlos
+    const info = await transporter.sendMail(mailOptions);
+    console.log('Correo enviado:', info.response);
 }
 
 // Carga la plantilla HTML del email y sustituye los marcadores por los valores recibidos

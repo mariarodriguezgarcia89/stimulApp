@@ -31,16 +31,17 @@ Marca `[x]` al completar cada tarea.
 - [x] Formularios: fechas válidas y botón deshabilitado mientras se envía
 
 ## Fase 2 · Backend listo para producción
-- [ ] Informes privados: fuera de la carpeta pública, nombres no predecibles y escape del HTML
-- [ ] Quitar `/test-informe` y `/test-inactividad`, o protegerlos solo para desarrollo
-- [ ] `express-rate-limit` en login, registro y check-email
-- [ ] CORS restringido al dominio de la app y `helmet`
-- [ ] Middleware de auth: rechazar cuentas inactivas
-- [ ] Contraseña de 8 caracteres o más; pedir la actual para cambiarla
-- [ ] Transacción de Sequelize al guardar partida y actualizar estadísticas
-- [ ] Emails fuera de la petición (no bloquear la respuesta)
-- [ ] Alerta al cuidador: separar por nivel, pausa entre avisos y comprobar que hay email
-- [ ] Recordatorio de inactividad: un aviso por periodo, solo a cuentas activas, try/catch por usuario
+- [x] Informes privados: fuera de la carpeta pública, nombres no predecibles y escape del HTML
+- [x] Quitar `/test-informe` y `/test-inactividad`, o protegerlos solo para desarrollo
+- [x] `express-rate-limit` en login, registro y check-email
+- [x] CORS restringido al dominio de la app y `helmet`
+- [ ] Dependencias: subir `nodemailer` a la 10 y `puppeteer` a la 26 (cambios de versión mayor que `npm audit fix` no aplica); probar el envío real de correos y PDF
+- [x] Middleware de auth: rechazar cuentas inactivas
+- [x] Contraseña de 8 caracteres o más; pedir la actual para cambiarla
+- [x] Transacción de Sequelize al guardar partida y actualizar estadísticas
+- [x] Emails fuera de la petición (no bloquear la respuesta)
+- [x] Alerta al cuidador: separar por nivel, pausa entre avisos y comprobar que hay email
+- [x] Recordatorio de inactividad: un aviso por periodo, solo a cuentas activas, try/catch por usuario
 - [ ] Migraciones (sustituyen a `database.sql` a mano); leer `DB_PORT`
 - [ ] URLs configurables por `.env` (nada de `localhost` fijo); `VITE_API_URL` obligatoria en build
 - [ ] Separar `app.js` de `server.js` (para poder testear)
