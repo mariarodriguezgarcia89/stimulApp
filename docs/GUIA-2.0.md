@@ -34,7 +34,8 @@ Marca `[x]` al completar cada tarea.
 - [x] Informes privados: fuera de la carpeta pública, nombres no predecibles y escape del HTML
 - [x] Quitar `/test-informe` y `/test-inactividad`, o protegerlos solo para desarrollo
 - [x] `express-rate-limit` en login, registro y check-email
-- [ ] CORS restringido al dominio de la app y `helmet`
+- [x] CORS restringido al dominio de la app y `helmet`
+- [ ] Dependencias: subir `nodemailer` a la 10 y `puppeteer` a la 26 (cambios de versión mayor que `npm audit fix` no aplica); probar el envío real de correos y PDF
 - [ ] Middleware de auth: rechazar cuentas inactivas
 - [ ] Contraseña de 8 caracteres o más; pedir la actual para cambiarla
 - [ ] Transacción de Sequelize al guardar partida y actualizar estadísticas

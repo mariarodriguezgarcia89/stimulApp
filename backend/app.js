@@ -8,6 +8,7 @@ require('./jobs/inactividadCron');
 // Dependencias principales del servidor
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 
 // Routers de cada entidad de la aplicación
 const authRouter = require('./routes/auth');
@@ -26,8 +27,14 @@ const app = express();
 // la IP del proxy y bloquearían a todos a la vez.
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
 
-// Middlewares globales: habilitan CORS y lectura de JSON
-app.use(cors());
+// Orígenes que pueden llamar a la API desde el navegador: el frontend de FRONTEND_URL
+// (admite varios separados por comas). Sin configurar, los de desarrollo de Vite.
+const origenesPermitidos = (process.env.FRONTEND_URL || 'http://localhost:5173,http://localhost:4173')
+    .split(',').map(o => o.trim().replace(/\/$/, '')).filter(Boolean);
+
+// Middlewares globales: cabeceras de seguridad, CORS restringido y lectura de JSON
+app.use(helmet());
+app.use(cors({ origin: origenesPermitidos }));
 app.use(express.json());
 
 // Registro de rutas agrupadas por entidad

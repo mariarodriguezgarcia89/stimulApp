@@ -610,7 +610,7 @@ async function enviarRecordatorioInactividad() {
                 cuerpo:  `<p>Llevamos unos días sin verte por aquí. Tu gimnasio mental sigue abierto y tus juegos favoritos te están esperando.</p>
                           <p>Recuerda que unos pocos minutos al día marcan la diferencia. ¿Te animas con una partida hoy?</p>`,
                 boton:   `<div style="text-align:center; margin-top:8px;">
-                            <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
+                            <a href="${(process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim()}" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
                                 Volver a jugar
                             </a>
                           </div>`

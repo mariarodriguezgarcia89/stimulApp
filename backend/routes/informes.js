@@ -9,7 +9,20 @@ router.get('/:token', (req, res) => {
     res.set({
         'Cache-Control': 'no-store',
         'X-Robots-Tag': 'noindex, nofollow',
-        'Referrer-Policy': 'no-referrer'
+        'Referrer-Policy': 'no-referrer',
+        // Sustituye la CSP general de helmet: el informe del cuidador necesita Chart.js
+        // (cdnjs), su script en línea con los datos del gráfico y Google Fonts.
+        // Todo lo que escribe el usuario va escapado; los datos del gráfico son números.
+        'Content-Security-Policy': [
+            "default-src 'none'",
+            "script-src 'unsafe-inline' https://cdnjs.cloudflare.com",
+            "style-src 'unsafe-inline' https://fonts.googleapis.com",
+            "font-src https://fonts.gstatic.com",
+            "img-src 'self' data:",
+            "base-uri 'none'",
+            "form-action 'none'",
+            "frame-ancestors 'none'"
+        ].join('; ')
     });
 
     const ruta = rutaInforme(req.params.token);
