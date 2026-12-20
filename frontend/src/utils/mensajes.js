@@ -21,6 +21,9 @@ export const mensajes = {
   errorActualizarPerfil: 'No hemos podido guardar los cambios en su perfil. Por favor, inténtelo de nuevo.',
   exitoActualizarPerfil: '✅ ¡Muy bien! Sus datos se han guardado correctamente.',
 
+  // Límite de intentos del servidor (respuesta 429)
+  demasiadosIntentos: 'Se han hecho demasiados intentos seguidos. Por seguridad, espere unos minutos y vuelva a intentarlo.',
+
   // Mensaje genérico de error de servidor
   errorServidor: 'Parece que hay un problema de conexión con nuestro servidor. No se preocupe, inténtelo más tarde.'
 }

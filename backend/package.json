@@ -10,13 +10,20 @@
     "correos:inactividad": "node scripts/enviarCorreos.js inactividad",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["estimulación cognitiva", "api", "express", "mysql", "educación"],
+  "keywords": [
+    "estimulación cognitiva",
+    "api",
+    "express",
+    "mysql",
+    "educación"
+  ],
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.19.1",
     "node-cron": "^4.2.1",
