@@ -66,7 +66,7 @@ async function siguientePaso() {
     try {
       const existe = await authService.checkEmail(email.value)
       if (existe) {
-        errores.value = ['Este correo electrónico ya está registrado. Si ya tiene una cuenta, puede iniciar sesión aquí.']
+        errores.value = ['Este correo electrónico ya está registrado. Si ya tienes una cuenta, puedes iniciar sesión aquí.']
         return
       }
     } catch (err) {
@@ -142,18 +142,18 @@ function handleRegistro() {
 
       <!-- ── PASO 1: Nombre y apellidos ── -->
       <template v-if="pasoActual === 1">
-        <p class="bienvenida">¿Cómo se llama? 😊</p>
+        <p class="bienvenida">¿Cómo te llamas?</p>
 
         <div class="campo">
           <label for="nombre">Nombre</label>
           <input id="nombre" v-model="nombre" type="text" autocomplete="given-name"
-            placeholder="Su nombre" @keyup.enter="siguientePaso" />
+            placeholder="Tu nombre" @keyup.enter="siguientePaso" />
         </div>
 
         <div class="campo">
           <label for="apellidos">Apellidos</label>
           <input id="apellidos" v-model="apellidos" type="text" autocomplete="family-name"
-            placeholder="Sus apellidos" @keyup.enter="siguientePaso" />
+            placeholder="Tus apellidos" @keyup.enter="siguientePaso" />
         </div>
 
         <div v-if="errores.length > 0" class="error error-registro">
@@ -170,7 +170,7 @@ function handleRegistro() {
 
       <!-- ── PASO 2: Correo y fecha ── -->
       <template v-else-if="pasoActual === 2">
-        <p class="bienvenida">¿Cuál es su correo y fecha de nacimiento? 📅</p>
+        <p class="bienvenida">¿Cuál es tu correo y tu fecha de nacimiento?</p>
 
         <div class="campo">
           <label for="email">Correo electrónico</label>
@@ -209,7 +209,7 @@ function handleRegistro() {
 
       <!-- ── PASO 3: Contraseña ── -->
       <template v-else-if="pasoActual === 3">
-        <p class="bienvenida">Elija una contraseña segura 🔒</p>
+        <p class="bienvenida">Elige una contraseña segura</p>
 
         <div class="campo">
           <label for="password">Contraseña</label>
@@ -224,7 +224,7 @@ function handleRegistro() {
               {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
             </button>
           </div>
-          <small class="help-text">👆 Pulse <strong>{{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}</strong> para {{ mostrarPassword ? 'ocultar' : 'ver' }} lo que está escribiendo</small>
+          <small class="help-text">👆 Pulsa <strong>{{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}</strong> para {{ mostrarPassword ? 'ocultar' : 'ver' }} lo que estás escribiendo</small>
         </div>
 
         <div class="campo">
@@ -240,7 +240,7 @@ function handleRegistro() {
               {{ mostrarConfirmar ? 'Ocultar' : 'Mostrar' }}
             </button>
           </div>
-          <small class="help-text">👆 Pulse <strong>{{ mostrarConfirmar ? 'Ocultar' : 'Mostrar' }}</strong> para {{ mostrarConfirmar ? 'ocultar' : 'ver' }} lo que está escribiendo</small>
+          <small class="help-text">👆 Pulsa <strong>{{ mostrarConfirmar ? 'Ocultar' : 'Mostrar' }}</strong> para {{ mostrarConfirmar ? 'ocultar' : 'ver' }} lo que estás escribiendo</small>
         </div>
 
         <div v-if="errores.length > 0" class="error error-registro">
@@ -256,12 +256,12 @@ function handleRegistro() {
 
       <!-- ── PASO 4: Datos del cuidador ── -->
       <template v-else>
-        <p class="bienvenida">Datos del cuidador <span class="opcional">(opcional)</span> 👤</p>
+        <p class="bienvenida">Datos de tu cuidador <span class="opcional">(opcional)</span></p>
 
         <div class="campo">
           <label for="nombreCuidador">Nombre del cuidador</label>
           <input id="nombreCuidador" v-model="nombreCuidador" type="text"
-            autocomplete="off" placeholder="Nombre de su cuidador o familiar" />
+            autocomplete="off" placeholder="Nombre de tu cuidador o familiar" />
         </div>
 
         <div class="campo">
@@ -270,7 +270,7 @@ function handleRegistro() {
             autocomplete="off" inputmode="email" placeholder="correo@cuidador.com" />
         </div>
 
-        <small class="help-text">📧 Su cuidador recibirá informes de su progreso en esta dirección</small>
+        <small class="help-text">📧 Tu cuidador recibirá informes de tu progreso en esta dirección</small>
 
         <div v-if="errores.length > 0" class="error error-registro">
           <ul><li v-for="e in errores" :key="e">⚠️ {{ e }}</li></ul>
@@ -376,12 +376,12 @@ select {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid var(--color-borde, #ccc);
+  border: 2px solid var(--color-borde);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-texto);
   background: var(--color-caja);
   transition: all 0.2s ease;
@@ -390,13 +390,13 @@ select {
 .paso-circulo.activo {
   background: var(--color-principal);
   border-color: var(--color-principal);
-  color: #fff;
+  color: var(--color-sobre-principal);
 }
 
 .paso-circulo.completado {
   background: var(--color-principal);
   border-color: var(--color-principal);
-  color: #fff;
+  color: var(--color-sobre-principal);
   opacity: 0.6;
 }
 
@@ -422,7 +422,7 @@ select {
   border: 2px solid var(--color-principal);
   background: transparent;
   color: var(--color-principal);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -430,7 +430,7 @@ select {
 
 .btn-secundario:hover {
   background: var(--color-principal);
-  color: #fff;
+  color: var(--color-sobre-principal);
 }
 
 /* ─── ERRORES ─── */

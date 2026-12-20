@@ -212,27 +212,27 @@ function reanudarTemporizador() {
         
         <div class="tablero" :class="{ 'tablero--dificil': dificultad === 'dificil' }">
           <div class="tablero-dato">
-            <span class="tablero-icono">📖</span>
+            <span class="tablero-icono" aria-hidden="true">📖</span>
             <span class="tablero-valor">{{ indiceActual + 1 }}/{{ refranes.length }}</span>
             <span class="tablero-etiqueta">Refrán</span>
           </div>
           <div class="tablero-dato">
-            <span class="tablero-icono">⭐</span>
+            <span class="tablero-icono" aria-hidden="true">⭐</span>
             <span class="tablero-valor">{{ puntos }}</span>
             <span class="tablero-etiqueta">Puntos</span>
           </div>
           <div class="tablero-dato" v-if="dificultad === 'dificil'">
-            <span class="tablero-icono">⏱</span>
+            <span class="tablero-icono" aria-hidden="true">⏱</span>
             <span class="tablero-valor" :class="{ 'tiempo-urgente': tiempoRestante <= UMBRAL_TIEMPO_URGENTE }">{{ tiempoRestante }}s</span>
             <span class="tablero-etiqueta">Tiempo</span>
           </div>
           <div class="tablero-dato">
-            <span class="tablero-icono">✅</span>
+            <span class="tablero-icono" aria-hidden="true">✅</span>
             <span class="tablero-valor">{{ acertados }}</span>
             <span class="tablero-etiqueta">Acertados</span>
           </div>
-          <button class="tablero-salir" @click="abrirModalSalir">✕ <span>Salir</span></button>
-          <button class="tablero-ayuda" @click="abrirModalAyuda">❓ <span>Ayuda</span></button>
+          <button class="tablero-salir" @click="abrirModalSalir"><span aria-hidden="true">✕</span> <span>Salir</span></button>
+          <button class="tablero-ayuda" @click="abrirModalAyuda"><span aria-hidden="true">❓</span> <span>Ayuda</span></button>
         </div>
 
         <div class="barra-progreso-wrapper">
@@ -246,7 +246,7 @@ function reanudarTemporizador() {
 
         <div class="opciones" v-if="dificultad === 'facil'">
           <button
-            v-for="opcion in opcionesAleatorias"
+            v-for="(opcion, i) in opcionesAleatorias"
             :key="opcion"
             class="btn-opcion"
             :class="{
@@ -256,7 +256,8 @@ function reanudarTemporizador() {
             :disabled="respondido"
             @click="responder(opcion)"
           >
-            {{ opcion }}
+            <span class="opcion-letra" aria-hidden="true">{{ 'ABC'[i] }}</span>
+            <span>{{ opcion }}</span>
           </button>
         </div>
 
@@ -286,10 +287,10 @@ function reanudarTemporizador() {
 
         <div class="acciones">
           <button v-if="respondido" class="btn-siguiente" @click="siguiente">
-            {{ indiceActual + 1 < refranes.length ? 'Siguiente refrán ➡' : 'Ver resultados 🏁' }}
+            {{ indiceActual + 1 < refranes.length ? 'Siguiente refrán' : 'Ver resultados' }} <span aria-hidden="true">→</span>
           </button>
           <button v-if="!respondido" class="btn-saltar" @click="saltar">
-            Saltar este refrán ⏭
+            Saltar este refrán
           </button>
         </div>
 
@@ -378,7 +379,7 @@ html[data-size="large"] .ilustracion {
 }
 
 .etiqueta {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--color-texto-suave);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -392,46 +393,80 @@ html[data-size="large"] .ilustracion {
   line-height: 1.35;
 }
 
-/* ── OPCIONES ── */
+/* ── OPCIONES: grandes y fáciles de pulsar ── */
 .opciones {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: var(--esp-3);
 }
 
 .btn-opcion {
-  background: linear-gradient(180deg, var(--color-caja) 0%, #faf8f8 100%);
-  border: 1.5px solid var(--color-borde);
-  border-radius: 13px;
-  padding: 13px 20px;
-  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  min-height: 64px;
+  background: var(--color-caja);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  padding: var(--esp-3) var(--esp-5) var(--esp-3) var(--esp-3);
+  font-size: var(--texto-m);
   font-family: inherit;
   cursor: pointer;
   text-align: left;
   transition: all 0.18s;
   color: var(--color-texto);
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.9);
+  box-shadow: var(--sombra-s);
+}
+
+/* Letra A/B/C en un círculo: ayuda a localizar cada opción */
+.opcion-letra {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-principal-suave);
+  color: var(--color-principal);
+  font-weight: 900;
+  font-size: var(--texto-base);
+}
+
+[data-theme="dark"] .opcion-letra {
+  color: var(--color-texto);
+  border: 1px solid var(--color-principal-borde);
 }
 
 .btn-opcion:hover:not(:disabled) {
   border-color: var(--color-principal);
-  background: linear-gradient(180deg, #fef5f5 0%, #fdecea 100%);
-  transform: translateX(5px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+  background: var(--color-principal-suave);
+  box-shadow: var(--sombra-m);
+}
+
+.btn-opcion:disabled { cursor: default; }
+
+.btn-opcion.correcta .opcion-letra {
+  background: var(--color-exito);
+  color: var(--color-sobre-principal);
+}
+
+.btn-opcion.incorrecta .opcion-letra {
+  background: var(--color-error);
+  color: var(--color-sobre-principal);
 }
 
 .btn-opcion.correcta {
-  background: linear-gradient(180deg, #e8f8ee 0%, #d4edda 100%);
-  border-color: #28a745;
-  color: #155724;
+  background: linear-gradient(180deg, var(--color-exito-fondo) 0%, var(--color-exito-fondo) 100%);
+  border-color: var(--color-exito);
+  color: var(--color-exito-texto);
   box-shadow: 0 2px 8px rgba(40,167,69,0.2);
 }
 
 .btn-opcion.incorrecta {
-  background: linear-gradient(180deg, #fde8ea 0%, #f8d7da 100%);
-  border-color: #dc3545;
-  color: #721c24;
+  background: linear-gradient(180deg, var(--color-error-fondo) 0%, var(--color-error-fondo) 100%);
+  border-color: var(--color-error);
+  color: var(--color-error-texto);
   box-shadow: 0 2px 8px rgba(220,53,69,0.2);
 }
 
@@ -457,31 +492,31 @@ html[data-size="large"] .ilustracion {
 
 /* ── FEEDBACK ── */
 .feedback {
-  border-radius: 13px;
-  padding: 12px 20px;
-  font-size: 1.05rem;
+  border-radius: var(--radio-m);
+  padding: var(--esp-4) var(--esp-5);
+  font-size: var(--texto-m);
   font-weight: bold;
   text-align: center;
 }
 
 .feedback.correcto {
-  background: linear-gradient(180deg, #e8f8ee 0%, #d4edda 100%);
-  color: #155724;
-  border: 1.5px solid #28a745;
+  background: linear-gradient(180deg, var(--color-exito-fondo) 0%, var(--color-exito-fondo) 100%);
+  color: var(--color-exito-texto);
+  border: 1.5px solid var(--color-exito);
   box-shadow: 0 2px 8px rgba(40,167,69,0.15);
 }
 
 .feedback.incorrecto {
-  background: linear-gradient(180deg, #fde8ea 0%, #f8d7da 100%);
-  color: #721c24;
-  border: 1.5px solid #dc3545;
+  background: linear-gradient(180deg, var(--color-error-fondo) 0%, var(--color-error-fondo) 100%);
+  color: var(--color-error-texto);
+  border: 1.5px solid var(--color-error);
   box-shadow: 0 2px 8px rgba(220,53,69,0.15);
 }
 
 .aviso-vacio {
-  color: #856404;
-  background-color: #fff3cd;
-  border: 1px solid #ffc107;
+  color: var(--color-aviso-texto);
+  background-color: var(--color-aviso-fondo);
+  border: 1px solid var(--color-aviso-borde);
   border-radius: 10px;
   padding: 8px 14px;
   font-size: 0.95rem;
@@ -496,43 +531,48 @@ html[data-size="large"] .ilustracion {
   gap: 8px;
 }
 
+/* Acción principal: la más grande y la única granate rellena */
 .btn-siguiente {
   width: 100%;
-  background: linear-gradient(180deg, var(--color-principal) 0%, var(--color-principal-hover, #7a1525) 100%);
-  color: white;
+  min-height: 60px;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
   border: none;
-  border-radius: 13px;
-  padding: 14px;
-  font-size: 1.05rem;
+  border-radius: var(--radio-m);
+  padding: var(--esp-4);
+  font-size: var(--texto-m);
   font-weight: bold;
   font-family: inherit;
   cursor: pointer;
   transition: all 0.18s;
-  box-shadow: 0 4px 14px rgba(139,26,42,0.3), 0 1px 3px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.15);
+  box-shadow: var(--sombra-m);
 }
 
 .btn-siguiente:hover {
-  box-shadow: 0 6px 20px rgba(139,26,42,0.4), 0 2px 6px rgba(0,0,0,0.15);
-  transform: translateY(-1px);
+  background: var(--color-principal-hover);
+  box-shadow: var(--sombra-l);
 }
 
+/* Saltar es secundaria: discreta, sin competir con las opciones */
 .btn-saltar {
-  width: 100%;
-  background: linear-gradient(180deg, var(--color-caja) 0%, #f5f3f3 100%);
+  align-self: center;
+  min-height: var(--tactil-min);
+  background: none;
   color: var(--color-texto-suave);
-  border: 1.5px solid var(--color-borde);
-  border-radius: 13px;
-  padding: 11px;
-  font-size: 0.95rem;
+  border: none;
+  border-radius: var(--radio-m);
+  padding: var(--esp-2) var(--esp-5);
+  font-size: var(--texto-base);
+  font-weight: 700;
   font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
-  transition: all 0.18s;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
 .btn-saltar:hover {
-  background: linear-gradient(180deg, #f0eded 0%, #e8e4e4 100%);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: var(--color-neutro-fondo);
+  color: var(--color-texto);
 }
 
 @media (max-width: 768px) {
@@ -543,11 +583,6 @@ html[data-size="large"] .ilustracion {
 
   .ilustracion-wrapper {
     display: none !important;
-  }
-
-  :deep(.navbar-solida .logo-nav) {
-    transform: none !important;
-    top: -10px !important;
   }
 
   .refran-container {
@@ -564,13 +599,12 @@ html[data-size="large"] .ilustracion {
   }
 
   .btn-opcion {
-    padding: 12px 14px;
-    font-size: 1rem;
+    min-height: 60px;
+    font-size: var(--texto-base);
   }
 
   .feedback {
-    padding: 12px 14px;
-    font-size: 1rem;
+    padding: var(--esp-3) var(--esp-4);
   }
 
   .input-respuesta {
@@ -578,15 +612,6 @@ html[data-size="large"] .ilustracion {
     font-size: 1rem;
   }
 
-  .btn-siguiente {
-    padding: 13px;
-    font-size: 1rem;
-  }
-
-  .btn-saltar {
-    padding: 10px;
-    font-size: 0.9rem;
-  }
 }
 
 </style>

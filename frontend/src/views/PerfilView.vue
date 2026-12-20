@@ -128,7 +128,7 @@ function handleEliminarCuenta() {
     .then(() => { authStore.logout(); router.push('/login') })
     .catch(() => {
       mostrarModalEliminar.value = false
-      errores.value.push('No se ha podido eliminar la cuenta. Inténtelo de nuevo.')
+      errores.value.push('No se ha podido eliminar la cuenta. Inténtalo de nuevo.')
     })
     .finally(() => { eliminando.value = false })
 }
@@ -136,7 +136,7 @@ function handleEliminarCuenta() {
 
 <template>
   <div class="perfil-page">
-    <AppTopbar :modoJuego="true" />
+    <AppTopbar />
 
     <div class="ilustracion-wrapper" aria-hidden="true">
       <img :src="fondoPerfil" alt="" class="ilustracion" />
@@ -177,11 +177,11 @@ function handleEliminarCuenta() {
             <div class="campo-fila">
               <div class="campo">
                 <label for="nombre">Nombre</label>
-                <input id="nombre" v-model="nombre" type="text" placeholder="Su nombre" />
+                <input id="nombre" v-model="nombre" type="text" placeholder="Tu nombre" />
               </div>
               <div class="campo">
                 <label for="apellidos">Apellidos</label>
-                <input id="apellidos" v-model="apellidos" type="text" placeholder="Sus apellidos" />
+                <input id="apellidos" v-model="apellidos" type="text" placeholder="Tus apellidos" />
               </div>
             </div>
             <div class="campo">
@@ -211,7 +211,7 @@ function handleEliminarCuenta() {
                 <input id="passwordActual" v-model="passwordActual"
                   :type="mostrarActual ? 'text' : 'password'"
                   autocomplete="current-password"
-                  placeholder="La que usa ahora para entrar" />
+                  placeholder="La que usas ahora para entrar" />
                 <button type="button" class="btn-mostrar"
                   @click="mostrarActual = !mostrarActual">
                   {{ mostrarActual ? 'Ocultar' : 'Mostrar' }}
@@ -237,7 +237,7 @@ function handleEliminarCuenta() {
                 <input id="confirmarPassword" v-model="confirmarPassword"
                   :type="mostrarConfirmar ? 'text' : 'password'"
                   autocomplete="new-password"
-                  placeholder="Repita la nueva contraseña" />
+                  placeholder="Repite la nueva contraseña" />
                 <button type="button" class="btn-mostrar"
                   @click="mostrarConfirmar = !mostrarConfirmar">
                   {{ mostrarConfirmar ? 'Ocultar' : 'Mostrar' }}
@@ -260,7 +260,7 @@ function handleEliminarCuenta() {
                   placeholder="correo@cuidador.com" />
               </div>
             </div>
-            <small class="help-text">📧 Su cuidador recibirá informes de su progreso en esta dirección</small>
+            <small class="help-text">📧 Tu cuidador recibirá informes de tu progreso en esta dirección</small>
           </div>
 
         </div>
@@ -312,33 +312,38 @@ function handleEliminarCuenta() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 24px;
+  padding: var(--esp-6) var(--esp-5);
   min-height: 0;
 }
 
-/* ── ILUSTRACIÓN ── */
+/* ── ILUSTRACIÓN: solo con sitio a la derecha de la tarjeta ── */
 .ilustracion-wrapper {
   position: fixed;
   bottom: 0;
-  right: -60px;
+  right: -40px;
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 480px;
+  width: 380px;
   height: auto;
   display: block;
 }
 
+@media (max-width: 1200px) {
+  .ilustracion-wrapper { display: none; }
+}
+
 /* ── TARJETA ── */
 .perfil-layout {
+  position: relative;   /* sin esto el z-index no se aplica y la ilustración la tapa */
+  z-index: 2;
   width: 100%;
-  max-width: 560px;
+  max-width: 580px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  z-index: 2;
+  gap: var(--esp-4);
 }
 
 /* ── CABECERA ── */
@@ -347,7 +352,7 @@ function handleEliminarCuenta() {
   align-items: center;
   gap: 16px;
   padding-bottom: 12px;
-  border-bottom: 2px solid var(--color-borde, #eee);
+  border-bottom: 2px solid var(--color-borde);
 }
 
 .foto-perfil {
@@ -375,19 +380,21 @@ function handleEliminarCuenta() {
 .tabs-nav {
   display: flex;
   gap: 6px;
-  border-bottom: 2px solid var(--color-borde, #ddd);
+  border-bottom: 2px solid var(--color-borde);
 }
 
 .tab-btn {
   flex: 1;
   padding: 11px 6px;
-  border: 1px solid var(--color-borde, #ddd);
+  border: 1px solid var(--color-borde);
   border-bottom: none;
-  border-radius: 10px 10px 0 0;
-  background: var(--color-fondo, #f5f5f5);
+  border-radius: var(--radio-m) var(--radio-m) 0 0;
+  background: var(--color-fondo);
   cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
+  min-height: var(--tactil-min);
+  font-family: inherit;
+  font-size: var(--texto-base);
+  font-weight: 700;
   color: var(--color-texto-suave);
   transition: background 0.15s, color 0.15s;
   line-height: 1.3;
@@ -396,21 +403,21 @@ function handleEliminarCuenta() {
 .tab-btn.activa {
   background: var(--color-caja);
   color: var(--color-principal);
-  border-color: var(--color-borde, #ddd);
+  border-color: var(--color-borde);
   border-bottom: 2px solid var(--color-caja);
   margin-bottom: -2px;
 }
 
 .tab-btn:hover:not(.activa) {
-  background: var(--color-borde, #eee);
+  background: var(--color-borde);
   color: var(--color-texto);
 }
 
 .tab-contenido {
-  border: 1px solid var(--color-borde, #ddd);
+  border: 1px solid var(--color-borde);
   border-top: none;
-  border-radius: 0 0 10px 10px;
-  padding: 16px;
+  border-radius: 0 0 var(--radio-m) var(--radio-m);
+  padding: var(--esp-4);
   min-height: 148px;
 }
 
@@ -461,12 +468,12 @@ function handleEliminarCuenta() {
 /* ── MENSAJES ── */
 .error {
   position: relative;
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #dc3545;
+  background-color: var(--color-error-fondo);
+  color: var(--color-error-texto);
+  border: 1px solid var(--color-error);
   border-radius: 8px;
   padding: 10px 36px 10px 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: bold;
 }
 
@@ -490,12 +497,12 @@ function handleEliminarCuenta() {
 }
 
 .exito {
-  color: #27ae60;
-  background-color: #eafaf1;
-  border: 1px solid #27ae60;
+  color: var(--color-exito);
+  background-color: var(--color-exito-fondo);
+  border: 1px solid var(--color-exito);
   border-radius: 8px;
   padding: 10px;
-  font-size: 14px;
+  font-size: var(--texto-s);
   font-weight: bold;
   text-align: center;
   margin: 0;
@@ -504,15 +511,19 @@ function handleEliminarCuenta() {
 /* ── BOTONES ── */
 .botones-footer {
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-3);
+}
+
+.botones-footer .btn-principal {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-top: 0;
 }
 
 .botones-footer button {
-  padding: 10px;
-  font-size: 1rem;
-  white-space: nowrap;
+  padding: var(--esp-3);
+  font-size: var(--texto-base);
 }
 
 /* ── ZONA PELIGRO ── */
@@ -520,30 +531,31 @@ function handleEliminarCuenta() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #e74c3c;
-  padding-top: 10px;
+  border-top: 1px solid var(--color-error-borde);
+  padding-top: var(--esp-3);
 }
 
 .zona-peligro-titulo {
   font-size: 0.9rem;
-  color: #e74c3c;
+  color: var(--color-error);
   font-weight: 600;
   margin: 0;
 }
 
 .btn-eliminar {
   background: transparent;
-  color: #c0392b;
-  border: 1px solid #c0392b;
-  border-radius: 8px;
-  padding: 8px 20px;
-  font-size: 1rem;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radio-s);
+  min-height: 44px;
+  padding: var(--esp-2) var(--esp-5);
+  font-size: var(--texto-base);
   font-family: inherit;
   cursor: pointer;
 }
 
 .btn-eliminar:hover {
-  background-color: #fdecea;
+  background-color: var(--color-error-fondo);
 }
 
 /* ── MÓVIL ── */
@@ -581,12 +593,9 @@ function handleEliminarCuenta() {
 
   .fecha-selector-grid .select-grande {
     padding: 8px 4px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
-  .botones-footer {
-    grid-template-columns: 1fr;
-  }
 
   .zona-peligro {
     flex-direction: column;

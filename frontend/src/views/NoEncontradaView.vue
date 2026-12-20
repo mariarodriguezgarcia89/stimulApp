@@ -35,12 +35,12 @@ const destino = computed(() => authStore.token
 }
 
 .icono {
-  font-size: 56px;
+  font-size: 3.5rem;
   margin: 0;
 }
 
 .texto {
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.5;
   color: var(--color-texto-suave);
   margin: 0;
@@ -53,7 +53,7 @@ const destino = computed(() => authStore.token
   border-radius: 12px;
   background-color: var(--color-principal);
   color: white;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .btn-ir:hover {

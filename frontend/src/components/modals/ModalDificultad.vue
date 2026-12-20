@@ -71,14 +71,14 @@ const emit = defineEmits(['seleccionar', 'cerrar'])
 
 /* Normal: fondo suave con borde verde */
 .btn-normal {
-    background: #f1f8f2;
-    color: #1b5e20;
-    border-color: #a5d6a7;
+    background: var(--color-exito-fondo);
+    color: var(--color-exito-texto);
+    border-color: var(--color-exito-borde);
 }
 
 .btn-normal:hover {
-    background: #e8f5e9;
-    border-color: #43a047;
+    background: var(--color-exito-fondo);
+    border-color: var(--color-exito);
 }
 
 /* Avanzado: color principal de la app */

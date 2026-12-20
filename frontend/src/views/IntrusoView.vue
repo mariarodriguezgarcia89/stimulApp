@@ -150,8 +150,9 @@ function jugarOtraVez() {
           <p class="etiqueta">¿Cuál es el intruso?</p>
 
           <div class="imagenes-grid">
-            <div
-              v-for="imagen in [
+            <button
+              type="button"
+              v-for="(imagen, i) in [
                 intrusos[indiceActual].imagen_uno,
                 intrusos[indiceActual].imagen_dos,
                 intrusos[indiceActual].imagen_tres,
@@ -164,10 +165,12 @@ function jugarOtraVez() {
                 incorrecta: respondido && opcionElegida === imagen && imagen !== intrusos[indiceActual].imagen_intrusa,
                 deshabilitada: respondido
               }"
+              :aria-label="`Opción ${i + 1}`"
+              :aria-disabled="respondido"
               @click="seleccionarOpcion(imagen)"
             >
-              <img :src="imagen" :alt="imagen" />
-            </div>
+              <img :src="imagen" alt="" />
+            </button>
           </div>
 
           <div class="area-resolucion">
@@ -180,7 +183,7 @@ function jugarOtraVez() {
 
             <div class="acciones" v-if="respondido">
               <button class="btn-siguiente" @click="siguiente">
-                {{ indiceActual + 1 < intrusos.length ? 'Siguiente ➡' : 'Ver resultados 🏁' }}
+                {{ indiceActual + 1 < intrusos.length ? 'Siguiente' : 'Ver resultados' }} <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>
@@ -189,27 +192,27 @@ function jugarOtraVez() {
 
       <aside class="tablero" :class="{ 'tablero--dificil': dificultad === 'dificil' }">
         <div class="tablero-dato">
-          <span class="tablero-icono">🖼️</span>
+          <span class="tablero-icono" aria-hidden="true">🖼️</span>
           <span class="tablero-valor">{{ indiceActual + 1 }}/{{ intrusos.length }}</span>
           <span class="tablero-etiqueta">Ronda</span>
         </div>
         <div class="tablero-dato">
-          <span class="tablero-icono">⭐</span>
+          <span class="tablero-icono" aria-hidden="true">⭐</span>
           <span class="tablero-valor">{{ puntos }}</span>
           <span class="tablero-etiqueta">Puntos</span>
         </div>
         <div class="tablero-dato">
-          <span class="tablero-icono">✅</span>
+          <span class="tablero-icono" aria-hidden="true">✅</span>
           <span class="tablero-valor">{{ acertados }}</span>
           <span class="tablero-etiqueta">Aciertos</span>
         </div>
         <div class="tablero-dato" v-if="dificultad === 'dificil'">
-          <span class="tablero-icono">⏱</span>
+          <span class="tablero-icono" aria-hidden="true">⏱</span>
           <span class="tablero-valor" :class="{ 'tiempo-urgente': tiempoRestante <= UMBRAL_TIEMPO_URGENTE }">{{ tiempoRestante }}s</span>
           <span class="tablero-etiqueta">Tiempo</span>
         </div>
-        <button class="tablero-salir" @click="abrirModalSalir">✕ <span>Salir</span></button>
-        <button class="tablero-ayuda" @click="abrirModalAyuda">❓ <span>Ayuda</span></button>
+        <button class="tablero-salir" @click="abrirModalSalir"><span aria-hidden="true">✕</span> <span>Salir</span></button>
+        <button class="tablero-ayuda" @click="abrirModalAyuda"><span aria-hidden="true">❓</span> <span>Ayuda</span></button>
       </aside>
 
       <div class="ilustracion-wrapper">
@@ -257,25 +260,27 @@ function jugarOtraVez() {
   overflow: hidden;
 }
 
+/* Una sola columna con el marcador arriba, igual que Refrán y Memory */
 .intruso-container {
-  max-width: 900px;
+  max-width: 720px;
   width: 100%;
   margin: 0 auto;
-  padding: 12px 20px;
-  display: grid;
-  grid-template-columns: 1fr 240px;
-  gap: 20px;
-  align-items: stretch;
+  padding: 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   flex: 1;
   min-height: 0;
   position: relative;
 }
 
+.intruso-container > .tablero { order: -1; }
+
 /* ── ILUSTRACIÓN ── */
 .ilustracion-wrapper {
   position: absolute;
-  left: -220px;
-  bottom: 0;
+  left: -260px;
+  bottom: 12px;
   z-index: 1;
   pointer-events: none;
 }
@@ -286,8 +291,8 @@ function jugarOtraVez() {
   display: block;
 }
 
-html[data-size="large"] .ilustracion {
-  width: 180px;
+@media (max-width: 1300px) {
+  .ilustracion-wrapper { display: none; }
 }
 
 /* ── BARRA DE PROGRESO ── */
@@ -310,15 +315,15 @@ html[data-size="large"] .ilustracion {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  height: 100%;
+  flex: 1;
   min-height: 0;
 }
 
 .intruso-card {
   background-color: var(--color-caja);
   border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  padding: var(--esp-4);
+  box-shadow: var(--sombra-m);
   border-left: 6px solid var(--color-principal);
   display: flex;
   flex-direction: column;
@@ -328,7 +333,7 @@ html[data-size="large"] .ilustracion {
 
 .etiqueta {
   text-align: center;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--color-principal);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -350,8 +355,10 @@ html[data-size="large"] .ilustracion {
 .imagen-card {
   background: var(--color-caja);
   border: 3px solid var(--color-borde);
-  border-radius: 12px;
+  border-radius: var(--radio-m);
+  box-shadow: var(--sombra-s);
   padding: 10px;
+  font: inherit;
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
   display: flex;
@@ -362,6 +369,7 @@ html[data-size="large"] .ilustracion {
 
 .imagen-card:hover:not(.deshabilitada) {
   border-color: var(--color-principal);
+  box-shadow: var(--sombra-m);
 }
 
 .imagen-card img {
@@ -371,13 +379,13 @@ html[data-size="large"] .ilustracion {
 }
 
 .imagen-card.correcta {
-  border-color: #28a745;
-  background-color: #d4edda;
+  border-color: var(--color-exito);
+  background-color: var(--color-exito-fondo);
 }
 
 .imagen-card.incorrecta {
-  border-color: #dc3545;
-  background-color: #f8d7da;
+  border-color: var(--color-error);
+  background-color: var(--color-error-fondo);
 }
 
 .imagen-card.deshabilitada {
@@ -390,30 +398,30 @@ html[data-size="large"] .ilustracion {
   flex-direction: column;
   justify-content: flex-end;
   gap: 8px;
-  min-height: 140px;
+  min-height: 150px;
   flex-shrink: 0;
 }
 
 /* ── FEEDBACK ── */
 .feedback {
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 0.9rem;
+  border-radius: var(--radio-m);
+  padding: var(--esp-3) var(--esp-4);
+  font-size: var(--texto-base);
   font-weight: 600;
   text-align: center;
   line-height: 1.4;
 }
 
 .feedback.correcto {
-  background-color: #d4edda;
-  color: #155724;
-  border: 2px solid #28a745;
+  background-color: var(--color-exito-fondo);
+  color: var(--color-exito-texto);
+  border: 2px solid var(--color-exito);
 }
 
 .feedback.incorrecto {
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 2px solid #dc3545;
+  background-color: var(--color-error-fondo);
+  color: var(--color-error-texto);
+  border: 2px solid var(--color-error);
 }
 
 /* ── ACCIONES ── */
@@ -425,12 +433,14 @@ html[data-size="large"] .ilustracion {
 
 .btn-siguiente {
   width: 100%;
+  min-height: 60px;
   background-color: var(--color-principal);
-  color: white;
+  color: var(--color-sobre-principal);
   border: none;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 1rem;
+  border-radius: var(--radio-m);
+  padding: var(--esp-4);
+  font-size: var(--texto-m);
+  box-shadow: var(--sombra-m);
   font-weight: bold;
   font-family: inherit;
   cursor: pointer;
@@ -441,60 +451,6 @@ html[data-size="large"] .ilustracion {
   background-color: var(--color-principal-hover);
 }
 
-/* ── TABLERO LATERAL ── */
-.tablero {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  align-items: stretch;
-  padding: 14px;
-}
-
-.tablero-dato {
-  flex: none;
-  border-right: none;
-  border-bottom: 1px solid var(--color-borde);
-  padding: 10px 8px;
-}
-
-.tablero-dato:last-of-type {
-  border-bottom: none;
-}
-
-.tablero-salir,
-.tablero-ayuda {
-  width: 100%;
-  justify-content: center;
-  margin-top: 8px;
-}
-
-.tablero-salir {
-  margin-top: auto;
-}
-
-.tablero-ayuda {
-  margin-top: 8px;
-}
-
-.tablero-icono {
-  font-size: 1.6rem;
-}
-
-.tablero-valor {
-  font-size: 1.3rem;
-  font-weight: 800;
-}
-
-.tablero-etiqueta {
-  font-size: 0.9rem;
-  font-weight: bold;
-}
-
-.tablero-salir,
-.tablero-ayuda {
-  font-size: 1rem;
-}
-
 /* ── MODO OSCURO ── */
 [data-theme="dark"] .imagen-card img {
   filter: invert(1);
@@ -503,7 +459,7 @@ html[data-size="large"] .ilustracion {
 
 [data-theme="dark"] .imagen-card {
   border-color: rgba(255, 255, 255, 0.15);
-  background-color: #1a1a1a;
+  background-color: var(--color-caja-hundida);
 }
 
 /* ── RESPONSIVE ── */
@@ -530,50 +486,7 @@ html[data-size="large"] .ilustracion {
   }
 
   .intruso-container {
-    display: flex;
-    flex-direction: column;
-    padding: 16px 12px 30px;
-    gap: 16px;
-  }
-
-  .tablero {
-    order: -1;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    padding: 16px;
-    gap: 12px 0;
-  }
-
-  .tablero-dato {
-    flex: 1 1 20%;
-    padding: 0 8px;
-    border-bottom: none;
-    border-right: 1px solid var(--color-borde);
-  }
-
-  div.tablero-dato:last-of-type {
-    border-right: none;
-  }
-
-  .tablero-salir,
-  .tablero-ayuda {
-    flex: 1 1 45%;
-    margin-top: 8px;
-    padding: 12px;
-    font-size: 1rem;
-  }
-
-  .tablero-icono {
-    font-size: 1.5rem;
-  }
-
-  .tablero-valor {
-    font-size: 1.2rem;
-  }
-
-  .tablero-etiqueta {
-    font-size: 0.8rem;
+    padding: 12px 12px 30px;
   }
 
   .intruso-card {
