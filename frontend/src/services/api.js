@@ -24,7 +24,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && router.currentRoute.value.name !== 'Login') {
       const authStore = useAuthStore()
       authStore.logout()
-      router.push({ name: 'Login' })
+      router.push({ name: 'Login', query: { sesion: 'caducada' } })
     }
     return Promise.reject(error)
   }

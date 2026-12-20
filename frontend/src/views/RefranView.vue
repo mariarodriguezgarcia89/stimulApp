@@ -20,7 +20,7 @@ const instruccionesRefran = dificultad === 'facil' ? instruccionesRefranFacil : 
 const mostrarModalAyuda = ref(true)
 const avisoRespuestaVacia = ref(false)
 const elementosTablero = elementosTableroRefran(dificultad)
-const { finalizarPartida, puntuacionHistorica } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
 const refranes = ref([])
 const indiceActual = ref(0)
@@ -266,6 +266,8 @@ function reanudarTemporizador() {
       :acertados="acertados"
       :total="refranes.length"
       :saltados="saltados"
+      :estadoGuardado="estadoGuardado"
+      @reintentar="reintentarGuardado"
       @jugarOtraVez="jugarOtraVez"
       @cerrar="router.push('/menu')"
     />

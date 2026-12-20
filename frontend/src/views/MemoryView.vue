@@ -13,7 +13,7 @@ import fondoMemory from '@/assets/fondo-memory.png'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE, PUNTOS_PENALIZACION } from '@/utils/constantes.js'
 import { instruccionesMemoryFacil, instruccionesMemoryDificil, elementosTableroMemory } from '@/utils/mensajes.js'
 
-const { finalizarPartida, puntuacionHistorica } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(60)
@@ -211,6 +211,8 @@ function jugarOtraVez() {
     labelAcertados="parejas"
       :puntuacionHistorica="puntuacionHistorica"
     @cerrar="router.push('/menu')"
+    :estadoGuardado="estadoGuardado"
+    @reintentar="reintentarGuardado"
     @jugarOtraVez="jugarOtraVez"
 />
 <ModalAyuda

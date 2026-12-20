@@ -13,7 +13,7 @@ import fondoIntruso from '@/assets/fondo-intruso.png'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesIntrusoFacil, instruccionesIntrusoDificil, elementosTableroIntruso } from '@/utils/mensajes.js'
 
-const { finalizarPartida, puntuacionHistorica } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
@@ -202,6 +202,8 @@ function jugarOtraVez() {
       :tiempo="dificultad === 'dificil' ? (30 - tiempoRestante) : null"
         :puntuacionHistorica="puntuacionHistorica"
       labelAcertados="intrusos"
+      :estadoGuardado="estadoGuardado"
+      @reintentar="reintentarGuardado"
       @cerrar="router.push('/menu')"
       @jugarOtraVez="jugarOtraVez"
     />

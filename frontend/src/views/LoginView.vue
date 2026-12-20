@@ -3,6 +3,7 @@
 import { ref } from 'vue'
 import authService from '@/services/authService'
 import { useAuthStore } from '@/stores/auth'
+import { enviarPendientes } from '@/services/partidasPendientes'
 import { useRouter, useRoute } from 'vue-router'
 import fondoLogin from '@/assets/fondo-login.png'
 
@@ -14,6 +15,9 @@ const error = ref('')
 const route = useRoute()
 const exito = ref(route.query.registro === 'exitoso' ?
   '✅ ¡Cuenta creada correctamente! Ya puede iniciar sesión con su correo y contraseña.' : '')
+const avisoSesion = route.query.sesion === 'caducada'
+  ? 'Su sesión ha caducado por seguridad. Vuelva a iniciar sesión: si tenía una partida sin guardar, se guardará automáticamente.'
+  : ''
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -23,6 +27,7 @@ function handleLogin() {
   authService.login(email.value, password.value)
     .then(datos => {
       authStore.login(datos.token, datos.nombre, datos.foto_perfil)
+      enviarPendientes()
       router.push('/menu')
     })
     .catch(err => {
@@ -49,6 +54,7 @@ function handleLogin() {
       <p class="bienvenida">Bienvenido/a a StimulApp 😊</p>
 
       <p v-if="exito" class="exito">{{ exito }}</p>
+      <p v-if="avisoSesion" class="aviso-sesion" role="status">{{ avisoSesion }}</p>
 
       <div class="campo">
         <label for="email">Correo electrónico</label>
