@@ -37,6 +37,7 @@ const mostrarModalFin = ref(false)
 const acertados = ref(0)
 const saltados = ref(0)
 const fechaInicio = ref(null)
+const duracionPartida = ref(null)
 const refranActual = computed(() => refranes.value[indiceActual.value])
 
 const opcionesAleatorias = computed(() => {
@@ -55,14 +56,22 @@ function cargarRefranes() {
         .then(data => {
             if (!Array.isArray(data) || data.length === 0) throw new Error('Sin refranes')
             refranes.value = data
-            fechaInicio.value = Date.now()
-            // Si la ayuda ya se cerró mientras cargaba, el temporizador arranca ahora
-            if (dificultad === 'dificil' && !mostrarModalAyuda.value) reanudarTemporizador()
+            empezarSiListo()
         })
         .catch(() => { errorCarga.value = true })
 }
 
 onMounted(cargarRefranes)
+
+// La partida empieza cuando hay refranes cargados y la ayuda inicial está cerrada
+function empezarSiListo() {
+    if (fechaInicio.value || mostrarModalAyuda.value || refranes.value.length === 0) return
+    fechaInicio.value = Date.now()
+    if (dificultad === 'dificil') iniciarTemporizador(() => {
+        respondido.value = true
+        ultimaRespuestaCorrecta.value = false
+    })
+}
 
 onUnmounted(() => detenerTemporizador())
 
@@ -118,8 +127,8 @@ function saltar() {
 function avanzar() {
     if (indiceActual.value + 1 >= refranes.value.length) {
       detenerTemporizador()
-      const duracion = Math.floor((Date.now() - fechaInicio.value) / 1000)
-      finalizarPartida(1, puntos.value, duracion, dificultad, mostrarModalFin)
+      duracionPartida.value = Math.floor((Date.now() - fechaInicio.value) / 1000)
+      finalizarPartida(1, puntos.value, duracionPartida.value, dificultad, mostrarModalFin)
       return
     }
     indiceActual.value++
@@ -161,14 +170,19 @@ function abrirModalAyuda() {
 }
 
 // Al cerrar un modal, el reloj solo sigue si hay una pregunta en juego sin responder
+function reanudarSiProcede() {
+    if (!fechaInicio.value) return empezarSiListo()
+    if (dificultad === 'dificil' && !respondido.value && !mostrarModalFin.value) reanudarTemporizador()
+}
+
 function cerrarAyuda() {
     mostrarModalAyuda.value = false
-    if (dificultad === 'dificil' && !respondido.value && refranActual.value) reanudarTemporizador()
+    reanudarSiProcede()
 }
 
 function cancelarSalir() {
     mostrarModalSalir.value = false
-    if (dificultad === 'dificil' && !respondido.value && refranActual.value) reanudarTemporizador()
+    reanudarSiProcede()
 }
 
 function reanudarTemporizador() {
@@ -295,6 +309,7 @@ function reanudarTemporizador() {
       :acertados="acertados"
       :total="refranes.length"
       :saltados="saltados"
+      :tiempo="duracionPartida"
       :estadoGuardado="estadoGuardado"
       @reintentar="reintentarGuardado"
       @jugarOtraVez="jugarOtraVez"

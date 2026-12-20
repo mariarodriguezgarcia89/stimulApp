@@ -30,6 +30,7 @@ const mostrarModalFin = ref(false)
 const mostrarModalAyuda = ref(true)
 const acertados = ref(0)
 const fechaInicio = ref(null)
+const duracionPartida = ref(null)
 const dificultad = route.query.dificultad
 
 const instruccionesIntruso = dificultad === 'facil' ? instruccionesIntrusoFacil : instruccionesIntrusoDificil
@@ -41,12 +42,35 @@ function cargarIntrusos() {
         .then(data => {
             if (!Array.isArray(data) || data.length === 0) throw new Error('Sin rondas')
             intrusos.value = data
-            fechaInicio.value = Date.now()
+            empezarSiListo()
         })
         .catch(() => { errorCarga.value = true })
 }
 
 onMounted(cargarIntrusos)
+
+// La partida empieza cuando hay rondas cargadas y la ayuda inicial está cerrada
+function empezarSiListo() {
+    if (fechaInicio.value || mostrarModalAyuda.value || intrusos.value.length === 0) return
+    fechaInicio.value = Date.now()
+    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+}
+
+// Al cerrar un modal, el reloj solo sigue si hay una ronda en juego sin responder
+function reanudarSiProcede() {
+    if (!fechaInicio.value) return empezarSiListo()
+    if (dificultad === 'dificil' && !respondido.value && !mostrarModalFin.value) reanudarTemporizador()
+}
+
+function cerrarAyuda() {
+    mostrarModalAyuda.value = false
+    reanudarSiProcede()
+}
+
+function cancelarSalir() {
+    mostrarModalSalir.value = false
+    reanudarSiProcede()
+}
 
 onUnmounted(() => detenerTemporizador())
 
@@ -82,10 +106,11 @@ function seleccionarOpcion(imagen) {
 }
 
 function siguiente() {
+    if (!respondido.value) return // un doble clic en "Siguiente" se saltaría una ronda
     if (indiceActual.value + 1 >= intrusos.value.length) {
         detenerTemporizador()
-        const duracion = Math.floor((Date.now() - fechaInicio.value) / 1000)
-        finalizarPartida(2, puntos.value, duracion, dificultad, mostrarModalFin)
+        duracionPartida.value = Math.floor((Date.now() - fechaInicio.value) / 1000)
+        finalizarPartida(2, puntos.value, duracionPartida.value, dificultad, mostrarModalFin)
         return
     }
     indiceActual.value++
@@ -198,14 +223,14 @@ function jugarOtraVez() {
     <ModalSalir
       v-if="mostrarModalSalir"
       @confirmar="router.push('/menu')"
-      @cancelar="mostrarModalSalir = false; if (dificultad === 'dificil' && !respondido) reanudarTemporizador()"
+      @cancelar="cancelarSalir"
     />
     <ModalFinPartida
       v-if="mostrarModalFin"
       :puntos="puntos"
       :acertados="acertados"
       :total="intrusos.length"
-      :tiempo="dificultad === 'dificil' ? (30 - tiempoRestante) : null"
+      :tiempo="duracionPartida"
         :puntuacionHistorica="puntuacionHistorica"
       labelAcertados="intrusos"
       :estadoGuardado="estadoGuardado"
@@ -217,7 +242,7 @@ function jugarOtraVez() {
       v-if="mostrarModalAyuda"
       :instrucciones="instruccionesIntruso"
       :elementos="elementosTablero"
-      @cerrar="mostrarModalAyuda = false; if (dificultad === 'dificil' && !respondido) reanudarTemporizador()"
+      @cerrar="cerrarAyuda"
     />
 
   </div>

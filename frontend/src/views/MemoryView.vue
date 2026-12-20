@@ -24,6 +24,7 @@ const puntos = ref(0)
 const mostrarModalSalir = ref(false)
 const mostrarModalFin = ref(false)
 const fechaInicio = ref(null)
+const duracionPartida = ref(null)
 const dificultad = route.query.dificultad
 const bloqueado = ref(false)
 const fallos = ref(0)
@@ -57,8 +58,8 @@ function terminarPartida() {
     fase.value = 'fin'
     detenerTemporizador()
     limpiarTimeouts()
-    const duracion = Math.floor((Date.now() - fechaInicio.value) / 1000)
-    finalizarPartida(3, puntos.value, duracion, dificultad, mostrarModalFin)
+    duracionPartida.value = Math.floor((Date.now() - fechaInicio.value) / 1000)
+    finalizarPartida(3, puntos.value, duracionPartida.value, dificultad, mostrarModalFin)
 }
 
 function onTiempoAgotado() {
@@ -257,7 +258,7 @@ function jugarOtraVez() {
     :total="totalParejas"
     :saltados="null"
     :fallos="fallos"
-    :tiempo="dificultad === 'dificil' ? (60 - tiempoRestante) : null"
+    :tiempo="duracionPartida"
     labelAcertados="parejas"
       :puntuacionHistorica="puntuacionHistorica"
     @cerrar="router.push('/menu')"
