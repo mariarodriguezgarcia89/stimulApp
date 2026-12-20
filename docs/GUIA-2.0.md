@@ -1,0 +1,104 @@
+# Guía de trabajo · StimulApp 2.0
+
+Hoja de ruta para llevar StimulApp del TFC a producción. Cada fase termina con la app funcionando y con commits propios.
+Marca `[x]` al completar cada tarea.
+
+**Principios que se mantienen**
+- Datos ficticios en el repo; credenciales solo en `.env`.
+- A la IA solo se envían datos de rendimiento seudonimizados. La IA orienta, no diagnostica.
+- Estética: granate `#7b1f2e`, beige `#f5f0e8`, Nunito, tarjetas blancas con borde izquierdo granate.
+- Accesibilidad como requisito, no como extra.
+
+---
+
+## Fase 0 · Base
+- [x] Sustituir Capacitor por PWA (`vite-plugin-pwa`)
+- [x] Arreglar `.gitignore` (`frontend/dist` e informes generados)
+- [x] Crear esta guía
+
+## Fase 1 · Bugs críticos
+- [ ] Guardado de partida fiable: mostrar el error, reintentar y no perder la partida si caduca la sesión
+- [ ] Estados de error con "Reintentar" al cargar los juegos (Refrán, Intruso)
+- [ ] Refrán: evitar la doble puntuación con clics rápidos
+- [ ] Refrán: la ayuda no debe reanudar el temporizador tras responder
+- [ ] Refrán: barajar las opciones una sola vez por pregunta (Fisher-Yates)
+- [ ] Memory: no arrancar el reloj ni la vista previa hasta cerrar la ayuda
+- [ ] Memory: limpiar los `setTimeout` al salir o repetir; bloquear el tablero al acabar el tiempo
+- [ ] Intruso: tiempo total de partida correcto
+- [ ] Router: validar `dificultad`, añadir página 404 y redirigir desde login/registro si ya hay sesión
+- [ ] Backend: validar `puntuacion`, `duracion_segundos` y `completada` (tipo y rango)
+- [ ] Backend: respuesta correcta en `/register` y validación de campos en `/login`
+- [ ] Formularios: fechas válidas y botón deshabilitado mientras se envía
+
+## Fase 2 · Backend listo para producción
+- [ ] Informes privados: fuera de la carpeta pública, nombres no predecibles y escape del HTML
+- [ ] Quitar `/test-informe` y `/test-inactividad`, o protegerlos solo para desarrollo
+- [ ] `express-rate-limit` en login, registro y check-email
+- [ ] CORS restringido al dominio de la app y `helmet`
+- [ ] Middleware de auth: rechazar cuentas inactivas
+- [ ] Contraseña de 8 caracteres o más; pedir la actual para cambiarla
+- [ ] Transacción de Sequelize al guardar partida y actualizar estadísticas
+- [ ] Emails fuera de la petición (no bloquear la respuesta)
+- [ ] Alerta al cuidador: separar por nivel, pausa entre avisos y comprobar que hay email
+- [ ] Recordatorio de inactividad: un aviso por periodo, solo a cuentas activas, try/catch por usuario
+- [ ] Migraciones (sustituyen a `database.sql` a mano); leer `DB_PORT`
+- [ ] URLs configurables por `.env` (nada de `localhost` fijo); `VITE_API_URL` obligatoria en build
+- [ ] Separar `app.js` de `server.js` (para poder testear)
+- [ ] Juegos y puntuaciones máximas desde la BD, no fijos en el código
+
+## Fase 3 · Refactor de los juegos
+- [ ] Composable `useJuego` (temporizador, pausas, modales, fin de partida, jugar otra vez)
+- [ ] `ModalBase` (role dialog, Escape, foco atrapado y devuelto)
+- [ ] Componentes `TableroJuego`, `FeedbackRespuesta`, `BarraProgreso` y `EstadoCarga`
+- [ ] Limpiar código muerto (`App.vue` comentado, `defineEmits` sin usar) y CSS duplicado
+
+## Fase 4 · Rediseño responsive y accesibilidad
+- [ ] Tokens de diseño en `:root` (espaciado, tipografía en `rem`, radios, sombras)
+- [ ] Zoom de accesibilidad con `font-size` en `rem` (sustituye a `zoom`)
+- [ ] Layouts mobile-first con `dvh`; breakpoints 480 / 768 / 1024 y horizontal
+- [ ] Topbar única (sin botones flotantes duplicados) y logo en flujo normal
+- [ ] Juegos: marcador compacto arriba y acción principal abajo; objetivos táctiles de 48 px o más
+- [ ] Memory e Intruso jugables con teclado (`<button>` + `aria-label`)
+- [ ] `alt` descriptivo en las imágenes del intruso
+- [ ] `aria-live` para aciertos, fallos y avisos de tiempo
+- [ ] Estados que no dependan solo del color; `prefers-reduced-motion`
+- [ ] Formularios: errores asociados al campo (`aria-describedby`, `aria-invalid`)
+- [ ] Estadísticas: gráficos adaptables y resumen en lenguaje natural
+- [ ] Manifest: `orientation: any`
+- [ ] Revisión de contraste (WCAG 2.2 AA)
+
+## Fase 5 · Tests
+- [ ] Jest + Supertest en el backend (auth, partidas, estadísticas, alertas)
+- [ ] Tests unitarios de composables
+- [ ] Playwright: registro, login, partida completa de cada juego y perfil
+- [ ] Pruebas en dispositivos reales (Android, iOS Safari, tablet)
+
+## Fase 6 · Cuenta y privacidad
+- [ ] "Olvidé mi contraseña" (tabla `tokens` + email con enlace de un solo uso)
+- [ ] "Recuérdame" / refresh token
+- [ ] Foto de perfil desde PerfilView
+- [ ] Tutorial de bienvenida en el primer uso
+- [ ] RGPD: política de privacidad, consentimiento en el registro, consentimiento del cuidador
+- [ ] RGPD: exportar mis datos y borrado real de la cuenta; plazo de conservación de datos
+
+## Fase 7 · Panel del cuidador y roles
+- [ ] Roles (usuario, cuidador; más adelante, residencia)
+- [ ] Cuidador: reactivar cuentas, consultar el historial y gestionar el perfil
+
+## Fase 8 · Contenido
+- [ ] Banco de refranes ampliado (~1000) con anti-repetición por usuario
+- [ ] Memory: ilustraciones propias y animación de volteo real
+- [ ] Cartas de Memory en BD/configuración
+- [ ] Assets en SVG
+- [ ] Nuevos juegos
+- [ ] Dificultad adaptativa según el desempeño
+- [ ] Revisar el umbral de alerta con profesionales
+
+## Fase 9 · IA en los informes
+- [ ] Comentario cualitativo en el informe mensual (solo datos seudonimizados; orienta, no diagnostica)
+
+## Fase 10 · Despliegue
+- [ ] VPS con HTTPS, proxy inverso y proceso gestionado (pm2/systemd)
+- [ ] Entorno de staging (se puede adelantar después de la fase 5)
+- [ ] Backups de la BD, logs y monitorización
+- [ ] README actualizado
