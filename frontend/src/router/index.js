@@ -53,40 +53,40 @@ const router = createRouter({
       path: '/perfil',
       name: 'Perfil',
       component: PerfilView,
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true, cabecera: true }
     },
     {
       path: '/menu',
       name: 'Menu',
       component: MenuView,
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true, cabecera: true }
     },
     {
       path: '/juego/refran',
       name: 'Refran',
       component: RefranView,
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, cabecera: true },
       beforeEnter: exigirDificultad
     },
     {
       path: '/juego/memory',
       name: 'Memory',
       component: MemoryView,
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, cabecera: true },
       beforeEnter: exigirDificultad
     },
     {
       path: '/juego/intruso',
       name: 'Intruso',
       component: IntrusoView,
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, cabecera: true },
       beforeEnter: exigirDificultad
     },
     {
       path: '/estadisticas',
       name: 'Estadisticas',
       component: EstadisticasView,
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true, cabecera: true }
     },
     {
       path: '/:pathMatch(.*)*',
