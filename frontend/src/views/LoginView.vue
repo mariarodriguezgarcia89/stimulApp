@@ -22,8 +22,13 @@ const avisoSesion = route.query.sesion === 'caducada'
 const authStore = useAuthStore()
 const router = useRouter()
 
+const enviando = ref(false)
+
 function handleLogin() {
+  // Enter y clic a la vez, o un doble clic, harían dos peticiones
+  if (enviando.value) return
   error.value = ''
+  enviando.value = true
   authService.login(email.value, password.value)
     .then(datos => {
       authStore.login(datos.token, datos.nombre, datos.foto_perfil)
@@ -41,6 +46,7 @@ function handleLogin() {
         error.value = 'No se ha podido conectar con StimulApp. Compruebe su conexión a internet e inténtelo de nuevo en unos minutos.'
       }
     })
+    .finally(() => { enviando.value = false })
 }
 </script>
 
@@ -100,7 +106,9 @@ function handleLogin() {
         <button class="error-cerrar" @click="error = ''" aria-label="Cerrar mensaje de error">✕</button>
       </div>
 
-      <button class="btn-principal" @click="handleLogin">Iniciar sesión</button>
+      <button class="btn-principal" :disabled="enviando" @click="handleLogin">
+        {{ enviando ? 'Entrando…' : 'Iniciar sesión' }}
+      </button>
 
       <p class="registro-link">
         ¿No tienes cuenta?

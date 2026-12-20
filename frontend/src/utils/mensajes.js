@@ -8,6 +8,8 @@ export const mensajes = {
   passwordObligatoria: 'Es necesario que elija una contraseña para proteger su cuenta.',
   passwordMinima: 'La contraseña debe tener al menos 6 caracteres.',
   fechaNacimientoObligatoria: 'Por favor, indique su día, mes y año de nacimiento en los selectores.',
+  fechaNacimientoInvalida: 'La fecha de nacimiento no es correcta. Revise el día, el mes y el año.',
+  confirmarPasswordObligatoria: 'Escriba la contraseña otra vez en la segunda casilla para confirmarla.',
   passwordsNoCoinciden: 'Las contraseñas no son iguales. Asegúrese de escribir exactamente lo mismo en las dos casillas para evitar errores.',
   errorRegistro: 'No hemos podido crear su cuenta en este momento. Por favor, revise los datos e inténtelo de nuevo.',
 

@@ -4,6 +4,7 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const { Usuario } = require('../models');  
 const bcrypt = require('bcryptjs')
+const { fechaNacimientoValida } = require('../validaciones/usuario');
 
 // GET /usuarios/me
 // Devuelve los datos del usuario actualmente autenticado
@@ -37,6 +38,10 @@ router.put('/me', auth, async (req, res) => {
 
         if (email_cuidador && !/\S+@\S+\.\S+/.test(email_cuidador)) {
             return res.status(400).json({ error: 'El formato del correo del cuidador no es válido.' })
+        }
+
+        if (fecha_nacimiento !== undefined && !fechaNacimientoValida(fecha_nacimiento)) {
+            return res.status(400).json({ error: 'La fecha de nacimiento no es correcta.' })
         }
 
         if (password && password.length < 6) {
