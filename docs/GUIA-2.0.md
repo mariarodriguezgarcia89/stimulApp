@@ -38,7 +38,7 @@ Marca `[x]` al completar cada tarea.
 - [ ] Dependencias: subir `nodemailer` a la 10 y `puppeteer` a la 26 (cambios de versión mayor que `npm audit fix` no aplica); probar el envío real de correos y PDF
 - [x] Middleware de auth: rechazar cuentas inactivas
 - [x] Contraseña de 8 caracteres o más; pedir la actual para cambiarla
-- [ ] Transacción de Sequelize al guardar partida y actualizar estadísticas
+- [x] Transacción de Sequelize al guardar partida y actualizar estadísticas
 - [ ] Emails fuera de la petición (no bloquear la respuesta)
 - [ ] Alerta al cuidador: separar por nivel, pausa entre avisos y comprobar que hay email
 - [ ] Recordatorio de inactividad: un aviso por periodo, solo a cuentas activas, try/catch por usuario
