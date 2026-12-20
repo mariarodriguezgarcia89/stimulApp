@@ -10,6 +10,7 @@ import cartaReverso from '@/assets/carta-reverso.png'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import fondoMemory from '@/assets/fondo-memory.png'
+import { barajar } from '@/utils/barajar.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE, PUNTOS_PENALIZACION } from '@/utils/constantes.js'
 import { instruccionesMemoryFacil, instruccionesMemoryDificil, elementosTableroMemory } from '@/utils/mensajes.js'
 
@@ -48,7 +49,7 @@ function generarCartas() {
         { id: index * 2,     valor: emoji, visible: false, emparejada: false, incorrecta: false },
         { id: index * 2 + 1, valor: emoji, visible: false, emparejada: false, incorrecta: false }
     ])
-    cartas.value = pares.sort(() => Math.random() - 0.5)
+    cartas.value = barajar(pares)
 }
 
 onMounted(() => {

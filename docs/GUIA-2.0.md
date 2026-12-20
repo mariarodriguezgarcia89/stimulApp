@@ -19,9 +19,9 @@ Marca `[x]` al completar cada tarea.
 ## Fase 1 · Bugs críticos
 - [x] Guardado de partida fiable: mostrar el error, reintentar y no perder la partida si caduca la sesión
 - [x] Estados de error con "Reintentar" al cargar los juegos (Refrán, Intruso)
-- [ ] Refrán: evitar la doble puntuación con clics rápidos
-- [ ] Refrán: la ayuda no debe reanudar el temporizador tras responder
-- [ ] Refrán: barajar las opciones una sola vez por pregunta (Fisher-Yates)
+- [x] Refrán: evitar la doble puntuación con clics rápidos
+- [x] Refrán: la ayuda no debe reanudar el temporizador tras responder
+- [x] Refrán: barajar las opciones una sola vez por pregunta (Fisher-Yates)
 - [ ] Memory: no arrancar el reloj ni la vista previa hasta cerrar la ayuda
 - [ ] Memory: limpiar los `setTimeout` al salir o repetir; bloquear el tablero al acabar el tiempo
 - [ ] Intruso: tiempo total de partida correcto
