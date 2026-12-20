@@ -3,7 +3,7 @@
 import { ref, computed, watch } from 'vue'
 import authService from '@/services/authService'
 import { useRouter } from 'vue-router'
-import { mensajes } from '@/utils/mensajes.js'
+import { mensajes, MIN_PASSWORD } from '@/utils/mensajes.js'
 import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFecha } from '@/utils/fechas.js'
 import fondoRegistro from '@/assets/fondo-registro.png'
 
@@ -51,7 +51,7 @@ function validarPaso2() {
 function validarPaso3() {
   errores.value = []
   if (!password.value) errores.value.push(mensajes.passwordObligatoria)
-  else if (password.value.length < 6) errores.value.push(mensajes.passwordMinima)
+  else if (password.value.length < MIN_PASSWORD) errores.value.push(mensajes.passwordMinima)
   else if (!confirmarPassword.value) errores.value.push(mensajes.confirmarPasswordObligatoria)
   else if (password.value !== confirmarPassword.value) errores.value.push(mensajes.passwordsNoCoinciden)
   return errores.value.length === 0

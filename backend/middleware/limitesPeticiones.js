@@ -40,4 +40,13 @@ const limiteCheckEmail = limitador({
     mensaje: 'Se han hecho demasiadas comprobaciones seguidas. Por favor, espere 15 minutos y vuelva a intentarlo.'
 });
 
-module.exports = { limiteLogin, limiteRegistro, limiteCheckEmail };
+// Guardar el perfil: 10 intentos fallidos cada 15 minutos. Frena a quien tenga una
+// sesión ajena abierta y pruebe contraseñas actuales para cambiarla
+const limiteCambioPassword = limitador({
+    ventana: QUINCE_MINUTOS,
+    maximo: 10,
+    soloFallos: true,
+    mensaje: 'Se han hecho demasiados intentos seguidos. Por seguridad, espere 15 minutos y vuelva a intentarlo.'
+});
+
+module.exports = { limiteLogin, limiteRegistro, limiteCheckEmail, limiteCambioPassword };

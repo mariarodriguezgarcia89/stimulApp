@@ -1,4 +1,8 @@
 // Textos centralizados de la interfaz: errores de formulario, instrucciones de juego y mensajes de feedback
+
+// Longitud mínima de la contraseña (la misma que exige el backend)
+export const MIN_PASSWORD = 8
+
 export const mensajes = {
   // Mensajes de validación y error del registro
   nombreObligatorio: 'Por favor, escriba su nombre para que sepamos cómo llamarle.',
@@ -6,7 +10,8 @@ export const mensajes = {
   emailObligatorio: 'Necesitamos su correo electrónico para crear su cuenta.',
   emailInvalido: 'El correo no parece estar bien escrito. Asegúrese de que incluye una "@" (arroba) y termina en algo como .com o .es.',
   passwordObligatoria: 'Es necesario que elija una contraseña para proteger su cuenta.',
-  passwordMinima: 'La contraseña debe tener al menos 6 caracteres.',
+  passwordMinima: `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`,
+  passwordActualObligatoria: 'Para cambiar la contraseña, escriba primero su contraseña actual.',
   fechaNacimientoObligatoria: 'Por favor, indique su día, mes y año de nacimiento en los selectores.',
   fechaNacimientoInvalida: 'La fecha de nacimiento no es correcta. Revise el día, el mes y el año.',
   confirmarPasswordObligatoria: 'Escriba la contraseña otra vez en la segunda casilla para confirmarla.',
