@@ -94,10 +94,24 @@ function toggleFontSize() {
 </style> -->
 
 <script setup>
+import { onMounted, onUnmounted } from 'vue'
 import { useUiStore } from '@/stores/ui'
+import { useAuthStore } from '@/stores/auth'
+import { enviarPendientes } from '@/services/partidasPendientes'
 
 const uiStore = useUiStore()
 uiStore.init()
+
+// Reenvía las partidas que no se pudieron guardar (al abrir la app y al recuperar la conexión)
+const authStore = useAuthStore()
+function reenviarPartidas() {
+  if (authStore.token) enviarPendientes()
+}
+onMounted(() => {
+  reenviarPartidas()
+  window.addEventListener('online', reenviarPartidas)
+})
+onUnmounted(() => window.removeEventListener('online', reenviarPartidas))
 </script>
 
 <template>

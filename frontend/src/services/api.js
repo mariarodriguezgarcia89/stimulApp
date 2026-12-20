@@ -5,7 +5,9 @@ import router from '@/router'
 
 // Instancia con la URL base del backend configurable por variable de entorno
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000'
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  // Sin límite, una conexión mala deja la app esperando para siempre
+  timeout: 15000
 })
 
 // Añade el JWT a cada petición si el usuario está autenticado
@@ -24,7 +26,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && router.currentRoute.value.name !== 'Login') {
       const authStore = useAuthStore()
       authStore.logout()
-      router.push({ name: 'Login' })
+      router.push({ name: 'Login', query: { sesion: 'caducada' } })
     }
     return Promise.reject(error)
   }

@@ -1,9 +1,10 @@
 <script setup>
 // Vista de registro en 4 pasos: nombre, correo/fecha, contraseña y datos del cuidador
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import authService from '@/services/authService'
 import { useRouter } from 'vue-router'
 import { mensajes } from '@/utils/mensajes.js'
+import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFecha } from '@/utils/fechas.js'
 import fondoRegistro from '@/assets/fondo-registro.png'
 
 const router = useRouter()
@@ -19,16 +20,17 @@ const emailCuidador = ref('')
 const mostrarPassword = ref(false)
 const mostrarConfirmar = ref(false)
 const errores = ref([])
+const enviando = ref(false)
 
 const dia = ref('')
 const mes = ref('')
 const anio = ref('')
 
-const dias = Array.from({ length: 31 }, (_, i) => i + 1)
-const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-const anioActual = new Date().getFullYear()
-const anios = Array.from({ length: 100 }, (_, i) => anioActual - i)
+const meses = MESES
+const anios = aniosNacimiento()
+// Solo se ofrecen los días que tiene el mes elegido (no hay 31 de abril ni 30 de febrero)
+const dias = computed(() => Array.from({ length: diasDelMes(mes.value, anio.value) }, (_, i) => i + 1))
+watch(dias, lista => { if (dia.value > lista.length) dia.value = '' })
 
 function validarPaso1() {
   errores.value = []
@@ -42,6 +44,7 @@ function validarPaso2() {
   if (!email.value) errores.value.push(mensajes.emailObligatorio)
   else if (!/\S+@\S+\.\S+/.test(email.value)) errores.value.push(mensajes.emailInvalido)
   if (!dia.value || !mes.value || !anio.value) errores.value.push(mensajes.fechaNacimientoObligatoria)
+  else if (!fechaNacimientoValida(dia.value, mes.value, anio.value)) errores.value.push(mensajes.fechaNacimientoInvalida)
   return errores.value.length === 0
 }
 
@@ -49,16 +52,17 @@ function validarPaso3() {
   errores.value = []
   if (!password.value) errores.value.push(mensajes.passwordObligatoria)
   else if (password.value.length < 6) errores.value.push(mensajes.passwordMinima)
-  if (password.value && confirmarPassword.value && password.value !== confirmarPassword.value) {
-    errores.value.push(mensajes.passwordsNoCoinciden)
-  }
+  else if (!confirmarPassword.value) errores.value.push(mensajes.confirmarPasswordObligatoria)
+  else if (password.value !== confirmarPassword.value) errores.value.push(mensajes.passwordsNoCoinciden)
   return errores.value.length === 0
 }
 
 async function siguientePaso() {
+  if (enviando.value) return
   if (pasoActual.value === 1 && !validarPaso1()) return
   if (pasoActual.value === 2) {
     if (!validarPaso2()) return
+    enviando.value = true
     try {
       const existe = await authService.checkEmail(email.value)
       if (existe) {
@@ -68,6 +72,8 @@ async function siguientePaso() {
     } catch {
       errores.value = [mensajes.errorRegistro]
       return
+    } finally {
+      enviando.value = false
     }
   }
   if (pasoActual.value === 3 && !validarPaso3()) return
@@ -81,8 +87,11 @@ function anteriorPaso() {
 }
 
 function handleRegistro() {
+  // Un doble clic en "Crear cuenta" mandaría dos registros
+  if (enviando.value) return
   errores.value = []
-  const fechaFormateada = `${anio.value}-${String(mes.value).padStart(2, '0')}-${String(dia.value).padStart(2, '0')}`
+  enviando.value = true
+  const fechaFormateada = formatearFecha(dia.value, mes.value, anio.value)
 
   authService.registro({
     nombre: nombre.value,
@@ -103,6 +112,7 @@ function handleRegistro() {
       pasoActual.value = 2
     }
   })
+  .finally(() => { enviando.value = false })
 }
 </script>
 
@@ -150,7 +160,7 @@ function handleRegistro() {
 
         <div class="nav-pasos">
           <span></span>
-          <button class="btn-principal" @click="siguientePaso">Siguiente →</button>
+          <button class="btn-principal" :disabled="enviando" @click="siguientePaso">Siguiente →</button>
         </div>
 
       </template>
@@ -190,7 +200,7 @@ function handleRegistro() {
 
         <div class="nav-pasos">
           <button class="btn-secundario" @click="anteriorPaso">← Atrás</button>
-          <button class="btn-principal" @click="siguientePaso">Siguiente →</button>
+          <button class="btn-principal" :disabled="enviando" @click="siguientePaso">Siguiente →</button>
         </div>
       </template>
 
@@ -237,7 +247,7 @@ function handleRegistro() {
 
         <div class="nav-pasos">
           <button class="btn-secundario" @click="anteriorPaso">← Atrás</button>
-          <button class="btn-principal" @click="siguientePaso">Siguiente →</button>
+          <button class="btn-principal" :disabled="enviando" @click="siguientePaso">Siguiente →</button>
         </div>
       </template>
 
@@ -266,7 +276,9 @@ function handleRegistro() {
 
         <div class="nav-pasos">
           <button class="btn-secundario" @click="anteriorPaso">← Atrás</button>
-          <button class="btn-principal" @click="handleRegistro">Crear cuenta</button>
+          <button class="btn-principal" :disabled="enviando" @click="handleRegistro">
+            {{ enviando ? 'Creando cuenta…' : 'Crear cuenta' }}
+          </button>
         </div>
       </template>
 

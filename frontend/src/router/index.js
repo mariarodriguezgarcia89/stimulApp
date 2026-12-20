@@ -9,6 +9,25 @@ import RefranView from '@/views/RefranView.vue'
 import MemoryView from '@/views/MemoryView.vue'
 import IntrusoView from '@/views/IntrusoView.vue'
 import EstadisticasView from '@/views/EstadisticasView.vue'
+import NoEncontradaView from '@/views/NoEncontradaView.vue'
+
+const DIFICULTADES = ['facil', 'dificil']
+
+// Los juegos solo se abren con una dificultad conocida; si no, se vuelve al menú
+function exigirDificultad(to) {
+  if (!DIFICULTADES.includes(to.query.dificultad)) return { name: 'Menu' }
+}
+
+// Un JWT caducado no sirve: mejor saberlo antes de entrar que esperar al 401
+function tokenVigente(token) {
+  if (!token) return false
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return !payload.exp || payload.exp * 1000 > Date.now()
+  } catch {
+    return false
+  }
+}
 
 // Rutas públicas y protegidas de la aplicación
 const router = createRouter({
@@ -17,7 +36,8 @@ const router = createRouter({
     {
       path: '/login',
       name: 'Login',
-      component: LoginView
+      component: LoginView,
+      meta: { soloInvitado: true }
     },
     {
       path: '/',
@@ -26,7 +46,8 @@ const router = createRouter({
     {
       path: '/registro',
       name: 'Registro',
-      component: RegistroView
+      component: RegistroView,
+      meta: { soloInvitado: true }
     },
     {
       path: '/perfil',
@@ -44,34 +65,50 @@ const router = createRouter({
       path: '/juego/refran',
       name: 'Refran',
       component: RefranView,
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true },
+      beforeEnter: exigirDificultad
     },
     {
       path: '/juego/memory',
       name: 'Memory',
       component: MemoryView,
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true },
+      beforeEnter: exigirDificultad
     },
     {
       path: '/juego/intruso',
       name: 'Intruso',
       component: IntrusoView,
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true },
+      beforeEnter: exigirDificultad
     },
     {
       path: '/estadisticas',
       name: 'Estadisticas',
       component: EstadisticasView,
       meta: { requiresAuth: true }
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'NoEncontrada',
+      component: NoEncontradaView
     }
   ],
 })
 
-// Guard global: redirige al login si la ruta requiere autenticación y no hay token
-router.beforeEach((to, from) => {
+// Guard global: sin sesión válida, las rutas protegidas llevan al login;
+// con sesión, el login y el registro llevan directamente al menú
+router.beforeEach((to) => {
     const authStore = useAuthStore()
+    if (authStore.token && !tokenVigente(authStore.token)) {
+        authStore.logout()
+        if (to.meta.requiresAuth) return { name: 'Login', query: { sesion: 'caducada' } }
+    }
     if (to.meta.requiresAuth && !authStore.token) {
         return { name: 'Login' }
+    }
+    if (to.meta.soloInvitado && authStore.token) {
+        return { name: 'Menu' }
     }
 })
 

@@ -1,4 +1,8 @@
 node_modules
 .env
 frontend/dist
-backend/public/informes/*.html
+
+# Informes generados (contienen datos de usuarios)
+backend/public/informes/*
+!backend/public/informes/.gitkeep
+

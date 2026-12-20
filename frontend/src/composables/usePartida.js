@@ -1,25 +1,33 @@
-// Composable compartido por los tres juegos: guarda la partida y recupera la media histórica
+// Composable compartido por los tres juegos: guarda la partida y recupera la media histórica.
+// La partida se encola en localStorage antes de enviarla, así no se pierde si falla la red
+// o caduca la sesión: se reintenta desde el modal de fin o automáticamente más tarde.
 import { ref } from 'vue'
-import partidaService from '@/services/partidaService'
 import estadisticasService from '@/services/estadisticasService'
+import { encolarPartida, enviarPartida, esRechazoDefinitivo } from '@/services/partidasPendientes'
 
 export function usePartida() {
     const puntuacionHistorica = ref(null)
+    // null | 'guardando' | 'guardada' | 'error' (reintentable) | 'rechazada' (el servidor no la acepta)
+    const estadoGuardado = ref(null)
 
-    // Guarda la partida en el backend y obtiene la puntuación media histórica para mostrarla en el modal de fin
-    async function finalizarPartida(juego_id, puntuacion, duracion_segundos, nivel, mostrarModalFin) {
+    let finalizando = false
+    let pendiente = null
+
+    // Devuelve 'ok', 'sesion' (401: el interceptor ya redirige al login), 'error' o 'rechazada'
+    async function intentarGuardar() {
+        estadoGuardado.value = 'guardando'
         try {
-            await partidaService.guardarPartida({
-                juego_id,
-                puntuacion,
-                duracion_segundos,
-                nivel,
-                completada: true
-            })
+            await enviarPartida(pendiente)
+            estadoGuardado.value = 'guardada'
+            return 'ok'
         } catch (error) {
-            console.error('Error al guardar la partida:', error)
+            if (error.response?.status === 401) return 'sesion'
+            estadoGuardado.value = esRechazoDefinitivo(error) ? 'rechazada' : 'error'
+            return estadoGuardado.value
         }
+    }
 
+    async function cargarMediaHistorica(juego_id) {
         try {
             const resumen = await estadisticasService.obtenerResumen()
             const juego = resumen.find(r => r.juego_id === juego_id)
@@ -29,9 +37,35 @@ export function usePartida() {
         } catch {
             puntuacionHistorica.value = null
         }
-
-        mostrarModalFin.value = true
     }
 
-    return { finalizarPartida, puntuacionHistorica }
+    // Guarda la partida y muestra el modal de fin. Ignora llamadas repetidas
+    // (p. ej. última pareja y fin del tiempo en el mismo instante).
+    async function finalizarPartida(juego_id, puntuacion, duracion_segundos, nivel, mostrarModalFin) {
+        if (finalizando || mostrarModalFin.value) return
+        finalizando = true
+
+        pendiente = encolarPartida({ juego_id, puntuacion, duracion_segundos, nivel, completada: true })
+        const resultado = await intentarGuardar()
+
+        // Sesión caducada: la partida queda en cola y se enviará al volver a iniciar sesión
+        if (resultado === 'sesion') {
+            finalizando = false
+            return
+        }
+
+        puntuacionHistorica.value = null
+        if (resultado === 'ok') await cargarMediaHistorica(juego_id)
+
+        mostrarModalFin.value = true
+        finalizando = false
+    }
+
+    async function reintentarGuardado() {
+        if (!pendiente || estadoGuardado.value !== 'error') return
+        const resultado = await intentarGuardar()
+        if (resultado === 'ok') await cargarMediaHistorica(pendiente.datos.juego_id)
+    }
+
+    return { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado }
 }

@@ -1,10 +1,11 @@
 <script setup>
 // Vista de perfil: editar datos personales, contraseña y datos del cuidador
-import { ref, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import usuarioService from '@/services/usuarioService'
 import { mensajes } from '@/utils/mensajes.js'
+import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFecha } from '@/utils/fechas.js'
 import avatarDefault from '@/assets/avatar-default.jpg'
 import fondoPerfil from '@/assets/fondo-perfil.png'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
@@ -25,16 +26,18 @@ const mostrarPassword = ref(false)
 const mostrarConfirmar = ref(false)
 const errores = ref([])
 const exito = ref('')
+const guardando = ref(false)
+const eliminando = ref(false)
 
 const dia = ref('')
 const mes = ref('')
 const anio = ref('')
 
-const dias = Array.from({ length: 31 }, (_, i) => i + 1)
-const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-const anioActual = new Date().getFullYear()
-const anios = Array.from({ length: 100 }, (_, i) => anioActual - i)
+const meses = MESES
+const anios = aniosNacimiento()
+// Solo se ofrecen los días que tiene el mes elegido (no hay 31 de abril ni 30 de febrero)
+const dias = computed(() => Array.from({ length: diasDelMes(mes.value, anio.value) }, (_, i) => i + 1))
+watch(dias, lista => { if (dia.value > lista.length) dia.value = '' })
 
 const tabActiva = ref('datos')
 
@@ -59,6 +62,7 @@ onMounted(() => {
 })
 
 function handleGuardar() {
+  if (guardando.value) return
   errores.value = []
   exito.value = ''
   if (!nombre.value) errores.value.push(mensajes.nombreObligatorio)
@@ -70,11 +74,12 @@ function handleGuardar() {
   if (emailCuidador.value && !/\S+@\S+\.\S+/.test(emailCuidador.value)) {
     errores.value.push('El formato del correo del cuidador no es válido.')
   }
+  if (!fechaNacimientoValida(dia.value, mes.value, anio.value)) {
+    errores.value.push(mensajes.fechaNacimientoInvalida)
+  }
   if (errores.value.length > 0) return
 
-  const fechaFormateada = dia.value && mes.value && anio.value
-    ? `${anio.value}-${String(mes.value).padStart(2, '0')}-${String(dia.value).padStart(2, '0')}`
-    : ''
+  const fechaFormateada = formatearFecha(dia.value, mes.value, anio.value)
 
   const datos = {
     nombre: nombre.value,
@@ -85,6 +90,7 @@ function handleGuardar() {
   }
   if (nuevaPassword.value) datos.password = nuevaPassword.value
 
+  guardando.value = true
   usuarioService.actualizarPerfil(datos)
     .then(() => {
       exito.value = mensajes.exitoActualizarPerfil
@@ -93,7 +99,8 @@ function handleGuardar() {
       nuevaPassword.value = ''
       confirmarPassword.value = ''
     })
-    .catch(() => { errores.value.push(mensajes.errorActualizarPerfil) })
+    .catch(err => { errores.value.push(err.response?.data?.error || mensajes.errorActualizarPerfil) })
+    .finally(() => { guardando.value = false })
 }
 
 function cerrarSesion() {
@@ -104,9 +111,15 @@ function cerrarSesion() {
 const mostrarModalEliminar = ref(false)
 
 function handleEliminarCuenta() {
+  if (eliminando.value) return
+  eliminando.value = true
   usuarioService.eliminarCuenta()
     .then(() => { authStore.logout(); router.push('/login') })
-    .catch(() => { errores.value.push('No se ha podido eliminar la cuenta. Inténtalo de nuevo.') })
+    .catch(() => {
+      mostrarModalEliminar.value = false
+      errores.value.push('No se ha podido eliminar la cuenta. Inténtelo de nuevo.')
+    })
+    .finally(() => { eliminando.value = false })
 }
 </script>
 
@@ -236,7 +249,9 @@ function handleEliminarCuenta() {
         <!-- Botones -->
         <div class="botones-footer">
           <button class="btn-volver" @click="router.push('/menu')">← Volver</button>
-          <button class="btn-principal" @click="handleGuardar">Guardar cambios</button>
+          <button class="btn-principal" :disabled="guardando" @click="handleGuardar">
+            {{ guardando ? 'Guardando…' : 'Guardar cambios' }}
+          </button>
           <button class="btn-cerrar" @click="cerrarSesion">🚪 Cerrar sesión</button>
         </div>
 
