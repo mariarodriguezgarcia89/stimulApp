@@ -25,7 +25,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Memory: no arrancar el reloj ni la vista previa hasta cerrar la ayuda
 - [x] Memory: limpiar los `setTimeout` al salir o repetir; bloquear el tablero al acabar el tiempo
 - [x] Intruso: tiempo total de partida correcto
-- [ ] Router: validar `dificultad`, añadir página 404 y redirigir desde login/registro si ya hay sesión
+- [x] Router: validar `dificultad`, añadir página 404 y redirigir desde login/registro si ya hay sesión
 - [ ] Backend: validar `puntuacion`, `duracion_segundos` y `completada` (tipo y rango)
 - [ ] Backend: respuesta correcta en `/register` y validación de campos en `/login`
 - [ ] Formularios: fechas válidas y botón deshabilitado mientras se envía
