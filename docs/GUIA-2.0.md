@@ -28,7 +28,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Router: validar `dificultad`, añadir página 404 y redirigir desde login/registro si ya hay sesión
 - [x] Backend: validar `puntuacion`, `duracion_segundos` y `completada` (tipo y rango)
 - [x] Backend: respuesta correcta en `/register` y validación de campos en `/login`
-- [ ] Formularios: fechas válidas y botón deshabilitado mientras se envía
+- [x] Formularios: fechas válidas y botón deshabilitado mientras se envía
 
 ## Fase 2 · Backend listo para producción
 - [ ] Informes privados: fuera de la carpeta pública, nombres no predecibles y escape del HTML

@@ -350,8 +350,14 @@ select:focus {
   margin-top: 8px;
 }
 
-.btn-principal:hover {
+.btn-principal:hover:not(:disabled) {
   background-color: var(--color-principal-hover);
+}
+
+/* Mientras se envía: se ve que está ocupado y no admite otro clic */
+.btn-principal:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 /* ── 9.5 Botón volver (PerfilView) ── */
