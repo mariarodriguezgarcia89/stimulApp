@@ -38,6 +38,12 @@ const Estadisticas = sequelize.define('estadisticas_usuario', {
     ultima_partida: {
         type: DataTypes.DATE,
         allowNull: false
+    },
+
+    // Último aviso de rendimiento enviado al cuidador por este juego (para espaciar los avisos)
+    ultima_alerta: {
+        type: DataTypes.DATE,
+        allowNull: true
     }
 
 });

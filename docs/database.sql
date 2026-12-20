@@ -54,6 +54,7 @@ CREATE TABLE estadisticas_usuario (
     total_partidas INT NOT NULL,
     puntuacion_media DECIMAL(6,2) NOT NULL,
     ultima_partida DATETIME NOT NULL,
+    ultima_alerta DATETIME NULL,
     createdAt DATETIME NOT NULL,
     updatedAt DATETIME NOT NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
