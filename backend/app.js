@@ -8,7 +8,7 @@ require('./jobs/inactividadCron');
 // Dependencias principales del servidor
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
+const helmet = require('helmet');
 
 // Routers de cada entidad de la aplicación
 const authRouter = require('./routes/auth');
@@ -17,14 +17,25 @@ const partidasRouter = require('./routes/partidas');
 const estadisticasRouter = require('./routes/estadisticas');
 const refranesRouter = require('./routes/refranes');
 const intrusosRouter = require('./routes/intrusos');
+const informesRouter = require('./routes/informes');
 
 // Instancia principal de la aplicación Express
 const app = express();
 
-// Middlewares globales: habilitan CORS, lectura de JSON y servicio de PDFs
-app.use(cors());
+// Detrás de un proxy (Render, Railway, Nginx...) la IP real llega en X-Forwarded-For.
+// TRUST_PROXY = número de proxies delante; sin él, los límites de intentos verían
+// la IP del proxy y bloquearían a todos a la vez.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+
+// Orígenes que pueden llamar a la API desde el navegador: el frontend de FRONTEND_URL
+// (admite varios separados por comas). Sin configurar, los de desarrollo de Vite.
+const origenesPermitidos = (process.env.FRONTEND_URL || 'http://localhost:5173,http://localhost:4173')
+    .split(',').map(o => o.trim().replace(/\/$/, '')).filter(Boolean);
+
+// Middlewares globales: cabeceras de seguridad, CORS restringido y lectura de JSON
+app.use(helmet());
+app.use(cors({ origin: origenesPermitidos }));
 app.use(express.json());
-app.use('/informes', express.static(path.join(__dirname, 'public/informes')));
 
 // Registro de rutas agrupadas por entidad
 app.use('/auth', authRouter);
@@ -33,29 +44,13 @@ app.use('/partidas', partidasRouter);
 app.use('/estadisticas', estadisticasRouter);
 app.use('/refranes', refranesRouter);
 app.use('/intrusos', intrusosRouter);
+app.use('/informes', informesRouter);   // informes enlazados en los correos (token aleatorio)
 
-// Puerto de escucha y servicio de envío de correos
+// Puerto de escucha
 const PORT = process.env.PORT || 3000;
-const { enviarInformes, enviarRecordatorioInactividad } = require('./services/informeService');
 
-// Endpoints manuales para probar los jobs de correo en desarrollo
-app.get('/test-informe', async (req, res) => {
-    try {
-        await enviarInformes();
-        res.json({ ok: true });
-    } catch (error) {
-        res.status(500).json({ ok: false, error: error.message });
-    }
-});
-
-app.get('/test-inactividad', async (req, res) => {
-    try {
-        await enviarRecordatorioInactividad();
-        res.json({ ok: true });
-    } catch (error) {
-        res.status(500).json({ ok: false, error: error.message });
-    }
-});
+// Las tareas de correo se lanzan a mano con `npm run correos:informes` o
+// `npm run correos:inactividad` (scripts/enviarCorreos.js), nunca desde la API
 
 // Arranque del servidor en el puerto configurado
 app.listen(PORT, () => {

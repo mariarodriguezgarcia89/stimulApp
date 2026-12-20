@@ -157,6 +157,14 @@ JWT_SECRET=una_clave_secreta_larga_y_segura   # Cadena aleatoria usada para firm
 # Correo (necesario para alertas al cuidador e informes mensuales)
 EMAIL_USER=tu_correo@gmail.com
 EMAIL_PASS=tu_contraseña_de_aplicacion
+
+# URLs públicas (enlaces de los correos e informes). FRONTEND_URL es también el único
+# origen que CORS deja llamar a la API; admite varios separados por comas
+BACKEND_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5173
+
+# Producción: número de proxies delante del servidor (normalmente 1). Vacío en local
+TRUST_PROXY=
 ```
 
 > 📧 **¿Cómo obtener la contraseña de aplicación de Gmail?**
@@ -221,6 +229,9 @@ node app.js
 
 El servidor estará disponible en `http://localhost:3000`. Verás en la consola mensajes de confirmación de conexión a la base de datos y al servidor de correo.
 
+> 📬 Los informes mensuales y los recordatorios de inactividad se envían solos con un cron. Para lanzarlos a mano (desde `backend`):
+> `npm run correos:informes` o `npm run correos:inactividad`. **Ojo: envían correos reales** a los usuarios de la base de datos configurada en `.env`.
+
 ### Terminal 2 — Frontend
 
 ```bash
@@ -256,9 +267,9 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 - **Comparativa entre juegos**: identifica automáticamente el mejor, el más estable y el que más atención requiere.
 
 ### 📧 Comunicación con el cuidador
-- **Alertas automáticas**: si la media de las últimas 3 partidas de un juego cae por debajo del 40% de la media histórica del usuario, se envía un correo de aviso al cuidador registrado.
+- **Alertas automáticas**: si la media de las últimas 3 partidas de un juego cae por debajo del 40% de la media histórica del usuario en ese mismo nivel, se envía un correo de aviso al cuidador registrado (como mucho uno por juego cada 7 días).
 - **Informes mensuales en PDF**: el día 1 de cada mes se genera y envía automáticamente un informe detallado al usuario y al cuidador, con gráficas, análisis por juego y recomendaciones personalizadas.
-- **Recordatorio de inactividad**: si el usuario lleva más de 7 días sin jugar, recibe un correo de recordatorio.
+- **Recordatorio de inactividad**: si el usuario lleva 7 días sin jugar, recibe un correo de recordatorio (uno por cada periodo de inactividad y solo en cuentas activas).
 
 ### ♿ Accesibilidad
 - **Modo oscuro** para reducir la fatiga visual.
@@ -291,7 +302,7 @@ Gracias a esta separación, el informe del cuidador analiza el rendimiento por �
 ### Seguimiento y alertas
 
 - **Cada persona se compara consigo misma.** La tendencia compara sus últimas 5 partidas con su propia media histórica, no con una referencia general.
-- **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego baja del 40 % de la media histórica. Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
+- **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego baja del 40 % de la media histórica en el mismo nivel (hacen falta al menos 5 partidas previas y se envía como mucho un aviso por juego cada 7 días). Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
 - **Dos informes distintos:** uno para el usuario, con lenguaje cercano, y otro para el cuidador, con una valoración clínica por área.
 
 ### Decisiones técnicas

@@ -4,7 +4,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import usuarioService from '@/services/usuarioService'
-import { mensajes } from '@/utils/mensajes.js'
+import { mensajes, MIN_PASSWORD } from '@/utils/mensajes.js'
 import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFecha } from '@/utils/fechas.js'
 import avatarDefault from '@/assets/avatar-default.jpg'
 import fondoPerfil from '@/assets/fondo-perfil.png'
@@ -20,8 +20,10 @@ const fotoPerfil = ref('')
 const email = ref('')
 const nombreCuidador = ref('')
 const emailCuidador = ref('')
+const passwordActual = ref('')
 const nuevaPassword = ref('')
 const confirmarPassword = ref('')
+const mostrarActual = ref(false)
 const mostrarPassword = ref(false)
 const mostrarConfirmar = ref(false)
 const errores = ref([])
@@ -58,7 +60,11 @@ onMounted(() => {
         dia.value = parseInt(fecha[2])
       }
     })
-    .catch(() => { router.push('/login') })
+    .catch(err => {
+      // El 401 ya lo gestiona el interceptor de api.js (cierra sesión y explica el motivo)
+      if (err.response?.status === 401) return
+      errores.value = [mensajes.errorServidor]
+    })
 })
 
 function handleGuardar() {
@@ -68,7 +74,8 @@ function handleGuardar() {
   if (!nombre.value) errores.value.push(mensajes.nombreObligatorio)
   if (!apellidos.value) errores.value.push(mensajes.apellidosObligatorios)
   if (nuevaPassword.value || confirmarPassword.value) {
-    if (nuevaPassword.value.length < 6) errores.value.push('La contraseña debe tener al menos 6 caracteres.')
+    if (!passwordActual.value) errores.value.push(mensajes.passwordActualObligatoria)
+    if (nuevaPassword.value.length < MIN_PASSWORD) errores.value.push(mensajes.passwordMinima)
     if (nuevaPassword.value !== confirmarPassword.value) errores.value.push(mensajes.passwordsNoCoinciden)
   }
   if (emailCuidador.value && !/\S+@\S+\.\S+/.test(emailCuidador.value)) {
@@ -88,7 +95,10 @@ function handleGuardar() {
     nombre_cuidador: nombreCuidador.value,
     email_cuidador: emailCuidador.value
   }
-  if (nuevaPassword.value) datos.password = nuevaPassword.value
+  if (nuevaPassword.value) {
+    datos.password = nuevaPassword.value
+    datos.password_actual = passwordActual.value
+  }
 
   guardando.value = true
   usuarioService.actualizarPerfil(datos)
@@ -96,6 +106,7 @@ function handleGuardar() {
       exito.value = mensajes.exitoActualizarPerfil
       authStore.nombre = nombre.value
       localStorage.setItem('nombre', nombre.value)
+      passwordActual.value = ''
       nuevaPassword.value = ''
       confirmarPassword.value = ''
     })
@@ -195,11 +206,25 @@ function handleEliminarCuenta() {
           <!-- Tab: Contraseña -->
           <div v-if="tabActiva === 'password'" class="tab-panel">
             <div class="campo">
+              <label for="passwordActual">Contraseña actual</label>
+              <div class="password-wrapper">
+                <input id="passwordActual" v-model="passwordActual"
+                  :type="mostrarActual ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  placeholder="La que usa ahora para entrar" />
+                <button type="button" class="btn-mostrar"
+                  @click="mostrarActual = !mostrarActual">
+                  {{ mostrarActual ? 'Ocultar' : 'Mostrar' }}
+                </button>
+              </div>
+            </div>
+            <div class="campo">
               <label for="nuevaPassword">Nueva contraseña</label>
               <div class="password-wrapper">
                 <input id="nuevaPassword" v-model="nuevaPassword"
                   :type="mostrarPassword ? 'text' : 'password'"
-                  placeholder="Mínimo 6 caracteres" />
+                  autocomplete="new-password"
+                  :placeholder="`Mínimo ${MIN_PASSWORD} caracteres`" />
                 <button type="button" class="btn-mostrar"
                   @click="mostrarPassword = !mostrarPassword">
                   {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
@@ -211,6 +236,7 @@ function handleEliminarCuenta() {
               <div class="password-wrapper">
                 <input id="confirmarPassword" v-model="confirmarPassword"
                   :type="mostrarConfirmar ? 'text' : 'password'"
+                  autocomplete="new-password"
                   placeholder="Repita la nueva contraseña" />
                 <button type="button" class="btn-mostrar"
                   @click="mostrarConfirmar = !mostrarConfirmar">

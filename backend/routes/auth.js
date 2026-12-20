@@ -4,12 +4,13 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Usuario } = require('../models');
 const { validarRegistro, validarLogin } = require('../validaciones/usuario');
+const { limiteLogin, limiteRegistro, limiteCheckEmail } = require('../middleware/limitesPeticiones');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
 
 // POST /auth/register — crea un nuevo usuario tras validar los campos del body
-router.post('/register', async (req, res) => {
+router.post('/register', limiteRegistro, async (req, res) => {
 
     const { error, datos } = validarRegistro(req.body);
     if (error) return res.status(400).json({ error });
@@ -44,7 +45,7 @@ router.post('/register', async (req, res) => {
 });
 
 // POST /auth/login — valida credenciales y devuelve un token JWT con expiración de 1 hora
-router.post('/login', async (req, res) => {
+router.post('/login', limiteLogin, async (req, res) => {
 
     const { error, datos } = validarLogin(req.body);
     if (error) return res.status(400).json({ error });
@@ -79,7 +80,7 @@ router.post('/login', async (req, res) => {
 });
 
 // GET /auth/check-email — comprueba si un email ya está registrado
-router.get('/check-email', async (req, res) => {
+router.get('/check-email', limiteCheckEmail, async (req, res) => {
     const email = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
     if (!email) return res.status(400).json({ error: 'Email requerido' });
     try {

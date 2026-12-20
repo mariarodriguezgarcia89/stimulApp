@@ -3,7 +3,7 @@
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_TEXTO = 100;
 const MAX_EMAIL = 254;
-const MIN_PASSWORD = 6;
+const MIN_PASSWORD = 8;
 // bcrypt solo tiene en cuenta los primeros 72 bytes: más allá se ignorarían sin avisar
 const MAX_PASSWORD = 72;
 
@@ -23,6 +23,15 @@ function fechaNacimientoValida(valor) {
         && fecha < new Date();
 }
 
+// Devuelve el mensaje de error de una contraseña nueva, o null si es válida
+function validarPassword(password) {
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD)
+        return `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`;
+    if (Buffer.byteLength(password) > MAX_PASSWORD)
+        return 'La contraseña es demasiado larga.';
+    return null;
+}
+
 // Devuelve { error } o { datos } con los campos ya limpios y normalizados
 function validarRegistro(body) {
     const b = body ?? {};
@@ -39,10 +48,8 @@ function validarRegistro(body) {
         return { error: `Los nombres y apellidos no pueden superar los ${MAX_TEXTO} caracteres.` };
     if (email.length > MAX_EMAIL || !REGEX_EMAIL.test(email))
         return { error: 'El formato del correo electrónico no es válido.' };
-    if (password.length < MIN_PASSWORD)
-        return { error: `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.` };
-    if (Buffer.byteLength(password) > MAX_PASSWORD)
-        return { error: 'La contraseña es demasiado larga.' };
+    const errorPassword = validarPassword(password);
+    if (errorPassword) return { error: errorPassword };
     if (email_cuidador && (email_cuidador.length > MAX_EMAIL || !REGEX_EMAIL.test(email_cuidador)))
         return { error: 'El formato del correo del cuidador no es válido.' };
     if (!fechaNacimientoValida(fecha_nacimiento))
@@ -61,4 +68,4 @@ function validarLogin(body) {
     return { datos: { email, password } };
 }
 
-module.exports = { validarRegistro, validarLogin, fechaNacimientoValida };
+module.exports = { validarRegistro, validarLogin, validarPassword, fechaNacimientoValida };

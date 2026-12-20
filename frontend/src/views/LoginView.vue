@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth'
 import { enviarPendientes } from '@/services/partidasPendientes'
 import { useRouter, useRoute } from 'vue-router'
 import fondoLogin from '@/assets/fondo-login.png'
+import { mensajes } from '@/utils/mensajes.js'
 
 const email = ref('')
 const password = ref('')
@@ -15,9 +16,11 @@ const error = ref('')
 const route = useRoute()
 const exito = ref(route.query.registro === 'exitoso' ?
   '✅ ¡Cuenta creada correctamente! Ya puede iniciar sesión con su correo y contraseña.' : '')
-const avisoSesion = route.query.sesion === 'caducada'
-  ? 'Su sesión ha caducado por seguridad. Vuelva a iniciar sesión: si tenía una partida sin guardar, se guardará automáticamente.'
-  : ''
+const AVISOS_SESION = {
+  caducada: 'Su sesión ha caducado por seguridad. Vuelva a iniciar sesión: si tenía una partida sin guardar, se guardará automáticamente.',
+  desactivada: 'Esta cuenta está desactivada y se ha cerrado la sesión. Si cree que es un error, contacte con su cuidador.'
+}
+const avisoSesion = AVISOS_SESION[route.query.sesion] ?? ''
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -37,7 +40,10 @@ function handleLogin() {
     })
     .catch(err => {
       const status = err.response?.status
-      if (status === 403) {
+      if (status === 429) {
+        // Demasiados intentos: el servidor explica cuánto esperar
+        error.value = err.response.data?.error || mensajes.demasiadosIntentos
+      } else if (status === 403) {
         error.value = 'Esta cuenta ha sido desactivada. Contacte con su cuidador para recuperarla.'
       } else if (status === 400 || status === 401) {
         error.value = 'Correo o contraseña incorrectos. Por favor, inténtelo de nuevo.'

@@ -1,0 +1,52 @@
+// Límites de intentos en las rutas públicas de autenticación.
+// Frenan a quien prueba contraseñas a ciegas o recorre emails para saber cuáles
+// están registrados. Se cuentan por IP; en una residencia varias personas pueden
+// compartir IP, así que los límites dejan margen de sobra para el uso normal.
+const { rateLimit } = require('express-rate-limit');
+
+const QUINCE_MINUTOS = 15 * 60 * 1000;
+const UNA_HORA = 60 * 60 * 1000;
+
+function limitador({ ventana, maximo, mensaje, soloFallos = false }) {
+    return rateLimit({
+        windowMs: ventana,
+        limit: maximo,
+        skipSuccessfulRequests: soloFallos,   // en el login solo cuentan los intentos fallidos
+        standardHeaders: 'draft-8',           // cabecera RateLimit con lo que queda
+        legacyHeaders: false,
+        message: { error: mensaje }
+    });
+}
+
+// Login: 20 intentos fallidos cada 15 minutos
+const limiteLogin = limitador({
+    ventana: QUINCE_MINUTOS,
+    maximo: 20,
+    soloFallos: true,
+    mensaje: 'Se han hecho demasiados intentos de entrar. Por seguridad, espere 15 minutos y vuelva a intentarlo.'
+});
+
+// Registro: 10 cuentas por hora
+const limiteRegistro = limitador({
+    ventana: UNA_HORA,
+    maximo: 10,
+    mensaje: 'Se han creado demasiadas cuentas desde esta conexión. Por favor, espere una hora y vuelva a intentarlo.'
+});
+
+// Comprobación de email: 30 consultas cada 15 minutos
+const limiteCheckEmail = limitador({
+    ventana: QUINCE_MINUTOS,
+    maximo: 30,
+    mensaje: 'Se han hecho demasiadas comprobaciones seguidas. Por favor, espere 15 minutos y vuelva a intentarlo.'
+});
+
+// Guardar el perfil: 10 intentos fallidos cada 15 minutos. Frena a quien tenga una
+// sesión ajena abierta y pruebe contraseñas actuales para cambiarla
+const limiteCambioPassword = limitador({
+    ventana: QUINCE_MINUTOS,
+    maximo: 10,
+    soloFallos: true,
+    mensaje: 'Se han hecho demasiados intentos seguidos. Por seguridad, espere 15 minutos y vuelva a intentarlo.'
+});
+
+module.exports = { limiteLogin, limiteRegistro, limiteCheckEmail, limiteCambioPassword };
