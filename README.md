@@ -267,7 +267,7 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 - **Comparativa entre juegos**: identifica automáticamente el mejor, el más estable y el que más atención requiere.
 
 ### 📧 Comunicación con el cuidador
-- **Alertas automáticas**: si la media de las últimas 3 partidas de un juego cae por debajo del 40% de la media histórica del usuario, se envía un correo de aviso al cuidador registrado.
+- **Alertas automáticas**: si la media de las últimas 3 partidas de un juego cae por debajo del 40% de la media histórica del usuario en ese mismo nivel, se envía un correo de aviso al cuidador registrado (como mucho uno por juego cada 7 días).
 - **Informes mensuales en PDF**: el día 1 de cada mes se genera y envía automáticamente un informe detallado al usuario y al cuidador, con gráficas, análisis por juego y recomendaciones personalizadas.
 - **Recordatorio de inactividad**: si el usuario lleva más de 7 días sin jugar, recibe un correo de recordatorio.
 
@@ -302,7 +302,7 @@ Gracias a esta separación, el informe del cuidador analiza el rendimiento por �
 ### Seguimiento y alertas
 
 - **Cada persona se compara consigo misma.** La tendencia compara sus últimas 5 partidas con su propia media histórica, no con una referencia general.
-- **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego baja del 40 % de la media histórica. Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
+- **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego baja del 40 % de la media histórica en el mismo nivel (hacen falta al menos 5 partidas previas y se envía como mucho un aviso por juego cada 7 días). Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
 - **Dos informes distintos:** uno para el usuario, con lenguaje cercano, y otro para el cuidador, con una valoración clínica por área.
 
 ### Decisiones técnicas
