@@ -1,359 +1,375 @@
 <script setup>
-// Barra de navegación superior: logo, botones de accesibilidad (modo oscuro y zoom) y panel lateral con menú
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+// Cabecera común a todas las pantallas con sesión: MENÚ (panel lateral), logo y botones de accesibilidad.
+// En los juegos (modoJuego) no se muestra MENÚ: para salir está el botón "Salir", que pide confirmación.
+import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import avatarDefault from '@/assets/avatar-default.jpg'
 
+defineProps({
+  modoJuego: { type: Boolean, default: false }
+})
+
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const uiStore = useUiStore()
 const menuAbierto = ref(false)
+const botonMenu = ref(null)
+const primerEnlace = ref(null)
 
-onMounted(() => {
-  const float = document.querySelector('.accesibilidad-float')
-  if (float) float.style.display = 'none'
-})
+const enlaces = [
+  { ruta: '/menu', texto: 'Menú principal', icono: '🏠' },
+  { ruta: '/perfil', texto: 'Mi perfil', icono: '👤' },
+  { ruta: '/estadisticas', texto: 'Mis estadísticas', icono: '📊' }
+]
 
-onUnmounted(() => {
-  const float = document.querySelector('.accesibilidad-float')
-  if (float) float.style.display = ''
-})
+function ir(ruta) {
+  menuAbierto.value = false
+  router.push(ruta)
+}
 
 function cerrarSesion() {
   authStore.logout()
   router.push('/login')
 }
 
-const props = defineProps({
-  modoJuego: { type: Boolean, default: false }
+// Al abrir, el foco pasa al panel; al cerrar, vuelve al botón MENÚ
+watch(menuAbierto, (abierto) => {
+  setTimeout(() => (abierto ? primerEnlace.value : botonMenu.value)?.focus(), 0)
 })
+
+function alPulsarTecla(e) {
+  if (e.key === 'Escape' && menuAbierto.value) menuAbierto.value = false
+}
+onMounted(() => document.addEventListener('keydown', alPulsarTecla))
+onUnmounted(() => document.removeEventListener('keydown', alPulsarTecla))
 </script>
 
 <template>
-  <header class="navbar-solida" :class="{ 'modo-juego': modoJuego }">
-    <div class="nav-col-izquierda">
-        <button v-if="!modoJuego" class="btn-sidebar-trigger" @click="menuAbierto = !menuAbierto">
-        <span>☰</span> <span class="texto-menu">MENÚ</span>
+  <header class="cabecera">
+    <div class="cabecera-izquierda">
+      <button
+        v-if="!modoJuego"
+        ref="botonMenu"
+        class="btn-menu"
+        aria-controls="panel-lateral"
+        :aria-expanded="menuAbierto"
+        @click="menuAbierto = !menuAbierto">
+        <span class="icono-menu" aria-hidden="true">☰</span>
+        <span>Menú</span>
       </button>
     </div>
 
-    <div class="nav-col-centro">
-      <img src="@/assets/logo.png" alt="StimulApp" class="logo logo-nav" />
-    </div>
+    <img src="@/assets/logo.png" alt="StimulApp" class="logo logo-cabecera" />
 
-    <div class="nav-col-derecha">
-      <div class="accesibilidad-nav">
-        <button 
-          class="btn-nav-acc" 
-          @click="uiStore.toggleDark()"
-          :aria-label="uiStore.dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-          :aria-pressed="uiStore.dark"
-          :title="uiStore.dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-          <span class="circulo-acc" aria-hidden="true">{{ uiStore.dark ? '☀️' : '🌙' }}</span>
-          <span class="label-acc" aria-hidden="true">Modo</span>
-        </button>
-        <button 
-          class="btn-nav-acc" 
-          @click="uiStore.toggleLarge()"
-          :aria-label="uiStore.large ? 'Reducir tamaño de letra al normal' : 'Aumentar tamaño de letra'"
-          :aria-pressed="uiStore.large"
-          :title="uiStore.large ? 'Reducir tamaño de letra' : 'Aumentar tamaño de letra'">
-          <span class="circulo-acc" aria-hidden="true">Aa</span>
-          <span class="label-acc" aria-hidden="true">Zoom</span>
-        </button>
-      </div>
+    <div class="cabecera-derecha">
+      <button
+        class="btn-acc"
+        @click="uiStore.toggleDark()"
+        :aria-label="uiStore.dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        :aria-pressed="uiStore.dark"
+        :title="uiStore.dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+        <span class="circulo-acc" aria-hidden="true">{{ uiStore.dark ? '☀️' : '🌙' }}</span>
+        <span class="label-acc" aria-hidden="true">Modo</span>
+      </button>
+      <button
+        class="btn-acc"
+        @click="uiStore.toggleLarge()"
+        :aria-label="uiStore.large ? 'Reducir tamaño de letra al normal' : 'Aumentar tamaño de letra'"
+        :aria-pressed="uiStore.large"
+        :title="uiStore.large ? 'Reducir tamaño de letra' : 'Aumentar tamaño de letra'">
+        <span class="circulo-acc" aria-hidden="true">Aa</span>
+        <span class="label-acc" aria-hidden="true">Zoom</span>
+      </button>
     </div>
   </header>
 
-  <aside  v-if="!modoJuego" class="panel-lateral" :class="{ abierto: menuAbierto }">
-    <div class="panel-header-user">
-      <img
-        :src="authStore.foto_perfil || avatarDefault"
-        alt="Foto de perfil"
-        class="avatar-circular-menu"
-        @error="(e) => e.target.src = avatarDefault"
-      />
-      <h2 class="usuario-nombre">{{ authStore.nombre }}</h2>
-    </div>
+  <template v-if="!modoJuego">
+    <aside
+      id="panel-lateral"
+      class="panel-lateral"
+      :class="{ abierto: menuAbierto }"
+      aria-label="Menú de navegación">
+      <div class="panel-usuario">
+        <img
+          :src="authStore.foto_perfil || avatarDefault"
+          alt=""
+          class="panel-avatar"
+          @error="(e) => e.target.src = avatarDefault"
+        />
+        <p class="panel-nombre">{{ authStore.nombre }}</p>
+      </div>
 
-   <nav class="panel-navigation">
-  <button 
-    v-if="$route.name !== 'Menu'"
-    class="btn-panel-link" 
-    @click="router.push('/menu'); menuAbierto = false"
-  >🏠 Menú principal</button>
-  <button class="btn-panel-link" @click="router.push('/perfil'); menuAbierto = false">👤 Mi perfil</button>
-  <button class="btn-panel-link" @click="router.push('/estadisticas'); menuAbierto = false">📊 Mis estadísticas</button>
-  <button class="btn-panel-link cerrar-rojo" @click="cerrarSesion">🚪 Cerrar sesión</button>
-</nav>
+      <nav class="panel-enlaces">
+        <button
+          v-for="(enlace, i) in enlaces"
+          :key="enlace.ruta"
+          :ref="(el) => { if (i === 0) primerEnlace = el }"
+          class="panel-enlace"
+          :class="{ actual: route.path === enlace.ruta }"
+          :aria-current="route.path === enlace.ruta ? 'page' : undefined"
+          @click="ir(enlace.ruta)">
+          <span aria-hidden="true">{{ enlace.icono }}</span> {{ enlace.texto }}
+        </button>
+        <button class="panel-enlace panel-salir" @click="cerrarSesion">
+          <span aria-hidden="true">🚪</span> Cerrar sesión
+        </button>
+      </nav>
 
-    <button class="btn-principal secundario-btn" @click="menuAbierto = false">✕ Cerrar</button>
-  </aside>
+      <button class="btn-volver panel-cerrar" @click="menuAbierto = false">✕ Cerrar</button>
+    </aside>
 
-  <div v-if="!modoJuego && menuAbierto" class="overlay-fixed" @click="menuAbierto = false"></div>
+    <div v-if="menuAbierto" class="panel-fondo" @click="menuAbierto = false"></div>
+  </template>
 </template>
 
 <style scoped>
-/* =========================================
-   1. ESCRITORIO: CÓDIGO ORIGINAL FUNCIONAL
-   ========================================= */
-.navbar-solida {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  background-color: var(--color-principal);
-  width: 100%;
-  height: 90px;
+/* ── Barra: tres columnas, el logo siempre centrado ── */
+.cabecera {
   position: sticky;
   top: 0;
   z-index: 50;
-  padding: 0;
-  border: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 72px;
+  padding: 0 var(--esp-5);
+  background-color: var(--color-principal);
+  box-shadow: var(--sombra-m);
   overflow: hidden;
 }
 
-.nav-col-izquierda { display: flex; }
+.cabecera-izquierda { display: flex; }
 
-.btn-sidebar-trigger {
-  background: transparent;
-  border: none;
-  color: white;
-  padding: 0 28px;
-  font-weight: 900;
-  font-size: 1.25rem;
-  cursor: pointer;
+.cabecera-derecha {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 100%;
-  box-shadow: none !important;
-  outline: none;
-  transition: background 0.3s;
-  font-family: inherit;
+  justify-content: flex-end;
+  gap: var(--esp-3);
 }
 
-.logo-nav {
-  height: 110px;
+/* El PNG trae mucho margen transparente: se agranda y se recorta con overflow */
+.logo-cabecera {
+  height: 104px;
   width: auto;
-  display: block;
+  margin: -16px 0;
   filter: brightness(0) invert(1) !important;
 }
 
-.nav-col-centro {
-  display: flex;
-  justify-content: center;
-}
-
-.nav-col-derecha {
-  display: flex;
-  justify-content: flex-end;
+/* ── Botón MENÚ ── */
+.btn-menu {
+  display: inline-flex;
   align-items: center;
-  padding-right: 20px;
-}
-
-.accesibilidad-nav {
-  display: flex;
-  gap: 15px;
-}
-
-.btn-nav-acc {
-  background: none;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  margin-left: calc(-1 * var(--esp-4));
+  background: transparent;
   border: none;
-  color: white;
+  border-radius: var(--radio-m);
+  color: var(--color-sobre-principal);
+  font-family: inherit;
+  font-size: var(--texto-m);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-menu:hover { background-color: rgba(255, 255, 255, 0.12); }
+
+.icono-menu { font-size: var(--texto-l); line-height: 1; }
+
+/* ── Botones de accesibilidad ── */
+.btn-acc {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-sobre-principal);
+  font-family: inherit;
   cursor: pointer;
 }
 
 .circulo-acc {
-  background: white;
-  color: var(--color-principal);
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.125rem;
-  font-weight: bold;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-sobre-principal);   /* blanco también en modo oscuro */
+  color: var(--color-principal);
+  font-size: 1.05rem;
+  font-weight: 800;
+  transition: transform 0.2s;
+}
+
+.btn-acc:hover .circulo-acc { transform: scale(1.08); }
+
+.btn-acc[aria-pressed="true"] .circulo-acc {
+  box-shadow: 0 0 0 3px var(--color-acento);
 }
 
 .label-acc {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
-  margin-top: 2px;
-  color: white;
+  letter-spacing: 0.04em;
 }
 
-/* Panel lateral */
+/* Foco visible sobre el granate */
+.btn-menu:focus-visible,
+.btn-acc:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+  border-radius: var(--radio-m);
+}
+
+/* ── Panel lateral ── */
 .panel-lateral {
   position: fixed;
   top: 0;
-  left: -320px;
-  width: 300px;
-  height: 100%;
-  background-color: var(--color-caja);
+  left: 0;
   z-index: 100;
   display: flex;
   flex-direction: column;
-  padding: 50px 25px;
-  transition: left 0.4s ease;
-  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.1);
+  width: min(300px, 85vw);
+  height: 100%;
+  padding: var(--esp-6) var(--esp-5);
+  background-color: var(--color-caja);
+  border-right: 6px solid var(--color-principal);
+  box-shadow: var(--sombra-l);
+  transform: translateX(-105%);
+  visibility: hidden;   /* cerrado no se puede tabular */
+  transition: transform 0.3s ease, visibility 0s 0.3s;
+  overflow-y: auto;
 }
 
-.panel-lateral.abierto { left: 0; }
+.panel-lateral.abierto {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.3s ease;
+}
 
-.panel-header-user {
+.panel-usuario {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 30px;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-5);
 }
 
-.avatar-circular-menu {
-  width: 110px;
-  height: 110px;
+.panel-avatar {
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   border: 4px solid var(--color-principal);
   object-fit: cover;
-  display: block;
-  margin-bottom: 15px;
 }
 
-.usuario-nombre {
+.panel-nombre {
   color: var(--color-texto);
-  font-size: 1.375rem;
+  font-size: var(--texto-l);
   font-weight: 800;
+  text-align: center;
 }
 
-.btn-panel-link {
-  width: 100%;
-  padding: 16px;
-  margin-bottom: 10px;
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde);
-  border-radius: 12px;
-  color: var(--color-texto);
-  font-weight: bold;
-  font-size: 1rem;
-  text-align: left;
-  cursor: pointer;
-  font-family: inherit;
-  transition: all 0.3s ease;
+.panel-enlaces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.panel-enlace {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.btn-panel-link:hover:not(.deshabilitado) {
-  background-color: var(--color-principal);
-  color: white;
-  border-color: var(--color-principal-hover);
-  transform: translateX(5px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.deshabilitado {
-  opacity: 0.5;
-  cursor: not-allowed;
-  filter: grayscale(1);
-}
-
-.cerrar-rojo { color: var(--color-error); border-color: var(--color-error-borde); }
-
-.cerrar-rojo:hover {
-  background-color: var(--color-error) !important;
-  color: white !important;
-  transform: translateX(5px);
-}
-
-.secundario-btn {
-  background-color: var(--color-borde);
+  gap: var(--esp-3);
+  width: 100%;
+  min-height: var(--tactil-min);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--color-caja-hundida);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid transparent;
+  border-radius: var(--radio-m);
   color: var(--color-texto);
-  margin-top: auto;
-  text-align: center;
-  justify-content: center;
+  font-family: inherit;
+  font-size: var(--texto-base);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
-.overlay-fixed {
+.panel-enlace:hover {
+  background-color: var(--color-principal-suave);
+  border-left-color: var(--color-principal);
+}
+
+.panel-enlace.actual {
+  border-left-color: var(--color-principal);
+  color: var(--color-principal);
+}
+
+[data-theme="dark"] .panel-enlace.actual { color: var(--color-texto); }
+
+.panel-salir {
+  margin-top: var(--esp-3);
+  color: var(--color-error);
+  border-color: var(--color-error-borde);
+}
+
+.panel-salir:hover {
+  background-color: var(--color-error-fondo);
+  border-left-color: var(--color-error);
+}
+
+.panel-cerrar { margin-top: auto; }
+
+.panel-fondo {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
   z-index: 90;
+  background: rgba(31, 26, 23, 0.5);
+  backdrop-filter: blur(3px);
 }
 
-.modo-juego {
-  grid-template-columns: auto 1fr auto;
-}
-
-.modo-juego .nav-col-centro {
-  justify-content: flex-start;
-  padding-left: 20px;
-}
+/* ── Móvil: la misma fila, más compacta ── */
 @media (max-width: 768px) {
-  /* 1. Quitamos el recorte limpiamente */
-  .navbar-solida {
-    height: auto;
-    min-height: auto;
-    padding: 15px 20px;
-    overflow: visible; /* Permite que el logo sobresalga si es muy grande */
-    
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
-    grid-template-areas:
-      "acc  acc"
-      "menu logo";
-    row-gap: 15px;
-    align-items: center;
+  .cabecera {
+    height: 64px;
+    padding: 0 var(--esp-3);
   }
 
-  /* 2. El contenedor del logo es el ancla (relative) */
-  .navbar-solida .nav-col-centro {
-    grid-area: logo;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
+  .logo-cabecera {
+    height: 92px;
+    margin: -14px 0;
   }
 
-  /* 3. Aumentamos la jerarquía (.padre .hijo) para ganar limpiamente al escritorio */
-  .navbar-solida .logo-nav {
-    position: absolute;
-    height: 150px; /* Aquí controlas el tamaño libremente */
-    width: auto;
-    
-    /* Controles exactos de posición */
-    right: -10px; /* Modifica esto para moverlo en el eje X */
-    top: -10%; 
-    
-    z-index: 10;
+  .btn-menu {
+    padding: 0 var(--esp-3);
+    margin-left: calc(-1 * var(--esp-2));
+    font-size: var(--texto-base);
   }
 
-  /* El resto de elementos de móvil se mantienen normales */
-  .nav-col-derecha {
-    grid-area: acc;
-    justify-content: flex-start;
-    padding-right: 0;
-  }
+  .cabecera-derecha { gap: var(--esp-2); }
 
-  .nav-col-izquierda {
-    grid-area: menu;
-    justify-content: flex-start;
-  }
-
-  .btn-sidebar-trigger {
-    padding: 0;
-    font-size: 1.375rem;
-  }
-
-  .accesibilidad-nav { gap: 15px; }
-  .circulo-acc { width: 45px; height: 45px; font-size: 1.25rem; }
-  .label-acc { font-size: 0.6875rem; }
+  .circulo-acc { width: 36px; height: 36px; font-size: 0.95rem; }
 }
 
+/* Pantallas muy estrechas: MENÚ se queda en el icono (el lector lo sigue anunciando) */
+@media (max-width: 360px) {
+  .btn-menu span:not(.icono-menu) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 </style>

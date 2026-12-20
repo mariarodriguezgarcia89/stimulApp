@@ -136,7 +136,7 @@ function handleEliminarCuenta() {
 
 <template>
   <div class="perfil-page">
-    <AppTopbar :modoJuego="true" />
+    <AppTopbar />
 
     <div class="ilustracion-wrapper" aria-hidden="true">
       <img :src="fondoPerfil" alt="" class="ilustracion" />
