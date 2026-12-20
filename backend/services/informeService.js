@@ -1,5 +1,5 @@
 // Servicio de informes: genera PDFs de seguimiento cognitivo y los envía por correo a usuarios y cuidadores
-const { Usuario, Partida, Estadistica } = require('../models/index.js');
+const { sequelize, Usuario, Partida, Estadistica } = require('../models/index.js');
 const { transporter, generarHTMLEmail } = require('./emailService.js');
 const puppeteer = require('puppeteer');
 const { Op } = require('sequelize');
@@ -438,7 +438,8 @@ function obtenerRecomendacionesUsuario(juegoId, porcentajeRendimiento) {
 async function enviarInformes() {
     limpiarInformesAntiguos();
 
-    const usuarios = await Usuario.findAll();
+    // Las cuentas desactivadas no reciben informes
+    const usuarios = await Usuario.findAll({ where: { activo: true } });
     const browser = await puppeteer.launch();
 
     try {
@@ -586,23 +587,55 @@ async function enviarInformes() {
     }
 }
 
-// Envía un correo de recordatorio a los usuarios que llevan más de 7 días sin jugar
-async function enviarRecordatorioInactividad() {
-    const hoy = new Date();
-    const hace7dias = new Date();
-    hace7dias.setDate(hoy.getDate() - 7);
+// Días sin actividad tras los que se envía el recordatorio
+const DIAS_INACTIVIDAD = 7;
+const MS_DIA = 24 * 60 * 60 * 1000;
 
-    const usuarios = await Usuario.findAll();
+// Devuelve los usuarios activos cuya última actividad (última partida o, si nunca han
+// jugado, el alta) cae en la franja de 24 horas que empezó hace DIAS_INACTIVIDAD + 1 días.
+// Como la tarea corre una vez al día, cada periodo de inactividad entra en la franja
+// un solo día: un único recordatorio por periodo, y otro si vuelve a jugar y lo deja
+async function usuariosParaRecordatorio(ahora) {
+    const desde = new Date(ahora.getTime() - (DIAS_INACTIVIDAD + 1) * MS_DIA);
+    const hasta = new Date(ahora.getTime() - DIAS_INACTIVIDAD * MS_DIA);
+    const enFranja = { [Op.gte]: desde, [Op.lt]: hasta };
+
+    // Quienes jugaron por última vez dentro de la franja (el filtro se hace en la BD)
+    const ultimas = await Partida.findAll({
+        attributes: ['usuario_id'],
+        group: ['usuario_id'],
+        having: sequelize.where(sequelize.fn('MAX', sequelize.col('fecha')), enFranja),
+        raw: true
+    });
+
+    // Quienes se dieron de alta dentro de la franja y no han jugado nunca
+    const nuevos = await Usuario.findAll({
+        where: { activo: true, createdAt: enFranja },
+        attributes: ['id_usuario'],
+        include: [{ model: Partida, attributes: [], required: false }],
+        group: ['usuarios.id_usuario'],
+        having: sequelize.where(sequelize.fn('COUNT', sequelize.col('partidas.id_partida')), 0),
+        raw: true
+    });
+
+    const ids = [...ultimas.map(p => p.usuario_id), ...nuevos.map(u => u.id_usuario)];
+    if (ids.length === 0) return [];
+    return Usuario.findAll({
+        where: { id_usuario: ids, activo: true },
+        attributes: ['id_usuario', 'nombre', 'email']
+    });
+}
+
+// Envía el recordatorio a quienes han dejado de jugar. Un fallo con un usuario
+// no impide enviar a los demás. Devuelve el recuento para el log
+async function enviarRecordatorioInactividad(ahora = new Date()) {
+    const usuarios = await usuariosParaRecordatorio(ahora);
+    const enlace = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim();
+    let enviados = 0;
+    let fallidos = 0;
+
     for (const usuario of usuarios) {
-        const partidaReciente = await Partida.findOne({
-            where: {
-                usuario_id: usuario.id_usuario,
-                fecha: { [Op.gte]: hace7dias }
-            },
-            order: [['fecha', 'DESC']]
-        });
-
-        if (!partidaReciente) {
+        try {
             const htmlInactividad = generarHTMLEmail({
                 saludo:  `Hola, ${escaparHTML(usuario.nombre)}`,
                 icono:   '🧠',
@@ -610,7 +643,7 @@ async function enviarRecordatorioInactividad() {
                 cuerpo:  `<p>Llevamos unos días sin verte por aquí. Tu gimnasio mental sigue abierto y tus juegos favoritos te están esperando.</p>
                           <p>Recuerda que unos pocos minutos al día marcan la diferencia. ¿Te animas con una partida hoy?</p>`,
                 boton:   `<div style="text-align:center; margin-top:8px;">
-                            <a href="${(process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim()}" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
+                            <a href="${enlace}" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
                                 Volver a jugar
                             </a>
                           </div>`
@@ -622,8 +655,16 @@ async function enviarRecordatorioInactividad() {
                 subject: '¡Te echamos de menos! 🧠 — StimulApp',
                 html:    htmlInactividad
             });
+            enviados++;
+        } catch (err) {
+            fallidos++;
+            // Solo el id en el log: nada de datos personales
+            console.error(`❌ Recordatorio no enviado al usuario ${usuario.id_usuario}:`, err.message);
         }
     }
+
+    console.log(`Recordatorios de inactividad: ${enviados} enviados, ${fallidos} fallidos`);
+    return { enviados, fallidos };
 }
 
 module.exports = { enviarInformes, generarHTMLCuidador, generarHTMLInformeUsuario, enviarRecordatorioInactividad };
