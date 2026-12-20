@@ -4,6 +4,7 @@ import refranService from '@/services/refranService'
 import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import EstadoCarga from '@/components/EstadoCarga.vue'
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePartida } from '@/composables/usePartida'
@@ -23,6 +24,7 @@ const elementosTablero = elementosTableroRefran(dificultad)
 const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
 const refranes = ref([])
+const errorCarga = ref(false)
 const indiceActual = ref(0)
 const puntos = ref(0)
 const respondido = ref(false)
@@ -46,12 +48,18 @@ const opcionesAleatorias = computed(() => {
     return opciones.sort(() => Math.random() - 0.5)
 })
 
-onMounted(() => {
-    refranService.obtenerRefranes().then(data => {
-        refranes.value = data
-        fechaInicio.value = Date.now()
-    })
-})
+function cargarRefranes() {
+    errorCarga.value = false
+    refranService.obtenerRefranes()
+        .then(data => {
+            if (!Array.isArray(data) || data.length === 0) throw new Error('Sin refranes')
+            refranes.value = data
+            fechaInicio.value = Date.now()
+        })
+        .catch(() => { errorCarga.value = true })
+}
+
+onMounted(cargarRefranes)
 
 onUnmounted(() => detenerTemporizador())
 
@@ -249,9 +257,8 @@ function reanudarTemporizador() {
           </button>
         </div>
 
-      </div> <div class="cargando" v-else>
-        <p>Cargando refranes...</p>
       </div>
+      <EstadoCarga v-else :error="errorCarga" texto="Cargando refranes..." @reintentar="cargarRefranes" />
 
     </div> <ModalSalir
       v-if="mostrarModalSalir"
@@ -489,14 +496,6 @@ html[data-size="large"] .ilustracion {
 .btn-saltar:hover {
   background: linear-gradient(180deg, #f0eded 0%, #e8e4e4 100%);
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-/* ── CARGANDO ── */
-.cargando {
-  text-align: center;
-  padding: 60px;
-  font-size: 1.2rem;
-  color: var(--color-texto-suave);
 }
 
 @media (max-width: 768px) {

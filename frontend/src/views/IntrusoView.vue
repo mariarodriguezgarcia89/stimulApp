@@ -9,6 +9,7 @@ import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import EstadoCarga from '@/components/EstadoCarga.vue'
 import fondoIntruso from '@/assets/fondo-intruso.png'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesIntrusoFacil, instruccionesIntrusoDificil, elementosTableroIntruso } from '@/utils/mensajes.js'
@@ -18,6 +19,7 @@ const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
 const intrusos = ref([])
+const errorCarga = ref(false)
 const puntos = ref(0)
 const indiceActual = ref(0)
 const opcionElegida = ref(null)
@@ -33,12 +35,18 @@ const dificultad = route.query.dificultad
 const instruccionesIntruso = dificultad === 'facil' ? instruccionesIntrusoFacil : instruccionesIntrusoDificil
 const elementosTablero = elementosTableroIntruso(dificultad)
 
-onMounted(() => {
-    intrusoService.obtenerIntrusos(dificultad).then(data => {
-        intrusos.value = data
-        fechaInicio.value = Date.now()
-    })
-})
+function cargarIntrusos() {
+    errorCarga.value = false
+    intrusoService.obtenerIntrusos(dificultad)
+        .then(data => {
+            if (!Array.isArray(data) || data.length === 0) throw new Error('Sin rondas')
+            intrusos.value = data
+            fechaInicio.value = Date.now()
+        })
+        .catch(() => { errorCarga.value = true })
+}
+
+onMounted(cargarIntrusos)
 
 onUnmounted(() => detenerTemporizador())
 
@@ -185,9 +193,7 @@ function jugarOtraVez() {
 
     </div>
 
-    <div class="cargando" v-else-if="intrusos.length === 0">
-      <p>Cargando imágenes...</p>
-    </div>
+    <EstadoCarga v-else-if="intrusos.length === 0" :error="errorCarga" texto="Cargando imágenes..." @reintentar="cargarIntrusos" />
 
     <ModalSalir
       v-if="mostrarModalSalir"
@@ -462,14 +468,6 @@ html[data-size="large"] .ilustracion {
 .tablero-salir,
 .tablero-ayuda {
   font-size: 1rem;
-}
-
-/* ── CARGANDO ── */
-.cargando {
-  text-align: center;
-  padding: 60px;
-  font-size: 1.2rem;
-  color: var(--color-texto-suave);
 }
 
 /* ── MODO OSCURO ── */
