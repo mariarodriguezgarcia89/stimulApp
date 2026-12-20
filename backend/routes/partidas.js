@@ -2,7 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
-const { Partida, Estadistica, Juego, Usuario } = require('../models');
+const { sequelize, Partida, Estadistica, Juego, Usuario } = require('../models');
 const { enviarCorreoAlCuidador } = require('../services/emailService');
 const { validarPartida } = require('../validaciones/partida');
 
@@ -29,42 +29,55 @@ router.post('/nueva-partida', auth, async (req, res) => {
         if (error) return res.status(400).json({ error });
         const { juego_id, puntuacion, duracion_segundos, nivel, completada } = datos;
 
-        const nuevaPartida = await Partida.create({
-            usuario_id: req.user.id,
-            juego_id,
-            puntuacion,
-            duracion_segundos,
-            nivel,
-            completada,
-            fecha: new Date()
-        });
+        // Partida y estadísticas van juntas: o se guardan las dos o ninguna.
+        // Si algo falla a mitad, la transacción se deshace y no quedan descuadradas
+        const { nuevaPartida, alerta } = await sequelize.transaction(async (t) => {
+            // Bloquea la fila del usuario hasta el final de la transacción: si llegan dos
+            // partidas a la vez (dos pestañas, un reintento), se procesan de una en una
+            // y no se pierde ninguna suma ni se duplica la fila de estadísticas
+            await Usuario.findByPk(req.user.id, { attributes: ['id_usuario'], transaction: t, lock: t.LOCK.UPDATE });
 
-        // Crea la fila de estadísticas si es la primera partida del usuario en este juego, o la actualiza
-        const [estadisticaUsuario, creada] = await Estadistica.findOrCreate({
-            where: { usuario_id: req.user.id, juego_id: juego_id },
-            defaults: {
-                mejor_puntuacion: puntuacion,
-                total_partidas: 1,
-                puntuacion_media: puntuacion,
-                ultima_partida: new Date()
-            }
-        });
+            const nuevaPartida = await Partida.create({
+                usuario_id: req.user.id,
+                juego_id,
+                puntuacion,
+                duracion_segundos,
+                nivel,
+                completada,
+                fecha: new Date()
+            }, { transaction: t });
 
-        if (!creada) {
-            const mediaAnterior = estadisticaUsuario.puntuacion_media;
+            // Crea la fila de estadísticas si es la primera partida del usuario en este juego, o la actualiza
+            const [estadisticaUsuario, creada] = await Estadistica.findOrCreate({
+                where: { usuario_id: req.user.id, juego_id: juego_id },
+                defaults: {
+                    mejor_puntuacion: puntuacion,
+                    total_partidas: 1,
+                    puntuacion_media: puntuacion,
+                    ultima_partida: new Date()
+                },
+                transaction: t
+            });
+
+            if (creada) return { nuevaPartida, alerta: null };
+
+            // DECIMAL llega como texto desde MariaDB: se convierte antes de operar
+            const mediaAnterior = Number(estadisticaUsuario.puntuacion_media);
+            const total = estadisticaUsuario.total_partidas;
 
             await estadisticaUsuario.update({
-                total_partidas: estadisticaUsuario.total_partidas + 1,
-                puntuacion_media: (estadisticaUsuario.puntuacion_media * estadisticaUsuario.total_partidas + puntuacion) / (estadisticaUsuario.total_partidas + 1),
+                total_partidas: total + 1,
+                puntuacion_media: (mediaAnterior * total + puntuacion) / (total + 1),
                 mejor_puntuacion: Math.max(estadisticaUsuario.mejor_puntuacion, puntuacion),
                 ultima_partida: new Date()
-            });
+            }, { transaction: t });
 
             // Comprueba si las últimas 3 partidas muestran una caída significativa respecto a la media histórica
             const ultimasPartidas = await Partida.findAll({
                 where: { usuario_id: req.user.id, juego_id },
-                order: [['fecha', 'DESC']],
-                limit: 3
+                order: [['fecha', 'DESC'], ['id_partida', 'DESC']], // el id desempata partidas del mismo segundo
+                limit: 3,
+                transaction: t
             });
 
             if (mediaAnterior > 0 && ultimasPartidas.length === 3) {
@@ -72,11 +85,22 @@ router.post('/nueva-partida', auth, async (req, res) => {
                     ultimasPartidas.reduce((sum, p) => sum + p.puntuacion, 0) / 3
                 );
                 if (mediaUltimas < mediaAnterior * UMBRAL_ALERTA_CUIDADOR) {
-                    const juego = await Juego.findByPk(juego_id);
-                    const nombreJuego = juego ? juego.nombre : 'el juego';
-                    const usuario = await Usuario.findByPk(req.user.id);
-                    await enviarCorreoAlCuidador(usuario.email_cuidador, usuario.nombre, nombreJuego, mediaUltimas, mediaAnterior);
+                    return { nuevaPartida, alerta: { mediaUltimas, mediaAnterior } };
                 }
+            }
+            return { nuevaPartida, alerta: null };
+        });
+
+        // El correo va después de confirmar la transacción: si falla, la partida ya está
+        // guardada y no se devuelve un error (el frontend reintentaría y la duplicaría)
+        if (alerta) {
+            try {
+                const juego = await Juego.findByPk(juego_id);
+                const nombreJuego = juego ? juego.nombre : 'el juego';
+                const usuario = await Usuario.findByPk(req.user.id);
+                await enviarCorreoAlCuidador(usuario.email_cuidador, usuario.nombre, nombreJuego, alerta.mediaUltimas, alerta.mediaAnterior);
+            } catch (errorCorreo) {
+                console.error('Error al enviar la alerta al cuidador:', errorCorreo);
             }
         }
 
