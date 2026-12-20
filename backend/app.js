@@ -21,6 +21,11 @@ const informesRouter = require('./routes/informes');
 // Instancia principal de la aplicación Express
 const app = express();
 
+// Detrás de un proxy (Render, Railway, Nginx...) la IP real llega en X-Forwarded-For.
+// TRUST_PROXY = número de proxies delante; sin él, los límites de intentos verían
+// la IP del proxy y bloquearían a todos a la vez.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+
 // Middlewares globales: habilitan CORS y lectura de JSON
 app.use(cors());
 app.use(express.json());

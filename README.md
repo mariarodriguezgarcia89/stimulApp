@@ -157,6 +157,13 @@ JWT_SECRET=una_clave_secreta_larga_y_segura   # Cadena aleatoria usada para firm
 # Correo (necesario para alertas al cuidador e informes mensuales)
 EMAIL_USER=tu_correo@gmail.com
 EMAIL_PASS=tu_contraseña_de_aplicacion
+
+# URLs públicas (enlaces de los correos e informes)
+BACKEND_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5173
+
+# Producción: número de proxies delante del servidor (normalmente 1). Vacío en local
+TRUST_PROXY=
 ```
 
 > 📧 **¿Cómo obtener la contraseña de aplicación de Gmail?**

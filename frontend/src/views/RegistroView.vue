@@ -69,8 +69,11 @@ async function siguientePaso() {
         errores.value = ['Este correo electrónico ya está registrado. Si ya tiene una cuenta, puede iniciar sesión aquí.']
         return
       }
-    } catch {
-      errores.value = [mensajes.errorRegistro]
+    } catch (err) {
+      // 429 = demasiadas comprobaciones: se muestra el aviso del servidor
+      errores.value = [err.response?.status === 429
+        ? (err.response.data?.error || mensajes.demasiadosIntentos)
+        : mensajes.errorRegistro]
       return
     } finally {
       enviando.value = false

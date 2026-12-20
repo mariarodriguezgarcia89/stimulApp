@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth'
 import { enviarPendientes } from '@/services/partidasPendientes'
 import { useRouter, useRoute } from 'vue-router'
 import fondoLogin from '@/assets/fondo-login.png'
+import { mensajes } from '@/utils/mensajes.js'
 
 const email = ref('')
 const password = ref('')
@@ -37,7 +38,10 @@ function handleLogin() {
     })
     .catch(err => {
       const status = err.response?.status
-      if (status === 403) {
+      if (status === 429) {
+        // Demasiados intentos: el servidor explica cuánto esperar
+        error.value = err.response.data?.error || mensajes.demasiadosIntentos
+      } else if (status === 403) {
         error.value = 'Esta cuenta ha sido desactivada. Contacte con su cuidador para recuperarla.'
       } else if (status === 400 || status === 401) {
         error.value = 'Correo o contraseña incorrectos. Por favor, inténtelo de nuevo.'
