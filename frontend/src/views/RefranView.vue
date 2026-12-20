@@ -378,7 +378,7 @@ html[data-size="large"] .ilustracion {
 }
 
 .etiqueta {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--color-texto-suave);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -400,7 +400,7 @@ html[data-size="large"] .ilustracion {
 }
 
 .btn-opcion {
-  background: linear-gradient(180deg, var(--color-caja) 0%, #faf8f8 100%);
+  background: linear-gradient(180deg, var(--color-caja) 0%, var(--color-caja-hundida) 100%);
   border: 1.5px solid var(--color-borde);
   border-radius: 13px;
   padding: 13px 20px;
@@ -416,22 +416,22 @@ html[data-size="large"] .ilustracion {
 
 .btn-opcion:hover:not(:disabled) {
   border-color: var(--color-principal);
-  background: linear-gradient(180deg, #fef5f5 0%, #fdecea 100%);
+  background: linear-gradient(180deg, var(--color-error-fondo) 0%, var(--color-error-fondo) 100%);
   transform: translateX(5px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.9);
 }
 
 .btn-opcion.correcta {
-  background: linear-gradient(180deg, #e8f8ee 0%, #d4edda 100%);
-  border-color: #28a745;
-  color: #155724;
+  background: linear-gradient(180deg, var(--color-exito-fondo) 0%, var(--color-exito-fondo) 100%);
+  border-color: var(--color-exito);
+  color: var(--color-exito-texto);
   box-shadow: 0 2px 8px rgba(40,167,69,0.2);
 }
 
 .btn-opcion.incorrecta {
-  background: linear-gradient(180deg, #fde8ea 0%, #f8d7da 100%);
-  border-color: #dc3545;
-  color: #721c24;
+  background: linear-gradient(180deg, var(--color-error-fondo) 0%, var(--color-error-fondo) 100%);
+  border-color: var(--color-error);
+  color: var(--color-error-texto);
   box-shadow: 0 2px 8px rgba(220,53,69,0.2);
 }
 
@@ -465,23 +465,23 @@ html[data-size="large"] .ilustracion {
 }
 
 .feedback.correcto {
-  background: linear-gradient(180deg, #e8f8ee 0%, #d4edda 100%);
-  color: #155724;
-  border: 1.5px solid #28a745;
+  background: linear-gradient(180deg, var(--color-exito-fondo) 0%, var(--color-exito-fondo) 100%);
+  color: var(--color-exito-texto);
+  border: 1.5px solid var(--color-exito);
   box-shadow: 0 2px 8px rgba(40,167,69,0.15);
 }
 
 .feedback.incorrecto {
-  background: linear-gradient(180deg, #fde8ea 0%, #f8d7da 100%);
-  color: #721c24;
-  border: 1.5px solid #dc3545;
+  background: linear-gradient(180deg, var(--color-error-fondo) 0%, var(--color-error-fondo) 100%);
+  color: var(--color-error-texto);
+  border: 1.5px solid var(--color-error);
   box-shadow: 0 2px 8px rgba(220,53,69,0.15);
 }
 
 .aviso-vacio {
-  color: #856404;
-  background-color: #fff3cd;
-  border: 1px solid #ffc107;
+  color: var(--color-aviso-texto);
+  background-color: var(--color-aviso-fondo);
+  border: 1px solid var(--color-aviso-borde);
   border-radius: 10px;
   padding: 8px 14px;
   font-size: 0.95rem;
@@ -498,7 +498,7 @@ html[data-size="large"] .ilustracion {
 
 .btn-siguiente {
   width: 100%;
-  background: linear-gradient(180deg, var(--color-principal) 0%, var(--color-principal-hover, #7a1525) 100%);
+  background: linear-gradient(180deg, var(--color-principal) 0%, var(--color-principal-hover) 100%);
   color: white;
   border: none;
   border-radius: 13px;
@@ -518,7 +518,7 @@ html[data-size="large"] .ilustracion {
 
 .btn-saltar {
   width: 100%;
-  background: linear-gradient(180deg, var(--color-caja) 0%, #f5f3f3 100%);
+  background: linear-gradient(180deg, var(--color-caja) 0%, var(--color-caja-hundida) 100%);
   color: var(--color-texto-suave);
   border: 1.5px solid var(--color-borde);
   border-radius: 13px;
@@ -531,7 +531,7 @@ html[data-size="large"] .ilustracion {
 }
 
 .btn-saltar:hover {
-  background: linear-gradient(180deg, #f0eded 0%, #e8e4e4 100%);
+  background: linear-gradient(180deg, var(--color-neutro-fondo) 0%, var(--color-neutro-fondo) 100%);
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 

@@ -122,7 +122,7 @@ const props = defineProps({
   color: white;
   padding: 0 28px;
   font-weight: 900;
-  font-size: 20px;
+  font-size: 1.25rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -178,12 +178,12 @@ const props = defineProps({
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: bold;
 }
 
 .label-acc {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   text-transform: uppercase;
   margin-top: 2px;
@@ -227,7 +227,7 @@ const props = defineProps({
 
 .usuario-nombre {
   color: var(--color-texto);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 800;
 }
 
@@ -240,7 +240,7 @@ const props = defineProps({
   border-radius: 12px;
   color: var(--color-texto);
   font-weight: bold;
-  font-size: 16px;
+  font-size: 1rem;
   text-align: left;
   cursor: pointer;
   font-family: inherit;
@@ -264,10 +264,10 @@ const props = defineProps({
   filter: grayscale(1);
 }
 
-.cerrar-rojo { color: #d32f2f; border-color: #f5c6cb; }
+.cerrar-rojo { color: var(--color-error); border-color: var(--color-error-borde); }
 
 .cerrar-rojo:hover {
-  background-color: #c0392b !important;
+  background-color: var(--color-error) !important;
   color: white !important;
   transform: translateX(5px);
 }
@@ -348,12 +348,12 @@ const props = defineProps({
 
   .btn-sidebar-trigger {
     padding: 0;
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .accesibilidad-nav { gap: 15px; }
-  .circulo-acc { width: 45px; height: 45px; font-size: 20px; }
-  .label-acc { font-size: 11px; }
+  .circulo-acc { width: 45px; height: 45px; font-size: 1.25rem; }
+  .label-acc { font-size: 0.6875rem; }
 }
 
 </style>

@@ -70,7 +70,7 @@ function toggleFontSize() {
   border-radius: 50%;
   border: 3px solid var(--color-principal);
   background: var(--color-caja); /* Usa la variable global */
-  font-size: 20px;
+  font-size: 1.25rem;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(0,0,0,0.2);
   display: flex;
@@ -80,7 +80,7 @@ function toggleFontSize() {
 }
 
 .etiqueta {
-  font-size: 10px; 
+  font-size: 0.625rem; 
   font-weight: bold;
   /* El color se lo da el main.css dependiendo del tema */
   text-align: center;
@@ -165,7 +165,7 @@ onUnmounted(() => window.removeEventListener('online', reenviarPartidas))
   border-radius: 50%;
   border: 3px solid var(--color-principal);
   background: var(--color-caja);
-  font-size: 20px;
+  font-size: 1.25rem;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(0,0,0,0.2);
   display: flex;
@@ -175,7 +175,7 @@ onUnmounted(() => window.removeEventListener('online', reenviarPartidas))
 }
 
 .etiqueta {
-  font-size: 10px; 
+  font-size: 0.625rem; 
   font-weight: bold;
   text-align: center;
 }

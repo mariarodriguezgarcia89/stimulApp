@@ -171,11 +171,11 @@ function handleLogin() {
 
 /* ─── MENSAJES ─── */
 .exito {
-  color: #27ae60;
-  font-size: 16px;
+  color: var(--color-exito);
+  font-size: 1rem;
   font-weight: bold;
-  background-color: #eafaf1;
-  border: 1px solid #27ae60;
+  background-color: var(--color-exito-fondo);
+  border: 1px solid var(--color-exito);
   border-radius: 8px;
   padding: 10px;
   width: 100%;
@@ -183,7 +183,7 @@ function handleLogin() {
 }
 
 .input-error {
-  border-color: #c0392b !important;
+  border-color: var(--color-error) !important;
 }
 
 .error {

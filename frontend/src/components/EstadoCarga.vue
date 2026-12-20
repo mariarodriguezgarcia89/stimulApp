@@ -56,19 +56,19 @@ defineEmits(['reintentar'])
   align-items: center;
   background: transparent;
   color: var(--color-texto);
-  border: 2px solid #7b1f2e;
+  border: 2px solid var(--color-principal);
 }
 
 .estado-carga-btn--principal {
-  background: #7b1f2e;
-  color: #fff;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
 }
 
 .estado-carga-btn:focus-visible {
-  outline: 3px solid #c8893d;
+  outline: 3px solid var(--color-acento);
   outline-offset: 2px;
 }
 :global([data-theme="dark"] .estado-carga-btn) {
-  border-color: #c4707e;
+  border-color: var(--color-principal-borde);
 }
 </style>
