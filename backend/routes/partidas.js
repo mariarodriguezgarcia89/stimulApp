@@ -21,6 +21,14 @@ router.get('/mis-partidas', auth, async (req, res) => {
     }
 });
 
+// Envía la alerta de rendimiento al cuidador. Se llama sin esperar a que termine
+async function avisarAlCuidador(usuarioId, juegoId, { mediaUltimas, mediaAnterior }) {
+    const juego = await Juego.findByPk(juegoId);
+    const nombreJuego = juego ? juego.nombre : 'el juego';
+    const usuario = await Usuario.findByPk(usuarioId);
+    await enviarCorreoAlCuidador(usuario.email_cuidador, usuario.nombre, nombreJuego, mediaUltimas, mediaAnterior);
+}
+
 // POST /partidas/nueva-partida — guarda la partida y actualiza estadísticas; alerta al cuidador si hay bajada significativa
 router.post('/nueva-partida', auth, async (req, res) => {
     try {
@@ -91,20 +99,14 @@ router.post('/nueva-partida', auth, async (req, res) => {
             return { nuevaPartida, alerta: null };
         });
 
-        // El correo va después de confirmar la transacción: si falla, la partida ya está
-        // guardada y no se devuelve un error (el frontend reintentaría y la duplicaría)
-        if (alerta) {
-            try {
-                const juego = await Juego.findByPk(juego_id);
-                const nombreJuego = juego ? juego.nombre : 'el juego';
-                const usuario = await Usuario.findByPk(req.user.id);
-                await enviarCorreoAlCuidador(usuario.email_cuidador, usuario.nombre, nombreJuego, alerta.mediaUltimas, alerta.mediaAnterior);
-            } catch (errorCorreo) {
-                console.error('Error al enviar la alerta al cuidador:', errorCorreo);
-            }
-        }
-
         res.json(nuevaPartida);
+
+        // El correo sale después de responder: la persona no espera a Gmail y, si el envío
+        // falla, la partida ya está guardada (solo queda el error en el log)
+        if (alerta) {
+            avisarAlCuidador(req.user.id, juego_id, alerta)
+                .catch(err => console.error('Error al enviar la alerta al cuidador:', err));
+        }
 
     } catch (error) {
         console.error('Error al guardar partida:', error);

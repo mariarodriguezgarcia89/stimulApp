@@ -12,7 +12,11 @@ const transporter = nodemailer.createTransport({
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
-    }
+    },
+    // Sin estos límites, un SMTP que no responde deja el envío colgado indefinidamente
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000
 });
 
 // Verificación de la conexión SMTP al arrancar el servidor
@@ -67,12 +71,9 @@ async function enviarCorreoAlCuidador(emailCuidador, nombreUsuario, nombreJuego,
         html
     };
 
-    try {
-        const info = await transporter.sendMail(mailOptions);
-        console.log('Correo enviado:', info.response);
-    } catch (error) {
-        console.error('Error al enviar correo:', error);
-    }
+    // Los errores se propagan: quien llama decide cómo registrarlos
+    const info = await transporter.sendMail(mailOptions);
+    console.log('Correo enviado:', info.response);
 }
 
 // Carga la plantilla HTML del email y sustituye los marcadores por los valores recibidos
