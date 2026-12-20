@@ -52,7 +52,7 @@ const diferencia = computed(() =>
                 <div v-if="estadoGuardado === 'error' || estadoGuardado === 'guardando'" class="aviso-guardado" role="status">
                     <template v-if="estadoGuardado === 'guardando'">Guardando la partida…</template>
                     <template v-else>
-                        ⚠️ No se ha podido guardar la partida. Revise la conexión: se volverá a intentar automáticamente.
+                        ⚠️ No se ha podido guardar la partida. Revisa la conexión: se volverá a intentar automáticamente.
                         <button class="btn-reintentar" @click="$emit('reintentar')">Reintentar ahora</button>
                     </template>
                 </div>

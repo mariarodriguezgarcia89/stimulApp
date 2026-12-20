@@ -11,7 +11,7 @@ defineEmits(['reintentar'])
   <div class="estado-carga" role="status" aria-live="polite">
     <template v-if="error">
       <p class="estado-carga-error">⚠️ No se ha podido cargar el juego.</p>
-      <p>Compruebe su conexión a internet e inténtelo de nuevo.</p>
+      <p>Comprueba tu conexión a internet e inténtalo de nuevo.</p>
       <div class="estado-carga-botones">
         <button class="estado-carga-btn estado-carga-btn--principal" @click="$emit('reintentar')">🔄 Reintentar</button>
         <RouterLink to="/menu" class="estado-carga-btn">← Volver al menú</RouterLink>

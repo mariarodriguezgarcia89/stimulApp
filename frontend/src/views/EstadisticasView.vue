@@ -8,6 +8,7 @@ import iconoMemory from '@/assets/icono-memory.png'
 import iconoIntruso from '@/assets/icono-intruso.png'
 import { mensajesTendencia, mensajesStats, mensajesGrafico, mensajesComparar } from '@/utils/mensajes'
 import fondoEstadisticas from '@/assets/fondo-estadisticas.png'
+import es from 'apexcharts/dist/locales/es.json'
 
 const juegos = [
   { id: 1, nombre: 'Acaba el refrán', icono: iconoRefran },
@@ -103,7 +104,9 @@ const opcionesGrafico = computed(() => ({
     type: 'line',
     toolbar: { show: false },
     animations: { enabled: true, speed: 600 },
-    fontFamily: 'Nunito, sans-serif'
+    fontFamily: 'Nunito, sans-serif',
+    locales: [es],
+    defaultLocale: 'es'
   },
   colors: ['#7b1f2e'],
   stroke: { curve: 'smooth', width: 4 },
@@ -288,8 +291,8 @@ function formatearPorcentaje(porcentaje) {
     </div>
 
     <div v-else-if="!juegoSeleccionado" class="area-detalles">
-      <p class="mensaje-intro">📊 Aquí puede ver cómo va progresando en cada juego.</p>
-      <p class="mensaje-intro">Pulse en uno de los juegos de arriba para ver sus estadísticas detalladas 😊</p>
+      <p class="mensaje-intro">Aquí puedes ver cómo vas progresando en cada juego.</p>
+      <p class="mensaje-intro">Pulsa en uno de los juegos de arriba para ver sus estadísticas en detalle.</p>
     </div>
 
     <div v-else-if="!datosJuegoActual" class="area-detalles">
@@ -317,25 +320,25 @@ function formatearPorcentaje(porcentaje) {
       <!-- Stat-cards -->
       <div class="stats-grid">
         <div class="stat-card stat-color-azul">
-          <div class="stat-icono">🎮</div>
+          <div class="stat-icono" aria-hidden="true">🎮</div>
           <div class="stat-numero">{{ datosJuegoActual.total_partidas }}</div>
           <div class="stat-label">Total de partidas</div>
           <p class="stat-descripcion">{{ mensajesStats.total_partidas }}</p>
         </div>
         <div class="stat-card stat-color-dorado">
-          <div class="stat-icono">🏆</div>
+          <div class="stat-icono" aria-hidden="true">🏆</div>
           <div class="stat-numero">{{ datosJuegoActual.mejor_puntuacion }}</div>
           <div class="stat-label">Mejor puntuación</div>
           <p class="stat-descripcion">{{ mensajesStats.mejor_puntuacion }}</p>
         </div>
         <div class="stat-card stat-color-granate">
-          <div class="stat-icono">📊</div>
+          <div class="stat-icono" aria-hidden="true">📊</div>
           <div class="stat-numero">{{ formatearMedia(datosJuegoActual.puntuacion_media) }}</div>
           <div class="stat-label">Puntuación media</div>
           <p class="stat-descripcion">{{ mensajesStats.puntuacion_media }}</p>
         </div>
         <div class="stat-card stat-color-verde">
-          <div class="stat-icono">📅</div>
+          <div class="stat-icono" aria-hidden="true">📅</div>
           <div class="stat-numero stat-fecha">{{ formatearFecha(datosJuegoActual.ultima_partida) }}</div>
           <div class="stat-label">Última partida</div>
           <p class="stat-descripcion">{{ mensajesStats.ultima_partida }}</p>

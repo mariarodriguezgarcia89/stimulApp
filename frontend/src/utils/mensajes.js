@@ -5,32 +5,32 @@ export const MIN_PASSWORD = 8
 
 export const mensajes = {
   // Mensajes de validación y error del registro
-  nombreObligatorio: 'Por favor, escriba su nombre para que sepamos cómo llamarle.',
-  apellidosObligatorios: 'Por favor, escriba sus apellidos para completar su perfil.',
-  emailObligatorio: 'Necesitamos su correo electrónico para crear su cuenta.',
-  emailInvalido: 'El correo no parece estar bien escrito. Asegúrese de que incluye una "@" (arroba) y termina en algo como .com o .es.',
-  passwordObligatoria: 'Es necesario que elija una contraseña para proteger su cuenta.',
+  nombreObligatorio: 'Por favor, escribe tu nombre para que sepamos cómo llamarte.',
+  apellidosObligatorios: 'Por favor, escribe tus apellidos para completar tu perfil.',
+  emailObligatorio: 'Necesitamos tu correo electrónico para crear tu cuenta.',
+  emailInvalido: 'El correo no parece estar bien escrito. Asegúrate de que incluye una "@" (arroba) y termina en algo como .com o .es.',
+  passwordObligatoria: 'Es necesario que elijas una contraseña para proteger tu cuenta.',
   passwordMinima: `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`,
-  passwordActualObligatoria: 'Para cambiar la contraseña, escriba primero su contraseña actual.',
-  fechaNacimientoObligatoria: 'Por favor, indique su día, mes y año de nacimiento en los selectores.',
-  fechaNacimientoInvalida: 'La fecha de nacimiento no es correcta. Revise el día, el mes y el año.',
-  confirmarPasswordObligatoria: 'Escriba la contraseña otra vez en la segunda casilla para confirmarla.',
-  passwordsNoCoinciden: 'Las contraseñas no son iguales. Asegúrese de escribir exactamente lo mismo en las dos casillas para evitar errores.',
-  errorRegistro: 'No hemos podido crear su cuenta en este momento. Por favor, revise los datos e inténtelo de nuevo.',
+  passwordActualObligatoria: 'Para cambiar la contraseña, escribe primero tu contraseña actual.',
+  fechaNacimientoObligatoria: 'Por favor, indica tu día, mes y año de nacimiento en los selectores.',
+  fechaNacimientoInvalida: 'La fecha de nacimiento no es correcta. Revisa el día, el mes y el año.',
+  confirmarPasswordObligatoria: 'Escribe la contraseña otra vez en la segunda casilla para confirmarla.',
+  passwordsNoCoinciden: 'Las contraseñas no son iguales. Asegúrate de escribir exactamente lo mismo en las dos casillas para evitar errores.',
+  errorRegistro: 'No hemos podido crear tu cuenta en este momento. Por favor, revisa los datos e inténtalo de nuevo.',
 
   // Mensajes de error del login
-  emailOPasswordIncorrectos: 'El correo o la contraseña no son correctos. Por favor, revíselos y vuelva a intentarlo.',
-  errorLogin: 'Ha ocurrido un problema al entrar en su cuenta. Por favor, inténtelo de nuevo en unos instantes.',
+  emailOPasswordIncorrectos: 'El correo o la contraseña no son correctos. Por favor, revísalos y vuelve a intentarlo.',
+  errorLogin: 'Ha ocurrido un problema al entrar en tu cuenta. Por favor, inténtalo de nuevo en unos instantes.',
 
   // Mensajes de éxito y error del perfil
-  errorActualizarPerfil: 'No hemos podido guardar los cambios en su perfil. Por favor, inténtelo de nuevo.',
-  exitoActualizarPerfil: '✅ ¡Muy bien! Sus datos se han guardado correctamente.',
+  errorActualizarPerfil: 'No hemos podido guardar los cambios en tu perfil. Por favor, inténtalo de nuevo.',
+  exitoActualizarPerfil: '✅ ¡Muy bien! Tus datos se han guardado correctamente.',
 
   // Límite de intentos del servidor (respuesta 429)
-  demasiadosIntentos: 'Se han hecho demasiados intentos seguidos. Por seguridad, espere unos minutos y vuelva a intentarlo.',
+  demasiadosIntentos: 'Se han hecho demasiados intentos seguidos. Por seguridad, espera unos minutos y vuelve a intentarlo.',
 
   // Mensaje genérico de error de servidor
-  errorServidor: 'Parece que hay un problema de conexión con nuestro servidor. No se preocupe, inténtelo más tarde.'
+  errorServidor: 'Parece que hay un problema de conexión con nuestro servidor. No te preocupes, inténtalo más tarde.'
 }
 
 // Instrucciones de cada juego por nivel mostradas en el modal de inicio

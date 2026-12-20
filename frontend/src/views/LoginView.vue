@@ -15,10 +15,10 @@ const error = ref('')
 
 const route = useRoute()
 const exito = ref(route.query.registro === 'exitoso' ?
-  '✅ ¡Cuenta creada correctamente! Ya puede iniciar sesión con su correo y contraseña.' : '')
+  '✅ ¡Cuenta creada correctamente! Ya puedes iniciar sesión con tu correo y contraseña.' : '')
 const AVISOS_SESION = {
-  caducada: 'Su sesión ha caducado por seguridad. Vuelva a iniciar sesión: si tenía una partida sin guardar, se guardará automáticamente.',
-  desactivada: 'Esta cuenta está desactivada y se ha cerrado la sesión. Si cree que es un error, contacte con su cuidador.'
+  caducada: 'Tu sesión ha caducado por seguridad. Vuelve a iniciar sesión: si tenías una partida sin guardar, se guardará automáticamente.',
+  desactivada: 'Esta cuenta está desactivada y se ha cerrado la sesión. Si crees que es un error, contacta con tu cuidador.'
 }
 const avisoSesion = AVISOS_SESION[route.query.sesion] ?? ''
 
@@ -44,12 +44,12 @@ function handleLogin() {
         // Demasiados intentos: el servidor explica cuánto esperar
         error.value = err.response.data?.error || mensajes.demasiadosIntentos
       } else if (status === 403) {
-        error.value = 'Esta cuenta ha sido desactivada. Contacte con su cuidador para recuperarla.'
+        error.value = 'Esta cuenta ha sido desactivada. Contacta con tu cuidador para recuperarla.'
       } else if (status === 400 || status === 401) {
-        error.value = 'Correo o contraseña incorrectos. Por favor, inténtelo de nuevo.'
+        error.value = 'Correo o contraseña incorrectos. Por favor, inténtalo de nuevo.'
       } else {
         // Sin respuesta o fallo del servidor: no es culpa de la contraseña
-        error.value = 'No se ha podido conectar con StimulApp. Compruebe su conexión a internet e inténtelo de nuevo en unos minutos.'
+        error.value = 'No se ha podido conectar con StimulApp. Comprueba tu conexión a internet e inténtalo de nuevo en unos minutos.'
       }
     })
     .finally(() => { enviando.value = false })
@@ -66,7 +66,7 @@ function handleLogin() {
 
     <div class="caja">
       <h1>Iniciar sesión</h1>
-      <p class="bienvenida">Bienvenido/a a StimulApp 😊</p>
+      <p class="bienvenida">Bienvenido/a a StimulApp</p>
 
       <p v-if="exito" class="exito">{{ exito }}</p>
       <p v-if="avisoSesion" class="aviso-sesion" role="status">{{ avisoSesion }}</p>
@@ -102,8 +102,8 @@ function handleLogin() {
           </button>
         </div>
         <small class="help-text">
-          👆 Pulse <strong>{{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}</strong>
-          para {{ mostrarPassword ? 'ocultar' : 'ver' }} lo que está escribiendo
+          👆 Pulsa <strong>{{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}</strong>
+          para {{ mostrarPassword ? 'ocultar' : 'ver' }} lo que estás escribiendo
         </small>
       </div>
 

@@ -183,7 +183,7 @@ function jugarOtraVez() {
 
             <div class="acciones" v-if="respondido">
               <button class="btn-siguiente" @click="siguiente">
-                {{ indiceActual + 1 < intrusos.length ? 'Siguiente ➡' : 'Ver resultados 🏁' }}
+                {{ indiceActual + 1 < intrusos.length ? 'Siguiente' : 'Ver resultados' }} <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>
@@ -192,27 +192,27 @@ function jugarOtraVez() {
 
       <aside class="tablero" :class="{ 'tablero--dificil': dificultad === 'dificil' }">
         <div class="tablero-dato">
-          <span class="tablero-icono">🖼️</span>
+          <span class="tablero-icono" aria-hidden="true">🖼️</span>
           <span class="tablero-valor">{{ indiceActual + 1 }}/{{ intrusos.length }}</span>
           <span class="tablero-etiqueta">Ronda</span>
         </div>
         <div class="tablero-dato">
-          <span class="tablero-icono">⭐</span>
+          <span class="tablero-icono" aria-hidden="true">⭐</span>
           <span class="tablero-valor">{{ puntos }}</span>
           <span class="tablero-etiqueta">Puntos</span>
         </div>
         <div class="tablero-dato">
-          <span class="tablero-icono">✅</span>
+          <span class="tablero-icono" aria-hidden="true">✅</span>
           <span class="tablero-valor">{{ acertados }}</span>
           <span class="tablero-etiqueta">Aciertos</span>
         </div>
         <div class="tablero-dato" v-if="dificultad === 'dificil'">
-          <span class="tablero-icono">⏱</span>
+          <span class="tablero-icono" aria-hidden="true">⏱</span>
           <span class="tablero-valor" :class="{ 'tiempo-urgente': tiempoRestante <= UMBRAL_TIEMPO_URGENTE }">{{ tiempoRestante }}s</span>
           <span class="tablero-etiqueta">Tiempo</span>
         </div>
-        <button class="tablero-salir" @click="abrirModalSalir">✕ <span>Salir</span></button>
-        <button class="tablero-ayuda" @click="abrirModalAyuda">❓ <span>Ayuda</span></button>
+        <button class="tablero-salir" @click="abrirModalSalir"><span aria-hidden="true">✕</span> <span>Salir</span></button>
+        <button class="tablero-ayuda" @click="abrirModalAyuda"><span aria-hidden="true">❓</span> <span>Ayuda</span></button>
       </aside>
 
       <div class="ilustracion-wrapper">
