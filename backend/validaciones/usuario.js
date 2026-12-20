@@ -1,0 +1,64 @@
+// Validación de los datos de registro y login: tipos, formatos y longitudes antes de tocar la base de datos
+
+const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_TEXTO = 100;
+const MAX_EMAIL = 254;
+const MIN_PASSWORD = 6;
+// bcrypt solo tiene en cuenta los primeros 72 bytes: más allá se ignorarían sin avisar
+const MAX_PASSWORD = 72;
+
+// Devuelve el texto sin espacios sobrantes, o null si no es texto o queda vacío
+const limpiar = valor => (typeof valor === 'string' && valor.trim() !== '' ? valor.trim() : null);
+
+// Comprueba que la fecha AAAA-MM-DD existe de verdad (rechaza el 31 de febrero) y es pasada
+function fechaNacimientoValida(valor) {
+    const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor ?? '');
+    if (!partes) return false;
+    const [anio, mes, dia] = partes.slice(1).map(Number);
+    const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+    return fecha.getUTCFullYear() === anio
+        && fecha.getUTCMonth() === mes - 1
+        && fecha.getUTCDate() === dia
+        && anio >= 1900
+        && fecha < new Date();
+}
+
+// Devuelve { error } o { datos } con los campos ya limpios y normalizados
+function validarRegistro(body) {
+    const b = body ?? {};
+    const nombre = limpiar(b.nombre);
+    const apellidos = limpiar(b.apellidos);
+    const email = limpiar(b.email)?.toLowerCase() ?? null;
+    const nombre_cuidador = limpiar(b.nombre_cuidador);
+    const email_cuidador = limpiar(b.email_cuidador)?.toLowerCase() ?? null;
+    const { password, fecha_nacimiento } = b;
+
+    if (!nombre || !apellidos || !email || typeof password !== 'string' || !fecha_nacimiento)
+        return { error: 'Por favor, complete todos los campos obligatorios.' };
+    if ([nombre, apellidos, nombre_cuidador].some(t => t && t.length > MAX_TEXTO))
+        return { error: `Los nombres y apellidos no pueden superar los ${MAX_TEXTO} caracteres.` };
+    if (email.length > MAX_EMAIL || !REGEX_EMAIL.test(email))
+        return { error: 'El formato del correo electrónico no es válido.' };
+    if (password.length < MIN_PASSWORD)
+        return { error: `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.` };
+    if (Buffer.byteLength(password) > MAX_PASSWORD)
+        return { error: 'La contraseña es demasiado larga.' };
+    if (email_cuidador && (email_cuidador.length > MAX_EMAIL || !REGEX_EMAIL.test(email_cuidador)))
+        return { error: 'El formato del correo del cuidador no es válido.' };
+    if (!fechaNacimientoValida(fecha_nacimiento))
+        return { error: 'La fecha de nacimiento no es válida.' };
+
+    return { datos: { nombre, apellidos, email, password, fecha_nacimiento, nombre_cuidador, email_cuidador } };
+}
+
+function validarLogin(body) {
+    const email = limpiar(body?.email)?.toLowerCase() ?? null;
+    const password = body?.password;
+    if (!email || typeof password !== 'string' || password === '')
+        return { error: 'Introduzca su correo electrónico y su contraseña.' };
+    if (email.length > MAX_EMAIL || Buffer.byteLength(password) > MAX_PASSWORD)
+        return { error: 'Credenciales inválidas' };
+    return { datos: { email, password } };
+}
+
+module.exports = { validarRegistro, validarLogin, fechaNacimientoValida };

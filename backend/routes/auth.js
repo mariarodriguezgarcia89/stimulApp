@@ -3,6 +3,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Usuario } = require('../models');
+const { validarRegistro, validarLogin } = require('../validaciones/usuario');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -10,30 +11,9 @@ const JWT_SECRET = process.env.JWT_SECRET;
 // POST /auth/register — crea un nuevo usuario tras validar los campos del body
 router.post('/register', async (req, res) => {
 
-    const { nombre, apellidos, email, password, fecha_nacimiento, nombre_cuidador, email_cuidador } = req.body;
-
-    if (!nombre || !apellidos || !email || !password || !fecha_nacimiento) {
-        return res.status(400).json({ error: 'Por favor, complete todos los campos obligatorios.' });
-    }
-
-    if (!/\S+@\S+\.\S+/.test(email)) {
-        return res.status(400).json({ error: 'El formato del correo electrónico no es válido.' });
-    }
-
-    if (password.length < 6) {
-        return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres.' });
-    }
-
-    if (email_cuidador && !/\S+@\S+\.\S+/.test(email_cuidador)) {
-        return res.status(400).json({ error: 'El formato del correo del cuidador no es válido.' });
-    }
-
-    const fechaNac = new Date(fecha_nacimiento)
-    const hoy = new Date()
-    const anioNacimiento = fechaNac.getFullYear()
-    if (isNaN(fechaNac.getTime()) || anioNacimiento < 1900 || fechaNac >= hoy) {
-        return res.status(400).json({ error: 'La fecha de nacimiento no es válida.' })
-    }
+    const { error, datos } = validarRegistro(req.body);
+    if (error) return res.status(400).json({ error });
+    const { nombre, apellidos, email, password, fecha_nacimiento, nombre_cuidador, email_cuidador } = datos;
 
     try {
         // Verifica que el email no esté ya registrado
@@ -55,7 +35,7 @@ router.post('/register', async (req, res) => {
             email_cuidador
         });
 
-        res.status(201).json({ error: 'Usuario registrado exitosamente' });
+        res.status(201).json({ mensaje: 'Usuario registrado correctamente.' });
 
     } catch (error) {
         console.error('Error en el registro:', error);
@@ -66,23 +46,22 @@ router.post('/register', async (req, res) => {
 // POST /auth/login — valida credenciales y devuelve un token JWT con expiración de 1 hora
 router.post('/login', async (req, res) => {
 
-    const { email, password } = req.body;
+    const { error, datos } = validarLogin(req.body);
+    if (error) return res.status(400).json({ error });
+    const { email, password } = datos;
 
     try {
         const user = await Usuario.findOne({ where: { email } });
 
-        if (!user) {
-            return res.status(400).json({ error: 'Credenciales inválidas' });
+        // Compara la contraseña recibida con el hash almacenado en la BD
+        const isPasswordValid = user ? await bcrypt.compare(password, user.password_hash) : false;
+        if (!isPasswordValid) {
+            return res.status(401).json({ error: 'Credenciales inválidas' });
         }
 
+        // Solo tras acertar la contraseña: así no se revela qué correos tienen cuenta desactivada
         if (!user.activo) {
             return res.status(403).json({ error: 'Esta cuenta ha sido desactivada' });
-        }
-
-        // Compara la contraseña recibida con el hash almacenado en la BD
-        const isPasswordValid = await bcrypt.compare(password, user.password_hash);
-        if (!isPasswordValid) {
-            return res.status(400).json({ error: 'Credenciales inválidas' });
         }
 
         const token = jwt.sign({ id: user.id_usuario }, JWT_SECRET, { expiresIn: '1h' });
@@ -101,7 +80,7 @@ router.post('/login', async (req, res) => {
 
 // GET /auth/check-email — comprueba si un email ya está registrado
 router.get('/check-email', async (req, res) => {
-    const { email } = req.query;
+    const email = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
     if (!email) return res.status(400).json({ error: 'Email requerido' });
     try {
         const existingUser = await Usuario.findOne({ where: { email } });
