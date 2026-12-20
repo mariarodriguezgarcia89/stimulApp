@@ -1,5 +1,5 @@
 DROP TABLE IF EXISTS tokens;
-DROP TABLE IF EXISTS estadisticas_usuario;
+DROP TABLE IF EXISTS estadisticas_usuarios;
 DROP TABLE IF EXISTS partidas;
 DROP TABLE IF EXISTS juegos;
 DROP TABLE IF EXISTS usuarios;
@@ -46,7 +46,7 @@ CREATE TABLE partidas (
     FOREIGN KEY (juego_id) REFERENCES juegos(id_juego) ON DELETE CASCADE
 );
 
-CREATE TABLE estadisticas_usuario (
+CREATE TABLE estadisticas_usuarios (
     id_estadisticas INT PRIMARY KEY AUTO_INCREMENT,
     usuario_id INT NOT NULL,
     juego_id INT NOT NULL,
