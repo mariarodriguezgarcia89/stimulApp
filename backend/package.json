@@ -2,16 +2,16 @@
   "name": "stimulapp-backend",
   "version": "1.0.0",
   "description": "API REST para StimulApp — plataforma de estimulación cognitiva",
-  "main": "app.js",
+  "main": "server.js",
   "author": "María Rodríguez García",
   "scripts": {
-    "dev": "node app.js",
+    "dev": "node server.js",
     "db:migrar": "sequelize-cli db:migrate",
     "db:estado": "sequelize-cli db:migrate:status",
     "db:deshacer": "sequelize-cli db:migrate:undo",
     "correos:informes": "node scripts/enviarCorreos.js informes",
     "correos:inactividad": "node scripts/enviarCorreos.js inactividad",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "keywords": [
     "estimulación cognitiva",
@@ -36,6 +36,7 @@
     "sequelize": "^6.37.8"
   },
   "devDependencies": {
-    "sequelize-cli": "^6.6.5"
+    "sequelize-cli": "^6.6.5",
+    "supertest": "^7.3.2"
   }
 }

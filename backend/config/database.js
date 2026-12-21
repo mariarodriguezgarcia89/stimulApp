@@ -16,10 +16,5 @@ const sequelize = new Sequelize(
     }
 );
 
-// Verificación de la conexión al arrancar el servidor
-sequelize.authenticate()
-    .then(() => console.log('✅ Conexión a MariaDB establecida correctamente'))
-    .catch(err => console.error('❌ Error al conectar con MariaDB:', err));
-
 // Exportación para usar en models/index.js
 module.exports = sequelize;

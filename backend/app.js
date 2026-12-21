@@ -1,9 +1,6 @@
-// Punto de entrada del servidor: configura middlewares, monta rutas y arranca Express
-
-// Carga de variables de entorno y registro de tareas programadas al arrancar
-require('dotenv').config();
-require('./jobs/informesCron');
-require('./jobs/inactividadCron');
+// Aplicación Express: middlewares y rutas. No abre ningún puerto ni programa tareas
+// (eso lo hace server.js), así los tests pueden usarla sin arrancar el servidor
+require('dotenv').config({ quiet: true });
 
 // Dependencias principales del servidor
 const express = require('express');
@@ -46,16 +43,9 @@ app.use('/refranes', refranesRouter);
 app.use('/intrusos', intrusosRouter);
 app.use('/informes', informesRouter);   // informes enlazados en los correos (token aleatorio)
 
-// Puerto de escucha
-const PORT = process.env.PORT || 3000;
-
-// Las tareas de correo se lanzan a mano con `npm run correos:informes` o
-// `npm run correos:inactividad` (scripts/enviarCorreos.js), nunca desde la API
-
-// Arranque del servidor en el puerto configurado
-app.listen(PORT, () => {
-    console.log(`Servidor escuchando en el puerto ${PORT}`);
+// Cualquier otra ruta: 404 en JSON (por defecto Express respondería con una página HTML)
+app.use((req, res) => {
+    res.status(404).json({ error: 'Ruta no encontrada.' });
 });
 
-// Exportación para poder usar la app en tests
 module.exports = app;
