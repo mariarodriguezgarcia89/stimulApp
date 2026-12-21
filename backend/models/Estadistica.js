@@ -46,6 +46,9 @@ const Estadisticas = sequelize.define('estadisticas_usuario', {
         allowNull: true
     }
 
+}, {
+    // Una sola fila por usuario y juego (lo crea la migración estadisticas-unica-por-juego)
+    indexes: [{ unique: true, fields: ['usuario_id', 'juego_id'], name: 'uq_estadisticas_usuario_juego' }]
 });
 
 module.exports = Estadisticas;

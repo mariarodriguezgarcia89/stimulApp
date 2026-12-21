@@ -6,6 +6,9 @@
   "author": "María Rodríguez García",
   "scripts": {
     "dev": "node app.js",
+    "db:migrar": "sequelize-cli db:migrate",
+    "db:estado": "sequelize-cli db:migrate:status",
+    "db:deshacer": "sequelize-cli db:migrate:undo",
     "correos:informes": "node scripts/enviarCorreos.js informes",
     "correos:inactividad": "node scripts/enviarCorreos.js inactividad",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -31,5 +34,8 @@
     "nodemailer": "^8.0.2",
     "puppeteer": "^24.40.0",
     "sequelize": "^6.37.8"
+  },
+  "devDependencies": {
+    "sequelize-cli": "^6.6.5"
   }
 }
