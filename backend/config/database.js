@@ -1,7 +1,7 @@
 // Configura y exporta la conexión a la base de datos MariaDB mediante Sequelize
 const { Sequelize } = require('sequelize');
 
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 // Instancia de conexión con credenciales leídas del .env
 const sequelize = new Sequelize(
