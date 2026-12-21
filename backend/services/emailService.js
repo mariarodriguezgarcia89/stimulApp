@@ -19,15 +19,6 @@ const transporter = nodemailer.createTransport({
     socketTimeout: 20000
 });
 
-// Verificación de la conexión SMTP al arrancar el servidor
-transporter.verify((error, success) => {
-    if (error) {
-        console.error('❌ Error en la configuración del correo:', error);
-    } else {
-        console.log('✅ Servidor de correo listo para enviar mensajes');
-    }
-});
-
 // Envía un correo al cuidador cuando el rendimiento del usuario cae significativamente
 async function enviarCorreoAlCuidador(emailCuidador, nombreUsuario, nombreJuego, puntuacion, media) {
     // El nombre lo escribe el usuario: se escapa antes de meterlo en el HTML
