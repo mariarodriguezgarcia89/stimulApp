@@ -285,8 +285,14 @@ router.get('/dashboard', auth, async (req, res) => {
             group: ['partidas.juego_id', 'juego.id_juego']
         });
 
-        // ── 2) Tendencias de los 3 juegos en paralelo ──────────────────
-        const idsJuegos = [1, 2, 3];
+        // ── 2) Tendencias de los juegos activos en paralelo ────────────
+        // Salen de la tabla juegos: desactivar uno (activo = 0) lo quita del dashboard
+        const juegosActivos = await Juego.findAll({
+            where: { activo: true },
+            attributes: ['id_juego'],
+            order: [['id_juego', 'ASC']]
+        });
+        const idsJuegos = juegosActivos.map(j => j.id_juego);
         const tendencias = await Promise.all(
             idsJuegos.map(async juegoId => {
                 const resultado = await calcularTendencia(usuarioId, juegoId);
