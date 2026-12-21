@@ -1,0 +1,7 @@
+// Rutas que usa sequelize-cli para las migraciones de la base de datos
+const path = require('path');
+
+module.exports = {
+    config: path.resolve(__dirname, 'config', 'migraciones.js'),
+    'migrations-path': path.resolve(__dirname, 'migrations'),
+};
