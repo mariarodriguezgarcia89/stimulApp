@@ -48,6 +48,7 @@ StimulApp/
 │   ├── config/          # Configuración de la conexión a la base de datos
 │   ├── jobs/            # Tareas programadas: envío de informes y alertas de inactividad
 │   ├── middleware/      # Verificación del token JWT en rutas protegidas
+│   ├── migrations/      # Migraciones: crean y cambian las tablas de la base de datos
 │   ├── models/          # Modelos de datos: Usuario, Juego, Partida, Estadística, etc.
 │   ├── public/          # Archivos generados por la app (informes HTML)
 │   ├── routes/          # Endpoints de la API REST organizados por entidad
@@ -128,7 +129,26 @@ O si prefieres ejecutarlo directamente como sentencia SQL, abre un editor SQL en
 CREATE DATABASE stimulapp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Las tablas se crean automáticamente la primera vez que arranques el servidor, gracias a `sequelize.sync()`.
+### Tablas (migraciones)
+
+Las tablas se crean con **migraciones**: cada cambio en la estructura de la base de datos es un archivo de `backend/migrations/` que sabe aplicarse (`up`) y deshacerse (`down`). La tabla `SequelizeMeta` guarda cuáles se han aplicado ya, así que solo se ejecutan las nuevas.
+
+Con el `.env` configurado (siguiente apartado), desde la carpeta `backend/`:
+
+```bash
+npm run db:migrar     # aplica las migraciones pendientes
+npm run db:estado     # muestra cuáles están aplicadas (up) y cuáles no (down)
+npm run db:deshacer   # deshace la última migración aplicada
+```
+
+> 💡 **Si tu base de datos ya tenía las tablas** (creadas antes de la versión 2.0), la migración inicial no debe ejecutarse. Márcala como hecha y aplica solo las demás:
+>
+> ```sql
+> CREATE TABLE IF NOT EXISTS SequelizeMeta (name VARCHAR(255) NOT NULL PRIMARY KEY);
+> INSERT INTO SequelizeMeta (name) VALUES ('20261221000000-esquema-inicial.js');
+> ```
+>
+> Después, `npm run db:migrar`.
 
 ### Variables de entorno
 
@@ -191,7 +211,7 @@ VITE_API_URL=http://localhost:3000
 
 ## 🌱 Carga de datos de ejemplo
 
-Una vez configurada la base de datos y arrancado el servidor al menos una vez (para que se creen las tablas), ejecuta el script de seed desde la carpeta `backend/`:
+Una vez creadas las tablas con `npm run db:migrar`, ejecuta el script de seed desde la carpeta `backend/`:
 
 ```bash
 node seeds/seed.js
