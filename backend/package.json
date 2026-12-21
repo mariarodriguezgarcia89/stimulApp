@@ -31,7 +31,7 @@
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.19.1",
     "node-cron": "^4.2.1",
-    "nodemailer": "^8.0.2",
+    "nodemailer": "^10.6.10",
     "puppeteer": "^24.40.0",
     "sequelize": "^6.37.8"
   },
