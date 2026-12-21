@@ -5,7 +5,7 @@
 //   npm run correos:inactividad   → recordatorio a quien lleva 7 días sin jugar
 //                                   (lanzado dos veces el mismo día, lo envía dos veces)
 // OJO: envía correos REALES a los usuarios de la base de datos a la que apunte el .env.
-require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
+require('dotenv').config({ path: require('path').join(__dirname, '../.env'), quiet: true });
 
 const TAREAS = {
     informes:    'enviarInformes',
