@@ -55,8 +55,10 @@ StimulApp/
 │   ├── seeds/           # Script para poblar la base de datos con datos de ejemplo
 │   ├── services/        # Lógica de negocio: generación de informes y envío de correos
 │   ├── templates/       # Plantilla HTML base para los informes mensuales
+│   ├── tests/           # Tests de la API (npm test)
 │   ├── .env.example     # Plantilla de configuración (ver sección de configuración)
-│   └── app.js           # Punto de entrada del servidor
+│   ├── app.js           # La aplicación Express: middlewares y rutas (la usan los tests)
+│   └── server.js        # Punto de entrada: arranca el servidor y programa las tareas
 └── frontend/
     ├── public/          # Imágenes estáticas de los juegos
     └── src/
@@ -244,7 +246,7 @@ Es necesario tener **tanto el backend como el frontend en ejecución** para que 
 
 ```bash
 cd backend
-node app.js
+npm run dev
 ```
 
 El servidor estará disponible en `http://localhost:3000`. Verás en la consola mensajes de confirmación de conexión a la base de datos y al servidor de correo.
@@ -260,6 +262,16 @@ npm run dev
 ```
 
 La aplicación estará disponible en `http://localhost:5173`. Ábrela en el navegador para empezar a usarla.
+
+### Tests
+
+Desde la carpeta `backend/`:
+
+```bash
+npm test
+```
+
+Usan el runner de tests que trae Node (`node:test`) y `supertest`, que hace peticiones a la aplicación sin abrir ningún puerto ni enviar correos.
 
 ---
 
