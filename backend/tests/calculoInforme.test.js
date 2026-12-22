@@ -3,42 +3,31 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { calcularDatosBase, porcentajeAciertos } = require('../services/calculoInforme');
 
+const REFRAN = 1;
 const MEMORY = 3;
-const partidas = (nivel, puntuaciones) => puntuaciones.map(puntuacion => ({ juego_id: MEMORY, nivel, puntuacion }));
-const historico = (nivel, media, total = 10) => ({ juego_id: MEMORY, nivel, media, total });
-const comparar = (delMes, anteriores) => calcularDatosBase(delMes, anteriores).comparacionPorJuego[MEMORY];
+const AHORA = new Date('2026-06-01T00:00:00Z');
 
-test('compara con las partidas anteriores del mismo nivel', () => {
-    assert.deepEqual(comparar(partidas('dificil', [40, 40, 40]), [historico('dificil', 80)]),
-        { actual: 40, historico: 80, porcentaje: 50 });
+// n partidas de Refranes jugadas hace los días indicados
+const partidas = (n, puntuacion, hace) => Array(n).fill({
+    juego_id: REFRAN, nivel: 'facil', puntuacion, fecha: new Date(AHORA.getTime() - hace * 24 * 60 * 60 * 1000)
+});
+const nivel = (delMes, anteriores) =>
+    calcularDatosBase(delMes, anteriores, AHORA).comparacionPorJuego[REFRAN].nivel;
+
+test('un solo mes muy bajo no requiere atención', () => {
+    assert.equal(nivel(partidas(3, 40, 10), [...partidas(8, 80, 90), ...partidas(3, 80, 45)]), 'bastante-por-debajo');
 });
 
-test('bajar de difícil a fácil jugando perfecto no cuenta como un descenso', () => {
-    // 40 es el máximo en fácil y 80 en difícil: sin histórico en fácil no hay comparación
-    assert.deepEqual(comparar(partidas('facil', [40, 40, 40]), [historico('dificil', 80)]),
-        { actual: 40, historico: null, porcentaje: null });
+test('dos meses seguidos muy bajos sí requieren atención', () => {
+    const anteriores = [...partidas(8, 80, 90), ...partidas(3, 40, 45)];
+    const { comparacionPorJuego } = calcularDatosBase(partidas(3, 40, 10), anteriores, AHORA);
+    // La referencia es 80: el mes malo anterior no la rebaja
+    assert.equal(comparacionPorJuego[REFRAN].nivel, 'requiere-atencion');
+    assert.equal(comparacionPorJuego[REFRAN].historico, 80);
 });
 
-test('con los dos niveles, cambiar el reparto no altera el resultado si se rinde igual', () => {
-    const delMes = [...partidas('facil', [40, 40, 40, 40, 40, 40]), ...partidas('dificil', [80, 80, 80])];
-    const { porcentaje } = comparar(delMes, [historico('facil', 40, 5), historico('dificil', 80, 50)]);
-    assert.equal(porcentaje, 100);
-});
-
-test('un nivel sin partidas suficientes no entra en la comparación', () => {
-    const delMes = [...partidas('facil', [40, 40, 40]), ...partidas('dificil', [0, 0])];
-    assert.deepEqual(comparar(delMes, [historico('facil', 40), historico('dificil', 80)]),
-        { actual: 40, historico: 40, porcentaje: 100 });
-});
-
-test('pide 3 partidas este mes y 5 anteriores', () => {
-    assert.equal(comparar(partidas('facil', [10, 10]), [historico('facil', 40)]).porcentaje, null);
-    assert.equal(comparar(partidas('facil', [10, 10, 10]), [historico('facil', 40, 4)]).porcentaje, null);
-    assert.equal(comparar(partidas('facil', [10, 10, 10]), [historico('facil', 40, 5)]).porcentaje, 25);
-});
-
-test('una media histórica de 0 no provoca una división entre cero', () => {
-    assert.equal(comparar(partidas('facil', [10, 10, 10]), [historico('facil', 0)]).porcentaje, null);
+test('si se recupera tras un mes malo, no requiere atención', () => {
+    assert.equal(nivel(partidas(3, 80, 10), [...partidas(8, 80, 90), ...partidas(3, 40, 45)]), 'habitual');
 });
 
 test('una partida perfecta es el 100 % de aciertos en los dos niveles', () => {

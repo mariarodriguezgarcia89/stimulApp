@@ -35,14 +35,19 @@ const datosJuegoActual = computed(() => {
   return resumen.value.find(item => item.juego_id === juegoSeleccionado.value) || null
 })
 
+// El nivel lo decide el backend con el mismo criterio que el informe mensual
+const CLASE_NIVEL = {
+  'por-encima': 'positiva',
+  'habitual': 'neutra',
+  'algo-por-debajo': 'negativa',
+  'bastante-por-debajo': 'negativa'
+}
+
 // Determina el color del panel de tendencia
 const claseTendencia = computed(() => {
   if (cargandoTendencia.value) return 'cargando'
   if (!tendencia.value || tendencia.value.tendencia === null) return 'sin-datos'
-  const cambio = tendencia.value.tendencia.porcentaje_cambio
-  if (cambio >= 5) return 'positiva'
-  if (cambio <= -5) return 'negativa'
-  return 'neutra'
+  return CLASE_NIVEL[tendencia.value.tendencia.nivel]
 })
 
 const iconoTendencia = computed(() => {
@@ -59,10 +64,7 @@ const tituloTendencia = computed(() => {
   const m = tendencia.value.mensaje
   if (m === 'sin_datos') return mensajesTendencia.titulos.sin_datos
   if (m === 'pocas_partidas') return mensajesTendencia.titulos.pocas_partidas
-  const cambio = tendencia.value.tendencia.porcentaje_cambio
-  if (cambio >= 5) return mensajesTendencia.titulos.mejora(cambio)
-  if (cambio <= -5) return mensajesTendencia.titulos.bajada(cambio)
-  return mensajesTendencia.titulos.estable
+  return mensajesTendencia.titulos[tendencia.value.tendencia.nivel]
 })
 
 const subtituloTendencia = computed(() => {
@@ -78,10 +80,7 @@ const consejoTendencia = computed(() => {
   const m = tendencia.value.mensaje
   if (m === 'sin_datos') return mensajesTendencia.consejos.sin_datos
   if (m === 'pocas_partidas') return mensajesTendencia.consejos.pocas_partidas
-  const cambio = tendencia.value.tendencia.porcentaje_cambio
-  if (cambio >= 5) return mensajesTendencia.consejos.mejora
-  if (cambio <= -5) return mensajesTendencia.consejos.bajada
-  return mensajesTendencia.consejos.estable
+  return mensajesTendencia.consejos[claseTendencia.value]
 })
 
 // Series del gráfico
@@ -150,9 +149,9 @@ const comparativaJuegos = computed(() => {
     }
   }
 
-  // Ordenamos por porcentaje_cambio descendente: el primero es el mejor
+  // Ordenamos por diferencia_dt (no por porcentaje: un fallo pesa distinto en cada juego)
   const ordenados = [...conDatos].sort(
-    (a, b) => b.tendencia.porcentaje_cambio - a.tendencia.porcentaje_cambio
+    (a, b) => b.tendencia.diferencia_dt - a.tendencia.diferencia_dt
   )
 
   const mejor = ordenados[0]
