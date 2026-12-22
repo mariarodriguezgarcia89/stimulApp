@@ -2,8 +2,8 @@
 const nodeCron = require('node-cron');
 const { enviarInformes } = require('../services/informeService');
 
-// Ejecución el día 1 de cada mes a medianoche (zona horaria Madrid)
-nodeCron.schedule('0 0 1 * *', async () => {
+// Ejecución el día 1 de cada mes a las 10:00 (zona horaria Madrid)
+nodeCron.schedule('0 10 1 * *', async () => {
     try {
         console.log('Ejecutando tarea de envío de informes mensuales...');
         await enviarInformes();
