@@ -302,14 +302,16 @@ function jugarOtraVez() {
 /* ── ILUSTRACIÓN: a la izquierda del tablero, solo si cabe entera ── */
 .ilustracion-wrapper {
   position: absolute;
-  left: -300px;
+  /* Crece con el hueco libre junto al contenido */
+  --ancho-dibujo: clamp(280px, calc((50vw - 376px) * 1.36), 540px);
+  left: calc(var(--ancho-dibujo) * -0.86);
   bottom: 12px;
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 280px;
+  width: var(--ancho-dibujo);
   height: auto;
   display: block;
 }

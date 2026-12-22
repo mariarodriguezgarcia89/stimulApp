@@ -186,13 +186,15 @@ function seleccionarDificultad(nivel) {
 .ilustracion-wrapper {
   position: absolute;
   bottom: 0;
-  right: -40px;
+  /* Crece con el hueco libre junto al contenido */
+  --ancho-dibujo: clamp(320px, calc((50vw - 460px) * 1.38), 560px);
+  right: calc(var(--ancho-dibujo) * -0.125);
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 320px;
+  width: var(--ancho-dibujo);
   height: auto;
   display: block;
 }
