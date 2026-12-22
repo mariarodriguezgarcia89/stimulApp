@@ -127,10 +127,12 @@ function handleLogin() {
 <style scoped>
 /* ─── GRID PRINCIPAL ─── */
 .login-page {
+  position: relative;
   display: grid;
   height: 100vh;
   overflow: hidden;
-  grid-template-columns: 1fr minmax(380px, 520px) 1fr;
+  /* minmax(0, 1fr): columnas laterales iguales aunque el logo no quepa, para que la caja quede centrada */
+  grid-template-columns: minmax(0, 1fr) min(520px, calc(100vw - 320px)) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   grid-template-areas:
     "logo form ."
@@ -168,6 +170,8 @@ function handleLogin() {
 .caja {
   grid-area: form;
   align-self: center;
+  justify-self: center;
+  width: 100%;
   margin: 0 0 40px;
 }
 
@@ -204,6 +208,17 @@ function handleLogin() {
   color: inherit;
   padding: 0;
   line-height: 1;
+}
+
+/* Ventana estrecha y alta (tablet en vertical): el hueco está debajo de la caja, no al lado */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .ilustracion-wrapper {
+    --ancho-dibujo: clamp(120px, max(calc((50vw - 280px) * 1.2), calc((50vh - 19rem) * 1.5)), 420px);
+    position: absolute; /* fuera de la rejilla: si no, ensancha su columna y descentra la caja */
+    left: 0;
+    bottom: 0;
+    margin-right: 0;
+  }
 }
 
 /* ─── MÓVIL ─── */
