@@ -295,7 +295,7 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 
 ### 📊 Estadísticas y seguimiento
 - **Panel de estadísticas** con evolución de puntuaciones mediante gráficas (ApexCharts).
-- **Análisis de tendencia clínica**: compara las últimas 5 partidas con la media histórica y clasifica el rendimiento en mejoría, estabilidad o descenso.
+- **Análisis de tendencia**: compara las últimas 5 partidas con la media histórica y clasifica el rendimiento en mejoría, estabilidad o descenso.
 - **Comparativa entre juegos**: identifica automáticamente el mejor, el más estable y el que más atención requiere.
 
 ### 📧 Comunicación con el cuidador
@@ -335,7 +335,7 @@ Gracias a esta separación, el informe del cuidador analiza el rendimiento por �
 
 - **Cada persona se compara consigo misma.** La tendencia compara sus últimas 5 partidas con su propia media histórica, no con una referencia general.
 - **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego baja del 40 % de la media histórica en el mismo nivel (hacen falta al menos 5 partidas previas y se envía como mucho un aviso por juego cada 7 días). Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
-- **Dos informes distintos:** uno para el usuario, con lenguaje cercano, y otro para el cuidador, con una valoración clínica por área.
+- **Dos informes distintos:** uno para el usuario, con lenguaje cercano, y otro para el cuidador, con una valoración orientativa por área.
 
 ### Decisiones técnicas
 
