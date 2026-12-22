@@ -81,7 +81,7 @@ function calcularFechas() {
     };
 }
 
-// Genera el HTML del informe para el cuidador: gráficos, valoraciones clínicas y notas
+// Genera el HTML del informe para el cuidador: gráficos, valoraciones orientativas y notas
 function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
 
     let html = TEMPLATE_CUIDADOR;
@@ -149,7 +149,7 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
 
     const perfilCognitivo = generarPerfilCognitivoHTML(juegosConDatos, porcentajesPorJuego);
 
-    // Tarjetas de juego con valoración clínica para el cuidador
+    // Tarjetas de juego con valoración orientativa para el cuidador
     let tarjetasHTML = '';
     juegosConDatos.forEach(id => {
         const mediaAnterior = Math.round(mediasPorJuego[id] || 0);
@@ -162,10 +162,10 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
 
         const valoracion = obtenerValoracionCuidador(id, nivel, porcentaje, mediaActual, mediaAnterior, nombreCompleto);
 
-        // Nota clínica adicional solo cuando el nivel es alerta
-        const notaClinicaHTML = nivel === 'alerta' ? `
+        // Recomendación adicional solo cuando el nivel es alerta
+        const recomendacionHTML = nivel === 'alerta' ? `
             <div class="clinical-note">
-                <div class="clinical-note__title">Nota clínica</div>
+                <div class="clinical-note__title">Recomendación</div>
                 <p class="clinical-note__text">Le recomendamos comentar estos resultados con el equipo médico de referencia de ${nombreCompleto} para una valoración más detallada, especialmente si usted ha observado dificultades en su vida diaria: desorientación, olvidos frecuentes de objetos o dificultad para seguir instrucciones visuales.</p>
             </div>` : '';
 
@@ -204,10 +204,10 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
                 </div>
             </div>
             <div class="juego-card__interpretation-block">
-                <h4 class="juego-card__interpretation-title">Valoración clínica</h4>
+                <h4 class="juego-card__interpretation-title">Valoración orientativa</h4>
                 <p class="juego-card__interpretation">${valoracion}</p>
             </div>
-            ${notaClinicaHTML}
+            ${recomendacionHTML}
         </article>`;
     });
 
@@ -215,7 +215,7 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
     const { fechaHoy, fechaIni, fechaFin } = calcularFechas();
 
     const mensajeFinal = diasUnicos >= 7
-        ? `${nombreCompleto} ha demostrado constancia utilizando StimulApp durante este período. Su participación activa es clave para el seguimiento cognitivo. Le animamos a seguir acompañándola en este proceso — su apoyo como cuidador/a marca la diferencia.`
+        ? `${nombreCompleto} ha demostrado constancia utilizando StimulApp durante este período. Su participación activa es clave para el seguimiento cognitivo. Le animamos a seguir a su lado en este proceso — su apoyo como cuidador/a marca la diferencia.`
         : `${nombreCompleto} ha utilizado StimulApp ${diasUnicos} días este período. Recordamos que cuantos más días practique, más completo y fiable será el seguimiento. Le animamos a motivar a ${nombreCompleto} para que use la aplicación con mayor frecuencia.`;
 
     // Sustitución de placeholders en la plantilla HTML del cuidador
@@ -354,27 +354,39 @@ function generarPerfilCognitivoHTML(juegosConDatos, porcentajesPorJuego) {
     ).join('');
 }
 
-// Devuelve el texto de valoración clínica por juego y nivel, dirigido al cuidador
+// Compara la media del mes con la histórica. El nivel "bien" empieza en el 70 %,
+// así que la puntuación puede quedar por encima, igual o por debajo de la media
+function compararConHistorico(mediaActual, mediaAnterior) {
+    if (mediaAnterior <= 0) return 'todavía no tiene una media histórica con la que compararse';
+    const variacion = Math.round(((mediaActual - mediaAnterior) / mediaAnterior) * 100);
+    if (variacion > 0) return `supera su media histórica en un ${variacion}%`;
+    if (variacion === 0) return 'está al nivel de su media histórica';
+    return `se sitúa un ${Math.abs(variacion)}% por debajo de su media histórica, aunque se mantiene dentro del margen de buen rendimiento`;
+}
+
+// Devuelve el texto de valoración por juego y nivel, dirigido al cuidador.
+// Describe las puntuaciones y orienta: no interpreta causas ni diagnostica
 function obtenerValoracionCuidador(juegoId, nivel, porcentaje, mediaActual, mediaAnterior, nombreUsuario) {
     const variacionTexto = mediaAnterior > 0
         ? Math.abs(Math.round(((mediaActual - mediaAnterior) / mediaAnterior) * 100)) + '%'
         : '—';
+    const comparacion = compararConHistorico(mediaActual, mediaAnterior);
 
     const valoraciones = {
         1: { // Acaba el Refrán
-            bien:   `Su usuario/a, ${nombreUsuario}, muestra un <strong>rendimiento sólido</strong> en tareas de evocación léxica y memoria semántica. La puntuación actual (${mediaActual} puntos) supera la media histórica en un ${variacionTexto}, lo que indica una buena conservación de las capacidades lingüísticas y de acceso al vocabulario. La tendencia es <strong>positiva y estable</strong>. No se requiere intervención adicional en esta área.`,
+            bien:   `Su usuario/a, ${nombreUsuario}, muestra un <strong>rendimiento sólido</strong> en tareas de evocación léxica y memoria semántica. La puntuación actual (${mediaActual} puntos) ${comparacion}. Anímele a seguir practicando.`,
             bajo:   `Se observa un <strong>descenso moderado</strong> en las tareas de evocación léxica y memoria semántica de ${nombreUsuario}. La puntuación actual (${mediaActual} puntos) se sitúa un ${variacionTexto} por debajo de su media histórica. Le recomendamos observar si ${nombreUsuario} presenta dificultades para encontrar palabras en conversaciones cotidianas o para completar frases habituales.`,
-            alerta: `El rendimiento de ${nombreUsuario} en tareas de lenguaje y memoria semántica ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Esta disminución puede reflejar dificultades en el acceso al vocabulario y la evocación de palabras. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
+            alerta: `El rendimiento de ${nombreUsuario} en tareas de lenguaje y memoria semántica ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Un mes con peores resultados puede deberse a muchos motivos. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
         },
         2: { // Encuentra el Intruso
-            bien:   `Su usuario/a, ${nombreUsuario}, mantiene un <strong>buen nivel</strong> en tareas de atención selectiva y funciones ejecutivas. La puntuación actual (${mediaActual} puntos) supera la media histórica en un ${variacionTexto}, lo que refleja una adecuada capacidad de discriminación y concentración sostenida. No se requiere intervención adicional en esta área.`,
-            bajo:   `Se observa un <strong>descenso apreciable</strong> en las tareas de atención selectiva y funciones ejecutivas de ${nombreUsuario}. La puntuación actual (${mediaActual} puntos) se sitúa un ${variacionTexto} por debajo de su media histórica, lo que sugiere una posible dificultad en la capacidad de discriminación y concentración sostenida. Le recomendamos que observe si ${nombreUsuario} presenta distracciones frecuentes o dificultad para completar tareas cotidianas, y que valore si existen <strong>factores externos</strong> (cambios en medicación, calidad del descanso, estado emocional) que puedan estar influyendo.`,
-            alerta: `El rendimiento de ${nombreUsuario} en atención selectiva y funciones ejecutivas ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Esta disminución sostenida puede indicar dificultades crecientes en la capacidad de concentración y toma de decisiones. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
+            bien:   `Su usuario/a, ${nombreUsuario}, mantiene un <strong>buen nivel</strong> en tareas de atención selectiva y funciones ejecutivas. La puntuación actual (${mediaActual} puntos) ${comparacion}. Anímele a seguir practicando.`,
+            bajo:   `Se observa un <strong>descenso apreciable</strong> en las tareas de atención selectiva y funciones ejecutivas de ${nombreUsuario}. La puntuación actual (${mediaActual} puntos) se sitúa un ${variacionTexto} por debajo de su media histórica. Le recomendamos que observe si ${nombreUsuario} presenta distracciones frecuentes o dificultad para completar tareas cotidianas, y que valore si existen <strong>factores externos</strong> (cambios en medicación, calidad del descanso, estado emocional) que puedan estar influyendo.`,
+            alerta: `El rendimiento de ${nombreUsuario} en atención selectiva y funciones ejecutivas ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Un mes con peores resultados puede deberse a muchos motivos. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
         },
         3: { // Memory
-            bien:   `Su usuario/a, ${nombreUsuario}, muestra un <strong>rendimiento sólido</strong> en memoria visual y atención espacial. La puntuación actual (${mediaActual} puntos) supera la media histórica en un ${variacionTexto}, lo que indica una buena conservación de la retención visual. No se requiere intervención adicional en esta área.`,
+            bien:   `Su usuario/a, ${nombreUsuario}, muestra un <strong>rendimiento sólido</strong> en memoria visual y atención espacial. La puntuación actual (${mediaActual} puntos) ${comparacion}. Anímele a seguir practicando.`,
             bajo:   `Se observa un <strong>descenso moderado</strong> en las tareas de memoria visual y atención espacial de ${nombreUsuario}. La puntuación actual (${mediaActual} puntos) se sitúa un ${variacionTexto} por debajo de su media histórica. Conviene vigilar la evolución en las próximas semanas y observar si ${nombreUsuario} muestra dificultades para orientarse o para recordar la ubicación de objetos.`,
-            alerta: `El rendimiento de ${nombreUsuario} en memoria visual y atención espacial ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Esta disminución sostenida a lo largo del período puede indicar un deterioro en la retención de información visual a corto plazo. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
+            alerta: `El rendimiento de ${nombreUsuario} en memoria visual y atención espacial ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Un mes con peores resultados puede deberse a muchos motivos. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
         }
     };
 
