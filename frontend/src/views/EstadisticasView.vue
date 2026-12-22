@@ -165,7 +165,6 @@ const comparativaJuegos = computed(() => {
     tarjetas: ordenados.map((t, i) => ({
       juego_id: t.juego_id,
       nombre: nombreJuego(t.juego_id),
-      porcentaje: t.tendencia.porcentaje_cambio,
       tipo: tipoDe(t, i)
     })),
     sinDatos: sinDatos.map(t => ({
@@ -244,11 +243,6 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
   }
 })
 
-function formatearPorcentaje(porcentaje) {
-  const abs = Math.abs(porcentaje)
-  if (abs >= 80) return porcentaje >= 0 ? '+80%↑' : '-80%↓'
-  return `${porcentaje >= 0 ? '+' : ''}${porcentaje.toFixed(1)}%`
-}
 </script>
 
 <template>
@@ -389,9 +383,6 @@ function formatearPorcentaje(porcentaje) {
       >
         <p class="tarjeta-comparar-etiqueta">{{ mensajesComparar.iconos[juego.tipo] }} {{ mensajesComparar.etiquetas[juego.tipo] }}</p>
         <p class="tarjeta-comparar-juego">{{ juego.nombre }}</p>
-        <p class="tarjeta-comparar-porcentaje">
-          {{ formatearPorcentaje(juego.porcentaje) }}
-        </p>
         <p class="tarjeta-comparar-consejo">{{ mensajesComparar.consejos[juego.tipo] }}</p>
       </div>
 
@@ -784,16 +775,6 @@ function formatearPorcentaje(porcentaje) {
   color: var(--color-texto);
   margin: 0;
 }
-
-.tarjeta-comparar-porcentaje {
-  font-size: 1.375rem;
-  font-weight: 900;
-  margin: 0;
-}
-
-.tipo-mejor .tarjeta-comparar-porcentaje      { color: var(--color-exito); }
-.tipo-estable .tarjeta-comparar-porcentaje    { color: var(--color-texto-suave); }
-.tipo-peor .tarjeta-comparar-porcentaje       { color: var(--color-error); }
 
 .tarjeta-comparar-consejo {
   font-size: 0.8125rem;
