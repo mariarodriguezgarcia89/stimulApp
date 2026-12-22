@@ -5,11 +5,10 @@ const auth = require('../middleware/auth');
 const { sequelize, Partida, Estadistica, Juego, Usuario } = require('../models');
 const { enviarCorreoAlCuidador } = require('../services/emailService');
 const { validarPartida } = require('../validaciones/partida');
+const { compararRendimiento, NIVEL, MIN_PARTIDAS_RECIENTES } = require('../services/criterioRendimiento');
 
-// Alerta al cuidador si la media de las últimas 3 partidas baja del 40% de la media habitual
-const UMBRAL_ALERTA_CUIDADOR = 0.4;
-// Partidas anteriores necesarias (del mismo nivel) para que la media habitual sea fiable
-const MIN_PARTIDAS_HISTORICO = 5;
+// Alerta al cuidador si las últimas 3 partidas quedan bastante por debajo de lo habitual
+// (criterio común con el informe y las estadísticas, en criterioRendimiento.js)
 // Como mucho, un aviso por juego cada 7 días: sin esto se enviaba uno por cada partida baja
 const DIAS_ENTRE_ALERTAS = 7;
 const MS_DIA = 24 * 60 * 60 * 1000;
@@ -38,17 +37,16 @@ async function comprobarCaida({ usuario, juegoId, nivel, estadistica, transactio
     // Las 100 últimas partidas de ese juego y nivel; el id desempata partidas del mismo segundo
     const partidas = await Partida.findAll({
         where: { usuario_id: usuario.id_usuario, juego_id: juegoId, nivel },
-        attributes: ['puntuacion'],
+        attributes: ['nivel', 'puntuacion'],
         order: [['fecha', 'DESC'], ['id_partida', 'DESC']],
         limit: 100,
         transaction
     });
-    if (partidas.length < 3 + MIN_PARTIDAS_HISTORICO) return null;
-
-    const media = lista => lista.reduce((suma, p) => suma + p.puntuacion, 0) / lista.length;
-    const mediaUltimas = media(partidas.slice(0, 3));
-    const mediaAnterior = media(partidas.slice(3));
-    if (mediaAnterior <= 0 || mediaUltimas >= mediaAnterior * UMBRAL_ALERTA_CUIDADOR) return null;
+    const comparacion = compararRendimiento(
+        partidas.slice(0, MIN_PARTIDAS_RECIENTES),
+        partidas.slice(MIN_PARTIDAS_RECIENTES)
+    );
+    if (comparacion.nivel !== NIVEL.BASTANTE_POR_DEBAJO) return null;
 
     // Se marca ya, dentro de la transacción, para que dos partidas seguidas no envíen dos avisos
     await estadistica.update({ ultima_alerta: new Date() }, { transaction });
@@ -56,8 +54,8 @@ async function comprobarCaida({ usuario, juegoId, nivel, estadistica, transactio
         emailCuidador: usuario.email_cuidador,
         nombreUsuario: usuario.nombre,
         nivel,
-        mediaUltimas: Math.round(mediaUltimas),
-        mediaAnterior
+        mediaUltimas: comparacion.actual,
+        mediaAnterior: comparacion.historico
     };
 }
 

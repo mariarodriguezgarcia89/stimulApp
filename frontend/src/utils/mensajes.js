@@ -94,30 +94,26 @@ export const mensajesTendencia = {
   titulos: {
     cargando: 'Calculando tu tendencia...',
     sin_datos: '¡Aún no has empezado!',
-    pocas_partidas: 'Estás dando tus primeros pasos 🎯',
-    mejora: (cambio) => `¡Has mejorado un ${cambio.toFixed(1)}%!`,
-    bajada: (cambio) => {
-      const abs = Math.abs(cambio)
-      if (abs >= 80) return 'Este juego te está costando más estos días'
-      if (abs >= 50) return `Has bajado bastante (${abs.toFixed(1)}%)`
-      return `Has bajado un ${abs.toFixed(1)}%`
-    },
-    estable: 'Te mantienes estable'
+    pocas_partidas: 'Aún estamos conociendo tu ritmo 🎯',
+    'por-encima': '¡Últimamente te estás superando!',
+    'habitual': 'Sigues en tu línea habitual',
+    'algo-por-debajo': 'Estos días vas un poco por debajo de lo habitual',
+    'bastante-por-debajo': 'Este juego te está costando más estos días'
   },
 
   subtitulos: {
     sin_datos: 'Cuando juegues tu primera partida, aquí aparecerá tu progreso.',
     pocas_partidas: (partidas) =>
-      `Llevas ${partidas} partida${partidas === 1 ? '' : 's'}. Necesitamos al menos 6 para empezar a ver tu evolución.`,
-    ok: 'Estamos comparando tus 5 últimas partidas con todas las anteriores.'
+      `Llevas ${partidas} partida${partidas === 1 ? '' : 's'}. Necesitamos unas cuantas más del mismo nivel para ver tu evolución.`,
+    ok: 'Comparamos tus 5 últimas partidas con las anteriores del mismo nivel.'
   },
 
   consejos: {
     sin_datos: 'Empieza por una partida en nivel Normal. ¡Lo importante es disfrutar mientras juegas!',
     pocas_partidas: 'Sigue jugando con tranquilidad. Cuantas más partidas tengamos, mejor podremos acompañarte.',
-    mejora: '¡Sigue así! Si las partidas te resultan fáciles, puedes probar el nivel Avanzado para mantener el reto.',
-    bajada: 'No te preocupes, las bajadas son normales y forman parte del aprendizaje. Prueba a jugar cuando estés descansado/a, sin prisa, y si lo necesitas vuelve al nivel Normal.',
-    estable: 'Mantenerse estable también es un logro. Si te apetece avanzar, prueba a subir la dificultad poco a poco.'
+    positiva: '¡Sigue así! Si las partidas te resultan fáciles, puedes probar el nivel Avanzado para mantener el reto.',
+    negativa: 'No te preocupes, las bajadas son normales y forman parte del aprendizaje. Prueba a jugar cuando estés descansado/a, sin prisa, y si lo necesitas vuelve al nivel Normal.',
+    neutra: 'Mantenerse estable también es un logro. Si te apetece avanzar, prueba a subir la dificultad poco a poco.'
   }
 }
 

@@ -4,6 +4,9 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const { sequelize, Estadistica, Partida, Juego } = require('../models');
 const { Op } = require('sequelize');
+const { compararRendimiento, NIVEL } = require('../services/criterioRendimiento');
+
+const PARTIDAS_TENDENCIA = 5;
 
 // ─────────────────────────────────────────────────────────────
 // Funciones auxiliares (helpers internos del módulo)
@@ -11,53 +14,37 @@ const { Op } = require('sequelize');
 
 /**
  * Calcula la tendencia de rendimiento de un usuario en un juego concreto.
- * Compara la media de las últimas 5 partidas con la media de todas las anteriores.
+ * Compara las últimas 5 partidas con todas las anteriores, cada una con las de su nivel,
+ * con el criterio común de criterioRendimiento.js.
  *
  * @param {number} usuarioId - ID del usuario
  * @param {number} juegoId - ID del juego
  * @returns {Object} { tendencia, mensaje, total_partidas }
  */
 async function calcularTendencia(usuarioId, juegoId) {
-    const filtroBase = { usuario_id: usuarioId, juego_id: juegoId };
-
-    const ultimasPartidas = await Partida.findAll({
-        where: filtroBase,
-        order: [['fecha', 'DESC']],
-        limit: 5,
-        attributes: ['id_partida', 'puntuacion', 'fecha']
-    });
-
-    if (ultimasPartidas.length === 0) {
-        return { tendencia: null, mensaje: 'sin_datos', total_partidas: 0 };
-    }
-
-    if (ultimasPartidas.length < 5) {
-        return { tendencia: null, mensaje: 'pocas_partidas', total_partidas: ultimasPartidas.length };
-    }
-
-    const sumaUltimas = ultimasPartidas.reduce((acc, p) => acc + p.puntuacion, 0);
-    const mediaReciente = sumaUltimas / ultimasPartidas.length;
-    const fechaFrontera = ultimasPartidas[ultimasPartidas.length - 1].fecha;
-
-    const resultadoHistorico = await Partida.findOne({
-        where: { ...filtroBase, fecha: { [Op.lt]: fechaFrontera } },
-        attributes: [[sequelize.fn('AVG', sequelize.col('puntuacion')), 'media_historica']],
+    const partidas = await Partida.findAll({
+        where: { usuario_id: usuarioId, juego_id: juegoId },
+        order: [['fecha', 'DESC'], ['id_partida', 'DESC']],
+        attributes: ['nivel', 'puntuacion'],
         raw: true
     });
 
-    if (!resultadoHistorico || resultadoHistorico.media_historica === null) {
-        return { tendencia: null, mensaje: 'pocas_partidas', total_partidas: ultimasPartidas.length };
-    }
+    if (partidas.length === 0) return { tendencia: null, mensaje: 'sin_datos', total_partidas: 0 };
 
-    const mediaHistorica = parseFloat(resultadoHistorico.media_historica);
-    const porcentajeCambio = ((mediaReciente - mediaHistorica) / mediaHistorica) * 100;
+    const comparacion = compararRendimiento(
+        partidas.slice(0, PARTIDAS_TENDENCIA),
+        partidas.slice(PARTIDAS_TENDENCIA)
+    );
+    if (comparacion.nivel === NIVEL.SIN_DATOS)
+        return { tendencia: null, mensaje: 'pocas_partidas', total_partidas: partidas.length };
 
     return {
         tendencia: {
-            media_reciente: parseFloat(mediaReciente.toFixed(2)),
-            media_historica: parseFloat(mediaHistorica.toFixed(2)),
-            porcentaje_cambio: parseFloat(porcentajeCambio.toFixed(2)),
-            partidas_recientes: ultimasPartidas.length
+            nivel: comparacion.nivel,
+            media_reciente: comparacion.actual,
+            media_historica: comparacion.historico,
+            porcentaje_cambio: comparacion.porcentaje - 100,
+            diferencia_dt: comparacion.diferenciaDT
         },
         mensaje: 'ok'
     };
