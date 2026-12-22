@@ -151,13 +151,15 @@ function handleLogin() {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  margin-right: -60px;
+  /* Crece con el hueco libre junto al contenido */
+  --ancho-dibujo: clamp(120px, calc((50vw - 280px) * 1.2), 580px);
+  margin-right: calc(var(--ancho-dibujo) * -0.15);
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 90%;
-  max-width: 400px;
+  width: var(--ancho-dibujo);
+  flex-shrink: 0;
   height: auto;
   display: block;
 }
@@ -226,13 +228,13 @@ function handleLogin() {
   .ilustracion-wrapper {
     justify-content: flex-start;
     align-items: flex-end;
-    padding: 0 0 0 20px;
-    height: 90px;
+    margin-right: 0;
+    padding: 0 0 0 12px;
+    height: 120px;
   }
 
   .ilustracion {
-    width: 150px;
-    max-width: none;
+    width: 200px;
   }
 
   .caja {
@@ -245,10 +247,6 @@ function handleLogin() {
 
   .registro-link a {
     display: block;
-  }
-
-  html[data-size="large"] .ilustracion {
-    width: 170px;
   }
 }
 </style>
