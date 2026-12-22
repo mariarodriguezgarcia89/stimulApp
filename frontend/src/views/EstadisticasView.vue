@@ -408,14 +408,16 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 /* ── ILUSTRACIÓN (esquina inferior derecha) ── */
 .ilustracion-wrapper {
   position: fixed;
-  right: -30px;
+  /* Crece con el hueco libre junto al contenido */
+  --ancho-dibujo: clamp(250px, calc((50vw - 442px) * 1.36), 560px);
+  right: calc(var(--ancho-dibujo) * -0.12);
   bottom: 0;
   z-index: 0;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 250px;
+  width: var(--ancho-dibujo);
   height: auto;
   display: block;
 }

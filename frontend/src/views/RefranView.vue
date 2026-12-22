@@ -351,19 +351,17 @@ function reanudarTemporizador() {
 .ilustracion-wrapper {
   position: absolute;
   bottom: 0;
-  right: -35px;
+  /* Crece con el hueco libre junto al contenido */
+  --ancho-dibujo: clamp(220px, calc((50vw - 352px) * 1.45), 600px);
+  right: calc(var(--ancho-dibujo) * -0.078);
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 450px;
+  width: var(--ancho-dibujo);
   height: auto;
   display: block;
-}
-
-html[data-size="large"] .ilustracion {
-  width: 220px;
 }
 
 /* ── CARTA DEL REFRÁN ── */

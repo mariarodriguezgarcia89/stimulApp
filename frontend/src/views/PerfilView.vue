@@ -320,13 +320,15 @@ function handleEliminarCuenta() {
 .ilustracion-wrapper {
   position: fixed;
   bottom: 0;
-  right: -40px;
+  /* Crece con el hueco libre junto al contenido */
+  --ancho-dibujo: clamp(380px, calc((50vw - 306px) * 1.4), 580px);
+  right: calc(var(--ancho-dibujo) * -0.105);
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 380px;
+  width: var(--ancho-dibujo);
   height: auto;
   display: block;
 }

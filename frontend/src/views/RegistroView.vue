@@ -320,7 +320,9 @@ function handleRegistro() {
   position: absolute;
   bottom: 0;
   left: 0;
-  right: calc(50% + 180px);
+  /* Crece con el hueco libre junto al contenido */
+  --ancho-dibujo: clamp(120px, calc((50vw - 270px) * 1.4), 580px);
+  right: calc(50% + 246px - var(--ancho-dibujo) * 0.137);
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
@@ -329,8 +331,8 @@ function handleRegistro() {
 }
 
 .ilustracion {
-  width: 100%;
-  max-width: 400px;
+  width: var(--ancho-dibujo);
+  flex-shrink: 0;
   height: auto;
   display: block;
 }
@@ -484,7 +486,7 @@ select {
     top: auto;
     left: auto;
     width: 140px;
-    margin: 0 auto 16px;
+    margin: 0 auto 2.5rem; /* deja sitio a los botones de modo y zoom */
     display: block;
   }
 
