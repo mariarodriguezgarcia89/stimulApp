@@ -333,6 +333,7 @@ function reanudarTemporizador() {
   height: 100vh;
   overflow: hidden;
   position: relative;
+  isolation: isolate;
 }
 
 .refran-container {
@@ -351,10 +352,10 @@ function reanudarTemporizador() {
 .ilustracion-wrapper {
   position: absolute;
   bottom: 0;
-  /* Crece con el hueco libre junto al contenido */
-  --ancho-dibujo: clamp(220px, calc((50vw - 352px) * 1.45), 600px);
+  /* Crece con el hueco libre: al lado del contenido o, si la ventana es estrecha, debajo */
+  --ancho-dibujo: clamp(220px, max(calc((50vw - 352px) * 1.45), min(450px, calc((100vh - 36rem) * 1.5))), 600px);
   right: calc(var(--ancho-dibujo) * -0.078);
-  z-index: 1;
+  z-index: -1; /* detrás del contenido si la ventana es muy baja */
   pointer-events: none;
 }
 
