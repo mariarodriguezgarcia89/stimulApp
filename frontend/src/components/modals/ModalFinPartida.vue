@@ -28,8 +28,9 @@ const progreso = computed(() =>
     props.total > 0 ? Math.round(props.acertados / props.total * 100) : 0
 )
 
-const diferencia = computed(() =>
-    props.puntuacionHistorica != null ? props.puntos - props.puntuacionHistorica : null
+// Solo se enseña si mejora: un «-75 pts» en rojo al terminar desanima y no ayuda
+const mejora = computed(() =>
+    props.puntuacionHistorica != null ? Math.max(props.puntos - props.puntuacionHistorica, 0) : 0
 )
 </script>
 
@@ -94,9 +95,7 @@ const diferencia = computed(() =>
                 <!-- Comparativa con histórico -->
                 <div class="historico" v-if="puntuacionHistorica !== null">
                     <span class="historico-label">📊 Media histórica: <strong>{{ puntuacionHistorica }} pts</strong></span>
-                    <span v-if="diferencia !== null" class="historico-diff" :class="diferencia >= 0 ? 'positivo' : 'negativo'">
-                        {{ diferencia >= 0 ? '+' : '' }}{{ diferencia }} pts
-                    </span>
+                    <span v-if="mejora > 0" class="historico-diff">+{{ mejora }} pts</span>
                 </div>
 
                 <!-- Acciones -->
@@ -290,10 +289,9 @@ const diferencia = computed(() =>
     font-size: 1rem;
     padding: 3px 10px;
     border-radius: 20px;
+    color: var(--color-exito);
+    background: var(--color-exito-fondo);
 }
-
-.historico-diff.positivo { color: var(--color-exito); background: var(--color-exito-fondo); }
-.historico-diff.negativo { color: var(--color-error); background: var(--color-error-fondo); }
 
 /* ── Acciones ── */
 .acciones {
