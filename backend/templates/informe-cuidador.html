@@ -133,6 +133,13 @@
     line-height: 1.7;
   }
   .intro-block__text strong { color: var(--texto); }
+  .intro-block__resumen {
+    margin: 14px 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--texto);
+  }
   .intro-block__stats {
     display: flex;
     gap: 28px;
@@ -541,7 +548,9 @@
 
   <!-- INTRODUCCIÓN -->
   <div class="intro-block">
-    <p class="intro-block__text">Estimado/a cuidador/a, le presentamos el informe de seguimiento cognitivo de <strong>{{NOMBRE_USUARIO}}</strong> correspondiente a los últimos 30 días de actividad en StimulApp. A continuación encontrará un análisis detallado del rendimiento de su usuario/a en cada área cognitiva trabajada, junto con orientaciones para facilitar el acompañamiento. Esta información es orientativa: no es un diagnóstico ni sustituye la valoración de un profesional.</p>
+    <p class="intro-block__text">{{SALUDO}}: este es el resumen del último mes de <strong>{{NOMBRE_CORTO}}</strong> en StimulApp.</p>
+    <p class="intro-block__resumen">{{RESUMEN}}</p>
+    <p class="intro-block__text">Es orientativo: no es un diagnóstico ni sustituye a un profesional.</p>
     <div class="intro-block__stats">
       <div class="stat-card">
         <span class="stat-card__value">{{TOTAL_PARTIDAS}}</span>

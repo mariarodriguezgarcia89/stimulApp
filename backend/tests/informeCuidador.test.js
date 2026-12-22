@@ -6,7 +6,7 @@ const { sequelize } = require('../models');
 
 after(() => sequelize.close());
 
-const usuario = { nombre: 'Sergio', apellidos: 'González' };
+const usuario = { nombre: 'Sergio', apellidos: 'González', nombre_cuidador: 'Ana' };
 
 const DIA = 24 * 60 * 60 * 1000;
 const partidas = (n, puntuacion, dias) => [1, 2, 3].flatMap(juego_id =>
@@ -51,6 +51,24 @@ test('sin partidas anteriores no valora ni inventa una comparación', () => {
     // En los datos del gráfico, null es correcto: Chart.js no dibuja esa barra
     const visible = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
     assert.doesNotMatch(visible, /null|NaN|undefined|línea habitual/);
+});
+
+test('el resumen inicial dice cómo ha ido el mes y si hay que hacer algo', () => {
+    const resumen = html => html.match(/intro-block__resumen">([^<]*)</)[1];
+    assert.match(resumen(informe(100, 100)), /dentro de lo habitual\. No tiene que hacer nada especial/);
+    assert.match(resumen(informe(120, 100)), /mejor de lo habitual/);
+    assert.match(resumen(informe(80, 100)), /Sergio ha bajado en Acaba el Refrán, Encuentra el Intruso y Memory\./);
+    assert.match(resumen(informe(20, 100)), /variación normal/);
+    assert.match(resumen(informe(20, 100, 20)), /dos meses.*comentarlo con su médico/);
+    assert.match(resumen(informe(100, null)), /Todavía no hay partidas suficientes/);
+});
+
+test('saluda al cuidador por su nombre, escapado, y no deja marcadores sin sustituir', () => {
+    assert.ok(informe(100, 100).includes('Hola, Ana: este es el resumen'));
+    const html = generarHTMLCuidador({ nombre: 'Sergio', nombre_cuidador: '<b>x</b>' }, partidas(3, 100, 1), [], 1);
+    assert.ok(html.includes('Hola, &lt;b&gt;x'));
+    assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/);
+    assert.ok(generarHTMLCuidador({ nombre: 'Sergio' }, partidas(3, 100, 1), [], 1).includes('Hola: este es'));
 });
 
 test('ningún nivel usa lenguaje clínico y siempre avisa de que es orientativo', () => {

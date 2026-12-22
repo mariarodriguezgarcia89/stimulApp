@@ -2,8 +2,8 @@
 const nodeCron = require('node-cron');
 const { enviarRecordatorioInactividad } = require('../services/informeService');
 
-// Ejecución diaria a medianoche (zona horaria Madrid)
-nodeCron.schedule('0 0 * * *', async () => {
+// Ejecución diaria a las 10:00 (zona horaria Madrid)
+nodeCron.schedule('0 10 * * *', async () => {
     try {
         console.log('Comprobando usuarios inactivos...');
         await enviarRecordatorioInactividad();

@@ -52,18 +52,18 @@ async function comprobarCaida({ usuario, juegoId, nivel, estadistica, transactio
     await estadistica.update({ ultima_alerta: new Date() }, { transaction });
     return {
         emailCuidador: usuario.email_cuidador,
+        nombreCuidador: usuario.nombre_cuidador,
         nombreUsuario: usuario.nombre,
-        nivel,
+        nivel: NOMBRE_NIVEL[nivel],
         mediaUltimas: comparacion.actual,
-        mediaAnterior: comparacion.historico
+        mediaHabitual: comparacion.historico
     };
 }
 
 // Envía la alerta de rendimiento al cuidador. Se llama sin esperar a que termine
 async function avisarAlCuidador(juegoId, alerta) {
     const juego = await Juego.findByPk(juegoId);
-    const nombreJuego = `${juego ? juego.nombre : 'el juego'} (nivel ${NOMBRE_NIVEL[alerta.nivel]})`;
-    await enviarCorreoAlCuidador(alerta.emailCuidador, alerta.nombreUsuario, nombreJuego, alerta.mediaUltimas, alerta.mediaAnterior);
+    await enviarCorreoAlCuidador({ ...alerta, nombreJuego: juego ? juego.nombre : 'un juego' });
 }
 
 // POST /partidas/nueva-partida — guarda la partida y actualiza estadísticas; alerta al cuidador si hay bajada significativa
@@ -81,7 +81,7 @@ router.post('/nueva-partida', auth, async (req, res) => {
             // partidas a la vez (dos pestañas, un reintento), se procesan de una en una
             // y no se pierde ninguna suma ni se duplica la fila de estadísticas
             const usuario = await Usuario.findByPk(req.user.id, {
-                attributes: ['id_usuario', 'nombre', 'email_cuidador'],
+                attributes: ['id_usuario', 'nombre', 'nombre_cuidador', 'email_cuidador'],
                 transaction: t,
                 lock: t.LOCK.UPDATE
             });
