@@ -1,6 +1,10 @@
 <script setup>
 // Modal de confirmación para eliminar (desactivar) la cuenta del usuario
+import { useEscape } from '@/composables/useEscape'
+
 const emit = defineEmits(['confirmar', 'cancelar'])
+
+useEscape(() => emit('cancelar'))
 </script>
 
 <template>

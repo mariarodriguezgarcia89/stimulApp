@@ -114,12 +114,12 @@ const opcionesGrafico = computed(() => ({
     type: 'datetime',
     labels: {
       datetimeFormatter: { year: 'yyyy', month: "MMM 'yy", day: 'd MMM' },
-      style: { fontSize: '13px' }
+      style: { fontSize: '16px' }
     }
   },
   yaxis: {
-    title: { text: 'Puntuación', style: { fontSize: '14px' } },
-    labels: { style: { fontSize: '13px' } }
+    title: { text: 'Puntuación', style: { fontSize: '16px' } },
+    labels: { style: { fontSize: '16px' } }
   },
   tooltip: {
     x: { format: 'd MMM yyyy' },
@@ -475,7 +475,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 }
 
 .nombre-juego {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 700;
   text-align: center;
 }
@@ -556,13 +556,13 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 }
 
 .tendencia-subtitulo {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--color-texto-suave);
   margin: 0;
 }
 
 .tendencia-consejo {
-  font-size: 0.8125rem;
+  font-size: 1rem;
   color: var(--color-texto);
   margin: 6px 0 0 0;
   padding: 8px 12px;
@@ -623,19 +623,17 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 .stat-color-verde .stat-numero   { color: var(--color-exito); }
 
 .stat-fecha {
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .stat-label {
-  font-size: 0.6875rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--color-texto-suave);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .stat-descripcion {
-  font-size: 0.75rem;
+  font-size: 1rem;
   color: var(--color-texto-suave);
   margin: 4px 0 0 0;
   line-height: 1.4;
@@ -658,7 +656,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 }
 
 .grafico-descripcion {
-  font-size: 0.8125rem;
+  font-size: 1rem;
   color: var(--color-texto-suave);
   margin: 0 0 12px 0;
   line-height: 1.5;
@@ -668,7 +666,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
   text-align: center;
   padding: 40px 20px;
   color: var(--color-texto-suave);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-style: italic;
 }
 
@@ -725,7 +723,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 }
 
 .comparar-subtitulo {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--color-texto-suave);
   margin: 0 0 14px 0;
   text-align: center;
@@ -761,23 +759,21 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 .tarjeta-comparar.tipo-sin-datos  { border-top-color: var(--color-borde); opacity: 0.85; }
 
 .tarjeta-comparar-etiqueta {
-  font-size: 0.75rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--color-texto-suave);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   margin: 0;
 }
 
 .tarjeta-comparar-juego {
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 800;
   color: var(--color-texto);
   margin: 0;
 }
 
 .tarjeta-comparar-consejo {
-  font-size: 0.8125rem;
+  font-size: 1rem;
   color: var(--color-texto);
   margin: 0;
   line-height: 1.5;
@@ -787,7 +783,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
   text-align: center;
   padding: 20px;
   color: var(--color-texto-suave);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-style: italic;
 }
 
@@ -830,7 +826,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
   }
 
   .nombre-juego {
-    font-size: 0.8125rem;
+    font-size: 1rem;
     line-height: 1.2;
   }
 
@@ -879,7 +875,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 
   .btn-comparar {
     padding: 12px 16px;
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
 
   .comparar-contenido {

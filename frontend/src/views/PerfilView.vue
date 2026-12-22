@@ -364,6 +364,8 @@ function handleEliminarCuenta() {
   flex-shrink: 0;
 }
 
+.perfil-header-texto { min-width: 0; }
+
 .perfil-header-texto h1 {
   margin: 0;
   font-size: 1.3rem;
@@ -372,7 +374,8 @@ function handleEliminarCuenta() {
 
 .email-display {
   margin: 2px 0 0;
-  font-size: 0.9rem;
+  overflow-wrap: anywhere;   /* un correo largo no tiene por dónde partirse */
+  font-size: 1rem;
   color: var(--color-texto-suave);
 }
 
@@ -441,7 +444,7 @@ function handleEliminarCuenta() {
 }
 
 .campo label {
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -461,7 +464,7 @@ function handleEliminarCuenta() {
 }
 
 .help-text {
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: var(--color-texto-suave);
 }
 
@@ -473,7 +476,7 @@ function handleEliminarCuenta() {
   border: 1px solid var(--color-error);
   border-radius: 8px;
   padding: 10px 36px 10px 12px;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: bold;
 }
 
@@ -502,7 +505,7 @@ function handleEliminarCuenta() {
   border: 1px solid var(--color-exito);
   border-radius: 8px;
   padding: 10px;
-  font-size: var(--texto-s);
+  font-size: var(--texto-base);
   font-weight: bold;
   text-align: center;
   margin: 0;
@@ -536,7 +539,7 @@ function handleEliminarCuenta() {
 }
 
 .zona-peligro-titulo {
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: var(--color-error);
   font-weight: 600;
   margin: 0;
@@ -575,7 +578,7 @@ function handleEliminarCuenta() {
   }
 
   .tab-btn {
-    font-size: 0.8rem;
+    font-size: 1rem;
     padding: 10px 4px;
   }
 
@@ -588,12 +591,17 @@ function handleEliminarCuenta() {
   }
 
   .fecha-selector-grid {
-    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-columns: 3fr 5fr 4fr;
+  }
+
+  /* Con letra grande el año no cabe en la misma fila y se cortaba */
+  html[data-size="large"] .fecha-selector-grid {
+    grid-template-columns: 3fr 5fr;
   }
 
   .fecha-selector-grid .select-grande {
     padding: 8px 4px;
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
 
 

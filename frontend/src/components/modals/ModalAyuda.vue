@@ -1,11 +1,15 @@
 <script setup>
 // Modal de ayuda: muestra las instrucciones del juego y la leyenda de iconos del tablero
+import { useEscape } from '@/composables/useEscape'
+
 const props = defineProps({
     instrucciones: { type: Array, default: () => [] },
     elementos: { type: Array, default: () => [] }
 })
 
 const emit = defineEmits(['cerrar'])
+
+useEscape(() => emit('cerrar'))
 </script>
 
 <template>
@@ -102,22 +106,20 @@ const emit = defineEmits(['cerrar'])
 }
 
 .seccion-titulo {
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--color-principal);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .instrucciones-lista {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding-left: 16px;
+  padding-left: 1.5rem;
 }
 
 .instrucciones-lista li {
-  font-size: 0.88rem;
+  font-size: 1rem;
   color: var(--color-texto);
   line-height: 1.35;
 }
@@ -149,13 +151,13 @@ const emit = defineEmits(['cerrar'])
 }
 
 .elemento-nombre {
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--color-texto);
 }
 
 .elemento-descripcion {
-  font-size: 0.75rem;
+  font-size: 1rem;
   color: var(--color-texto-suave);
 }
 
@@ -166,7 +168,7 @@ const emit = defineEmits(['cerrar'])
   }
 
   .instrucciones-lista li {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   .modal-content--ancho {

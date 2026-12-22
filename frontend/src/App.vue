@@ -83,7 +83,7 @@ onUnmounted(() => window.removeEventListener('online', reenviarPartidas))
 }
 
 .etiqueta {
-  font-size: 0.625rem; 
+  font-size: var(--texto-s); 
   font-weight: bold;
   text-align: center;
 }
