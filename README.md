@@ -78,7 +78,7 @@ StimulApp/
 
 Antes de instalar el proyecto, asegúrate de tener instalado lo siguiente en tu máquina:
 
-- **[Node.js](https://nodejs.org/) v22.x** — entorno de ejecución de JavaScript necesario tanto para el backend como para el frontend. Al instalarlo, se instala también `npm` automáticamente.
+- **[Node.js](https://nodejs.org/) v22.12 o superior (rama 22)** — entorno de ejecución de JavaScript necesario tanto para el backend como para el frontend. Al instalarlo, se instala también `npm` automáticamente.
 - **[npm](https://www.npmjs.com/) v10.x** — gestor de paquetes de Node.js, necesario para instalar las dependencias del proyecto.
 - **[MariaDB](https://mariadb.org/) v10.6 o superior** — sistema de base de datos donde se almacenará toda la información de la aplicación.
 
