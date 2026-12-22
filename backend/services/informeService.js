@@ -1,11 +1,12 @@
 // Servicio de informes: genera PDFs de seguimiento cognitivo y los envía por correo a usuarios y cuidadores
-const { sequelize, Usuario, Partida, Estadistica } = require('../models/index.js');
+const { sequelize, Usuario, Partida } = require('../models/index.js');
 const { transporter, generarHTMLEmail } = require('./emailService.js');
 const puppeteer = require('puppeteer');
 const { Op } = require('sequelize');
 const fs = require('fs');
 const path = require('path');
 const { escaparHTML } = require('../utils/escaparHTML.js');
+const { calcularDatosBase, porcentajeAciertos } = require('./calculoInforme.js');
 const { guardarInforme, limpiarInformesAntiguos } = require('./almacenInformes.js');
 
 // Plantillas HTML cargadas una sola vez al iniciar el módulo
@@ -37,38 +38,21 @@ const UMBRALES = {
     BAJO: 40    // ≥ 40% y < 70% → puede mejorar / < 40% → requiere atención
 };
 
-// Helpers de cálculo compartidos entre ambos informes
-function calcularDatosBase(partidas, mediasPorJuego) {
-    const partidasPorJuego = {};
-    partidas.forEach(p => {
-        if (!partidasPorJuego[p.juego_id]) partidasPorJuego[p.juego_id] = [];
-        partidasPorJuego[p.juego_id].push(p);
-    });
-
-    const juegosConDatos = Object.keys(partidasPorJuego).map(Number);
-
-    const mediaActualPorJuego = {};
-    juegosConDatos.forEach(id => {
-        const puntuaciones = partidasPorJuego[id].map(p => p.puntuacion);
-        mediaActualPorJuego[id] = Math.round(puntuaciones.reduce((a, b) => a + b, 0) / puntuaciones.length);
-    });
-
-    const porcentajesPorJuego = {};
-    juegosConDatos.forEach(id => {
-        const mHist = Math.round(mediasPorJuego[id] || 0);
-        const mAct  = mediaActualPorJuego[id] || 0;
-        porcentajesPorJuego[id] = mHist > 0 ? Math.round((mAct / mHist) * 100) : 100;
-    });
-
-    return { partidasPorJuego, juegosConDatos, mediaActualPorJuego, porcentajesPorJuego };
-}
-
+// Sin porcentaje no hay partidas suficientes para comparar: no se valora
 function obtenerNivel(porcentaje) {
+    if (porcentaje === null) return 'sin-datos';
     return porcentaje >= UMBRALES.BIEN ? 'bien' : porcentaje >= UMBRALES.BAJO ? 'bajo' : 'alerta';
 }
 
 function obtenerColorHexNivel(porcentaje) {
+    if (porcentaje === null) return '#6B5460';
     return porcentaje >= UMBRALES.BIEN ? '#3A6B4A' : porcentaje >= UMBRALES.BAJO ? '#B8621A' : '#8B2020';
+}
+
+// Diferencia con la media histórica, con signo: 87 → "-13%", 120 → "+20%"
+function textoVariacion(porcentaje) {
+    const variacion = porcentaje - 100;
+    return `${variacion > 0 ? '+' : ''}${variacion}%`;
 }
 
 function calcularFechas() {
@@ -82,7 +66,7 @@ function calcularFechas() {
 }
 
 // Genera el HTML del informe para el cuidador: gráficos, valoraciones orientativas y notas
-function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
+function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
 
     let html = TEMPLATE_CUIDADOR;
 
@@ -100,19 +84,19 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
             nombreCompleto = `${nombre} ${apellidos}`;
         }
 
-    const { partidasPorJuego, juegosConDatos, mediaActualPorJuego, porcentajesPorJuego } =
-        calcularDatosBase(partidas, mediasPorJuego);
+    const { partidasPorJuego, juegosConDatos, comparacionPorJuego } = calcularDatosBase(partidas, historico);
 
     // Datos para el gráfico de barras
     const datosBarras = {
         labels:    juegosConDatos.map(id => INFO_JUEGOS[id]?.nombre || `Juego ${id}`),
-        historico: juegosConDatos.map(id => Math.round(mediasPorJuego[id] || 0)),
-        actual:    juegosConDatos.map(id => mediaActualPorJuego[id] || 0)
+        historico: juegosConDatos.map(id => comparacionPorJuego[id].historico),
+        actual:    juegosConDatos.map(id => comparacionPorJuego[id].actual)
     };
 
-    const coloresActual = juegosConDatos.map(id => obtenerColorHexNivel(porcentajesPorJuego[id]));
+    const coloresActual = juegosConDatos.map(id => obtenerColorHexNivel(comparacionPorJuego[id].porcentaje));
 
-    // Datos para el gráfico de línea temporal
+    // Datos para el gráfico de línea temporal: en porcentaje de aciertos, porque
+    // cada juego y nivel tiene un máximo de puntos distinto
     const coloresLinea = juegosConDatos.map(id => COLORES_JUEGO[id] || '#7B2D3E');
     const todasLasFechas = [...new Set(
         partidas.map(p => new Date(p.fecha).toISOString().split('T')[0])
@@ -125,7 +109,7 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
         partidasPorJuego[id].forEach(p => {
             const fecha = new Date(p.fecha).toISOString().split('T')[0];
             if (!puntosPorFecha[fecha]) puntosPorFecha[fecha] = [];
-            puntosPorFecha[fecha].push(p.puntuacion);
+            puntosPorFecha[fecha].push(porcentajeAciertos(p));
         });
         return {
             label: INFO_JUEGOS[id]?.nombre || `Juego ${id}`,
@@ -147,20 +131,18 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
     });
     const datosLinea = { fechas: fechasFormateadas, series: seriesLinea };
 
-    const perfilCognitivo = generarPerfilCognitivoHTML(juegosConDatos, porcentajesPorJuego);
+    const perfilCognitivo = generarPerfilCognitivoHTML(juegosConDatos, comparacionPorJuego);
 
     // Tarjetas de juego con valoración orientativa para el cuidador
     let tarjetasHTML = '';
     juegosConDatos.forEach(id => {
-        const mediaAnterior = Math.round(mediasPorJuego[id] || 0);
-        const mediaActual   = mediaActualPorJuego[id];
-        const porcentaje    = porcentajesPorJuego[id];
+        const { actual: mediaActual, historico: mediaAnterior, porcentaje } = comparacionPorJuego[id];
         const nivel         = obtenerNivel(porcentaje);
-        const badgeTexto    = nivel === 'bien' ? '✓ Buen rendimiento' : nivel === 'bajo' ? '⚠ Puede mejorar' : '⚠ Requiere atención';
-        const variacion     = mediaAnterior > 0 ? Math.round(((mediaActual - mediaAnterior) / mediaAnterior) * 100) : 0;
-        const anchoBar      = Math.min(porcentaje, 100);
+        const badgeTexto    = nivel === 'sin-datos' ? 'Aún sin comparación' : nivel === 'bien' ? '✓ Buen rendimiento' : nivel === 'bajo' ? '⚠ Puede mejorar' : '⚠ Requiere atención';
+        const variacion     = porcentaje === null ? null : textoVariacion(porcentaje);
+        const anchoBar      = Math.min(porcentaje ?? 0, 100);
 
-        const valoracion = obtenerValoracionCuidador(id, nivel, porcentaje, mediaActual, mediaAnterior, nombreCompleto);
+        const valoracion = obtenerValoracionCuidador(id, nivel, porcentaje, mediaActual, nombreCompleto);
 
         // Recomendación adicional solo cuando el nivel es alerta
         const recomendacionHTML = nivel === 'alerta' ? `
@@ -180,7 +162,7 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
             </div>
             <div class="juego-card__metrics">
                 <div class="juego-card__metric">
-                    <span class="juego-card__metric-value">${mediaAnterior}</span>
+                    <span class="juego-card__metric-value">${mediaAnterior ?? '—'}</span>
                     <span class="juego-card__metric-label">Media histórica</span>
                 </div>
                 <div class="juego-card__metric-divider"></div>
@@ -190,14 +172,14 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
                 </div>
                 <div class="juego-card__metric-divider"></div>
                 <div class="juego-card__metric">
-                    <span class="juego-card__metric-value juego-card__metric-value--${nivel}">${variacion >= 0 ? '+' : ''}${variacion}%</span>
+                    <span class="juego-card__metric-value juego-card__metric-value--${nivel}">${variacion ?? '—'}</span>
                     <span class="juego-card__metric-label">Variación</span>
                 </div>
             </div>
             <div class="juego-card__progress">
                 <div class="juego-card__progress-labels">
                     <span>Rendimiento actual</span>
-                    <span>${porcentaje}% respecto a histórico</span>
+                    <span>${porcentaje === null ? 'Sin datos para comparar' : `${porcentaje}% respecto a histórico`}</span>
                 </div>
                 <div class="juego-card__progress-track">
                     <div class="juego-card__progress-fill juego-card__progress-fill--${nivel}" style="width:${anchoBar}%"></div>
@@ -239,7 +221,7 @@ function generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos) {
 }
 
 // Genera el HTML del informe para el usuario: comparativa de puntuaciones, recomendaciones y reflexiones
-function generarHTMLInformeUsuario(usuario, partidas, mediasPorJuego, diasUnicos) {
+function generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos) {
 
     let html = TEMPLATE_USUARIO;
 
@@ -257,24 +239,31 @@ function generarHTMLInformeUsuario(usuario, partidas, mediasPorJuego, diasUnicos
             nombreCompleto = `${nombre} ${apellidos}`;
         }
 
-    const { juegosConDatos, mediaActualPorJuego, porcentajesPorJuego } =
-        calcularDatosBase(partidas, mediasPorJuego);
+    const { juegosConDatos, comparacionPorJuego } = calcularDatosBase(partidas, historico);
 
     // Mensajes motivacionales según el nivel de rendimiento
     const MENSAJES = {
         bien:   '¡Lo estás haciendo genial! 🎉',
         bajo:   'Este mes puedes mejorar un poco. ¡Ánimo! 💪',
-        alerta: 'Este mes ha costado un poco más. ¡No te preocupes, lo irás mejorando! 🙌'
+        alerta: 'Este mes ha costado un poco más. ¡No te preocupes, lo irás mejorando! 🙌',
+        'sin-datos': '¡Sigue jugando y pronto podrás ver aquí tu evolución! 🌱'
     };
 
     let tarjetasHTML = '';
     juegosConDatos.forEach(id => {
-        const mediaAnterior = Math.round(mediasPorJuego[id] || 0);
-        const mediaActual   = mediaActualPorJuego[id];
-        const porcentaje    = porcentajesPorJuego[id];
+        const { actual: mediaActual, historico: mediaAnterior, porcentaje } = comparacionPorJuego[id];
         const nivel         = obtenerNivel(porcentaje);
-        const variacion     = mediaAnterior > 0 ? Math.round(((mediaActual - mediaAnterior) / mediaAnterior) * 100) : 0;
+        const variacion     = porcentaje === null ? null : textoVariacion(porcentaje);
         const recomendaciones = obtenerRecomendacionesUsuario(id, porcentaje);
+
+        // La media histórica solo se muestra si hay con qué comparar
+        const mediaAnteriorHTML = mediaAnterior === null ? '' : `
+                <div class="score-compare__item">
+                    <div class="score-compare__label">Tu media histórica</div>
+                    <div class="score-compare__value">${mediaAnterior}</div>
+                    <div class="score-compare__unit">puntos</div>
+                </div>
+                <div class="score-compare__arrow" aria-hidden="true">→</div>`;
 
         // Preguntas de reflexión solo para nivel alerta
         const reflexionHTML = nivel === 'alerta' ? `
@@ -292,16 +281,11 @@ function generarHTMLInformeUsuario(usuario, partidas, mediasPorJuego, diasUnicos
             <h3 class="juego-card__title">${INFO_JUEGOS[id]?.nombre || `Juego ${id}`}</h3>
             <div class="juego-card__message juego-card__message--${nivel}">${MENSAJES[nivel]}</div>
             <div class="score-compare">
-                <div class="score-compare__item">
-                    <div class="score-compare__label">Tu media histórica</div>
-                    <div class="score-compare__value">${mediaAnterior}</div>
-                    <div class="score-compare__unit">puntos</div>
-                </div>
-                <div class="score-compare__arrow" aria-hidden="true">→</div>
+                ${mediaAnteriorHTML}
                 <div class="score-compare__item score-compare__item--highlight score-compare__item--${nivel}">
                     <div class="score-compare__label">Este mes</div>
                     <div class="score-compare__value">${mediaActual}</div>
-                    <div class="score-compare__unit">puntos · <strong>${variacion >= 0 ? '+' : ''}${variacion}%</strong></div>
+                    <div class="score-compare__unit">puntos${variacion === null ? '' : ` · <strong>${variacion}</strong>`}</div>
                 </div>
             </div>
             <div class="reco-title">Te recomendamos</div>
@@ -336,29 +320,28 @@ function generarHTMLInformeUsuario(usuario, partidas, mediasPorJuego, diasUnicos
 }
 
 // Genera las barras horizontales del perfil cognitivo para el informe del cuidador
-function generarPerfilCognitivoHTML(juegosConDatos, porcentajesPorJuego) {
+function generarPerfilCognitivoHTML(juegosConDatos, comparacionPorJuego) {
     // Ordena las áreas de mayor a menor porcentaje y genera las barras HTML
     const areas = juegosConDatos.map(id => ({
         nombre:     INFO_JUEGOS[id]?.areaCognitiva || `Área ${id}`,
-        porcentaje: porcentajesPorJuego[id],
-        nivel:      obtenerNivel(porcentajesPorJuego[id])
+        porcentaje: comparacionPorJuego[id].porcentaje,
+        nivel:      obtenerNivel(comparacionPorJuego[id].porcentaje)
     }));
     areas.sort((a, b) => b.porcentaje - a.porcentaje);
 
     return areas.map(a => `
           <div class="perfil-bar">
             <div class="perfil-bar__label">${a.nombre}</div>
-            <div class="perfil-bar__track"><div class="perfil-bar__fill perfil-bar__fill--${a.nivel}" style="width:${Math.min(a.porcentaje, 100)}%"></div></div>
-            <div class="perfil-bar__value">${a.porcentaje}%</div>
+            <div class="perfil-bar__track"><div class="perfil-bar__fill perfil-bar__fill--${a.nivel}" style="width:${Math.min(a.porcentaje ?? 0, 100)}%"></div></div>
+            <div class="perfil-bar__value">${a.porcentaje === null ? '—' : `${a.porcentaje}%`}</div>
           </div>`
     ).join('');
 }
 
 // Compara la media del mes con la histórica. El nivel "bien" empieza en el 70 %,
 // así que la puntuación puede quedar por encima, igual o por debajo de la media
-function compararConHistorico(mediaActual, mediaAnterior) {
-    if (mediaAnterior <= 0) return 'todavía no tiene una media histórica con la que compararse';
-    const variacion = Math.round(((mediaActual - mediaAnterior) / mediaAnterior) * 100);
+function compararConHistorico(porcentaje) {
+    const variacion = porcentaje - 100;
     if (variacion > 0) return `supera su media histórica en un ${variacion}%`;
     if (variacion === 0) return 'está al nivel de su media histórica';
     return `se sitúa un ${Math.abs(variacion)}% por debajo de su media histórica, aunque se mantiene dentro del margen de buen rendimiento`;
@@ -366,11 +349,12 @@ function compararConHistorico(mediaActual, mediaAnterior) {
 
 // Devuelve el texto de valoración por juego y nivel, dirigido al cuidador.
 // Describe las puntuaciones y orienta: no interpreta causas ni diagnostica
-function obtenerValoracionCuidador(juegoId, nivel, porcentaje, mediaActual, mediaAnterior, nombreUsuario) {
-    const variacionTexto = mediaAnterior > 0
-        ? Math.abs(Math.round(((mediaActual - mediaAnterior) / mediaAnterior) * 100)) + '%'
-        : '—';
-    const comparacion = compararConHistorico(mediaActual, mediaAnterior);
+function obtenerValoracionCuidador(juegoId, nivel, porcentaje, mediaActual, nombreUsuario) {
+    if (nivel === 'sin-datos')
+        return `Todavía no hay partidas suficientes del mismo nivel para comparar este mes con los anteriores. Cuando ${nombreUsuario} juegue más, el informe mostrará su evolución en esta área.`;
+
+    const variacionTexto = `${Math.abs(porcentaje - 100)}%`;
+    const comparacion = compararConHistorico(porcentaje);
 
     const valoraciones = {
         1: { // Acaba el Refrán
@@ -439,11 +423,30 @@ function obtenerRecomendacionesUsuario(juegoId, porcentajeRendimiento) {
     };
 
     let categoria;
-    if (porcentajeRendimiento >= UMBRALES.BIEN) categoria = "bien";
+    // Sin comparación se proponen ejercicios generales, sin valorar el rendimiento
+    if (porcentajeRendimiento === null) categoria = "bajas";
+    else if (porcentajeRendimiento >= UMBRALES.BIEN) categoria = "bien";
     else if (porcentajeRendimiento >= UMBRALES.BAJO) categoria = "bajas";
     else categoria = "muyBajas";
 
     return recomendacionesPorJuego[juegoId]?.[categoria] || [];
+}
+
+// Media y número de partidas por juego y nivel, solo con las anteriores a la fecha dada.
+// AVG llega como texto desde MariaDB: se convierte a número
+async function obtenerHistorico(usuarioId, antesDe) {
+    const filas = await Partida.findAll({
+        where: { usuario_id: usuarioId, fecha: { [Op.lt]: antesDe } },
+        attributes: [
+            'juego_id',
+            'nivel',
+            [sequelize.fn('AVG', sequelize.col('puntuacion')), 'media'],
+            [sequelize.fn('COUNT', sequelize.col('id_partida')), 'total']
+        ],
+        group: ['juego_id', 'nivel'],
+        raw: true
+    });
+    return filas.map(f => ({ ...f, media: Number(f.media), total: Number(f.total) }));
 }
 
 // Genera y envía los informes mensuales en PDF a cada usuario y su cuidador
@@ -473,21 +476,14 @@ async function enviarInformes() {
 
                 if (partidas.length === 0) continue;
 
-                const estadisticas = await Estadistica.findAll({
-                    where: { usuario_id: usuario.id_usuario }
-                });
-
-                const mediasPorJuego = {};
-                estadisticas.forEach(est => {
-                    mediasPorJuego[est.juego_id] = Math.round(est.puntuacion_media);
-                });
+                const historico = await obtenerHistorico(usuario.id_usuario, hace30dias);
 
                 const diasUso    = new Set(partidas.map(p => new Date(p.fecha).toDateString()));
                 const diasUnicos = diasUso.size;
 
                 // Genera los HTMLs del informe para el usuario y para el cuidador
-                const htmlInforme        = generarHTMLCuidador(usuario, partidas, mediasPorJuego, diasUnicos);
-                const htmlInformeUsuario = generarHTMLInformeUsuario(usuario, partidas, mediasPorJuego, diasUnicos);
+                const htmlInforme        = generarHTMLCuidador(usuario, partidas, historico, diasUnicos);
+                const htmlInformeUsuario = generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos);
 
                 // Guarda el HTML del usuario en disco y genera su PDF con Puppeteer
                 const enlaceUsuario = guardarInforme(htmlInformeUsuario);
@@ -679,4 +675,4 @@ async function enviarRecordatorioInactividad(ahora = new Date()) {
     return { enviados, fallidos };
 }
 
-module.exports = { enviarInformes, generarHTMLCuidador, generarHTMLInformeUsuario, enviarRecordatorioInactividad };
+module.exports = { enviarInformes, obtenerHistorico, generarHTMLCuidador, generarHTMLInformeUsuario, enviarRecordatorioInactividad };

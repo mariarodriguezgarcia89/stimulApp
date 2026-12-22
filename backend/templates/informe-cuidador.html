@@ -267,6 +267,7 @@
   .juego-card--bien::before { background: var(--verde); }
   .juego-card--bajo::before { background: var(--naranja); }
   .juego-card--alerta::before { background: var(--rojo); }
+  .juego-card--sin-datos::before { background: var(--topo); }
 
   .juego-card__header {
     display: flex;
@@ -302,6 +303,7 @@
   .juego-card__badge--bien { background: #E8F5EC; color: var(--verde); }
   .juego-card__badge--bajo { background: #FEF3E8; color: var(--naranja); }
   .juego-card__badge--alerta { background: #FAEAEA; color: var(--rojo); }
+  .juego-card__badge--sin-datos { background: var(--beige); color: var(--texto-suave); }
 
   .juego-card__metrics {
     display: flex;
@@ -544,7 +546,7 @@
         </div>
       </div>
       <div class="chart-card chart-card--full">
-        <div class="chart-card__title">Evolución de puntuaciones — últimos 30 días</div>
+        <div class="chart-card__title">Evolución del porcentaje de aciertos — últimos 30 días</div>
         <canvas id="lineChart"></canvas>
       </div>
     </div>

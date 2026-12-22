@@ -8,10 +8,14 @@ after(() => sequelize.close());
 
 const usuario = { nombre: 'Sergio', apellidos: 'González' };
 
-// Informe con una partida por juego, todas con la misma puntuación y la misma media histórica
+// Informe con tres partidas por juego, todas con la misma puntuación y la misma media histórica.
+// media = null: sin partidas anteriores al periodo
 function informe(puntuacion, media) {
-    const partidas = [1, 2, 3].map(juego_id => ({ juego_id, puntuacion, fecha: new Date() }));
-    return generarHTMLCuidador(usuario, partidas, { 1: media, 2: media, 3: media }, 1);
+    const juegos = [1, 2, 3];
+    const partidas = juegos.flatMap(juego_id =>
+        Array(3).fill({ juego_id, nivel: 'facil', puntuacion, fecha: new Date() }));
+    const historico = media === null ? [] : juegos.map(juego_id => ({ juego_id, nivel: 'facil', media, total: 5 }));
+    return generarHTMLCuidador(usuario, partidas, historico, 1);
 }
 
 const veces = (html, texto) => html.split(texto).length - 1;
@@ -32,8 +36,12 @@ test('igual que la media: ni la supera ni queda por debajo', () => {
     assert.ok(!html.includes('supera'));
 });
 
-test('sin media histórica no se inventa una comparación', () => {
-    assert.equal(veces(informe(100, 0), 'todavía no tiene una media histórica'), 3);
+test('sin partidas anteriores no valora ni inventa una comparación', () => {
+    const html = informe(100, null);
+    assert.equal(veces(html, 'Todavía no hay partidas suficientes del mismo nivel'), 3);
+    // En los datos del gráfico, null es correcto: Chart.js no dibuja esa barra
+    const visible = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+    assert.doesNotMatch(visible, /null|NaN|undefined|Buen rendimiento/);
 });
 
 test('ningún nivel usa lenguaje clínico y siempre avisa de que es orientativo', () => {

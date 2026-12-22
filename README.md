@@ -300,7 +300,7 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 
 ### 📧 Comunicación con el cuidador
 - **Alertas automáticas**: si la media de las últimas 3 partidas de un juego cae por debajo del 40% de la media histórica del usuario en ese mismo nivel, se envía un correo de aviso al cuidador registrado (como mucho uno por juego cada 7 días).
-- **Informes mensuales en PDF**: el día 1 de cada mes se genera y envía automáticamente un informe detallado al usuario y al cuidador, con gráficas, análisis por juego y recomendaciones personalizadas.
+- **Informes mensuales en PDF**: el día 1 de cada mes se genera y envía automáticamente un informe detallado al usuario y al cuidador, con gráficas, análisis por juego y recomendaciones personalizadas. Compara cada partida con las anteriores al mes del mismo juego y nivel; si no hay suficientes, lo dice en lugar de valorar.
 - **Recordatorio de inactividad**: si el usuario lleva 7 días sin jugar, recibe un correo de recordatorio (uno por cada periodo de inactividad y solo en cuentas activas).
 
 ### ♿ Accesibilidad
