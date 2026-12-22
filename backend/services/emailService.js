@@ -19,46 +19,39 @@ const transporter = nodemailer.createTransport({
     socketTimeout: 20000
 });
 
-// Envía un correo al cuidador cuando el rendimiento del usuario cae significativamente
-async function enviarCorreoAlCuidador(emailCuidador, nombreUsuario, nombreJuego, puntuacion, media) {
-    // El nombre lo escribe el usuario: se escapa antes de meterlo en el HTML
-    nombreUsuario = escaparHTML(nombreUsuario);
+// Avisa al cuidador de que las últimas partidas de un juego han bajado bastante.
+// El tono es tranquilo a propósito: unas pocas partidas bajas pueden deberse a un mal día
+async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsuario, nombreJuego, nivel, mediaUltimas, mediaHabitual }) {
+    // Los nombres los escribe el usuario: se escapan antes de meterlos en el HTML
+    const usuario  = escaparHTML(nombreUsuario);
+    const cuidador = escaparHTML((nombreCuidador || '').trim());
 
+    const pasos = [
+        'Pregúntele cómo se encuentra.',
+        'Observe estos días si nota algún otro cambio.',
+        'Si lo nota o le preocupa, coméntelo con su médico.'
+    ];
     const bloqueDestacado = `
-        <div style="background-color:#FAEAEA; border-left:4px solid #8B2020; border-radius:0 8px 8px 0; padding:20px 24px; margin-bottom:24px;">
-            <p style="font-size:18px; color:#8B2020; margin:0 0 12px 0; font-weight:600;">Detalle del aviso</p>
-            <table width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                    <td style="padding:6px 0; font-size:18px; color:#5C1E2C;"><strong>Usuario:</strong></td>
-                    <td style="padding:6px 0; font-size:18px; color:#6B5460;">${nombreUsuario}</td>
-                </tr>
-                <tr>
-                    <td style="padding:6px 0; font-size:18px; color:#5C1E2C;"><strong>Juego:</strong></td>
-                    <td style="padding:6px 0; font-size:18px; color:#6B5460;">${nombreJuego}</td>
-                </tr>
-                <tr>
-                    <td style="padding:6px 0; font-size:18px; color:#5C1E2C;"><strong>Media últimas 3 partidas:</strong></td>
-                    <td style="padding:6px 0; font-size:18px; color:#8B2020; font-weight:600;">${puntuacion} puntos</td>
-                </tr>
-                <tr>
-                    <td style="padding:6px 0; font-size:18px; color:#5C1E2C;"><strong>Media habitual:</strong></td>
-                    <td style="padding:6px 0; font-size:18px; color:#6B5460;">${Math.round(media)} puntos</td>
-                </tr>
-            </table>
+        <div style="background-color:#F5F0E8; border-left:4px solid #7B2D3E; border-radius:0 8px 8px 0; padding:20px 24px; margin-bottom:24px;">
+            <p style="font-size:18px; color:#5C1E2C; margin:0 0 12px 0; font-weight:600;">Qué puede hacer</p>
+            <ol style="margin:0; padding-left:24px; font-size:18px; line-height:1.6; color:#6B5460;">
+                ${pasos.map(paso => `<li style="margin-bottom:8px;">${paso}</li>`).join('')}
+            </ol>
         </div>`;
 
     const html = generarHTMLEmail({
-        saludo:  `Estimado/a cuidador/a,`,
-        icono:   '⚠️',
-        titulo:  'Aviso de rendimiento',
-        cuerpo:  `<p>La media de las <strong>últimas 3 partidas</strong> de ${nombreUsuario} en <strong>${nombreJuego}</strong> ha caído significativamente por debajo de su rendimiento habitual. Le recomendamos que esté atento/a a su evolución en los próximos días.</p>`,
+        saludo:  cuidador ? `Hola, ${cuidador}:` : 'Hola:',
+        icono:   '🧩',
+        titulo:  `${usuario} ha bajado en ${nombreJuego}`,
+        cuerpo:  `<p>En sus últimas 3 partidas de <strong>${nombreJuego}</strong> (nivel ${nivel}), ${usuario} ha sacado menos puntos de lo habitual: ${mediaUltimas} de media, cuando suele rondar los ${mediaHabitual}.</p>
+                  <p>Puede deberse al cansancio, a un mal día o a una distracción. Este aviso es orientativo, no un diagnóstico.</p>`,
         bloqueDestacado
     });
 
     const mailOptions = {
         from:    process.env.EMAIL_USER,
         to:      emailCuidador,
-        subject: '⚠️ Aviso de rendimiento — StimulApp',
+        subject: `${nombreUsuario} ha bajado en ${nombreJuego} — StimulApp`,
         html
     };
 

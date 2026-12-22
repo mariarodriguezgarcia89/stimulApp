@@ -305,48 +305,16 @@
     flex-shrink: 0;
   }
 
-  /* ── PREGUNTAS DE REFLEXIÓN ── */
-  .reflexion-box {
-    background: #FAEAEA;
-    border: 1px solid #D4A0A0;
-    border-radius: 10px;
-    padding: 22px 26px;
+  /* ── NOTA ── */
+  .nota-box {
+    background: var(--arena);
+    border-left: 4px solid var(--granate);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px;
     margin-top: 24px;
-  }
-  .reflexion-box__title {
     font-size: 19px;
-    text-transform: none;
-    letter-spacing: 0;
-    color: var(--rojo);
-    margin-bottom: 14px;
-    font-weight: 500;
-  }
-  .reflexion-box ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .reflexion-box ul li {
-    display: flex;
-    gap: 12px;
-    font-size: 19px;
-    color: #5C2020;
     line-height: 1.6;
-  }
-  .reflexion-box ul li::before {
-    content: '?';
-    background: var(--rojo);
-    color: #fff;
-    width: 26px; height: 26px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    font-weight: 700;
-    flex-shrink: 0;
-    margin-top: 3px;
+    color: var(--texto);
   }
 
   /* ── CONCLUSIÓN ── */
@@ -396,7 +364,6 @@
     .score-compare { flex-direction: column; gap: 4px; padding: 12px; }
     .score-compare__item { width: 100%; }
     .score-compare__arrow { display: none; } /* hacia abajo parecería una bajada */
-    .reflexion-box { padding: 20px 16px; }
     .conclusion-block { padding: 28px 20px; }
     .report-footer { padding: 20px 16px; overflow-wrap: anywhere; }
   }
@@ -412,7 +379,7 @@
     }
     .report-header, .user-band, .conclusion-block, .report-footer,
     .juego-card__message, .juego-card::before,
-    .user-band__avatar, .reflexion-box ul li::before,
+    .user-band__avatar, .nota-box,
     .score-compare__item--highlight, .summary-stat {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
@@ -421,12 +388,12 @@
     /* Proteger sub-elementos individuales, NO la tarjeta completa */
     .greeting-block, .conclusion-block, .summary-stat,
     .score-compare, .juego-card__message,
-    .reco-list, .reflexion-box {
+    .reco-list, .nota-box {
       break-inside: avoid;
       page-break-inside: avoid;
     }
     /* Mantener heading pegado al siguiente contenido */
-    .section-heading, .reco-title, .reflexion-box__title {
+    .section-heading, .reco-title {
       break-after: avoid;
       page-break-after: avoid;
     }
@@ -454,8 +421,7 @@
     .section-heading { margin-bottom: 12px; padding-bottom: 6px; font-size: 22px !important; }
     .conclusion-block { padding: 20px 24px; }
     .conclusion-block p { font-size: 21px !important; }
-    .reflexion-box { padding: 14px 18px; margin-top: 12px; }
-    .reflexion-box ul li { font-size: 17px !important; }
+    .nota-box { padding: 14px 18px; margin-top: 12px; font-size: 17px !important; }
     .report-footer { padding: 10px 24px; }
     .user-band { padding: 12px 24px; }
     .report-header { padding: 16px 24px 12px; }
@@ -490,7 +456,7 @@
 
   <!-- SALUDO -->
   <div class="greeting-block">
-    <p>¡Hola, <strong>{{NOMBRE_USUARIO}}</strong>! Aquí tienes tu resumen de cómo te ha ido este mes en StimulApp. Te explicamos juego a juego tu evolución y qué puedes hacer para seguir mejorando. ¡Sigue así!</p>
+    <p>¡Hola, <strong>{{NOMBRE_CORTO}}</strong>! Este mes has jugado {{ACTIVIDAD}}. Aquí tienes un resumen de cómo te ha ido.</p>
   </div>
 
   <!-- RESUMEN RÁPIDO -->

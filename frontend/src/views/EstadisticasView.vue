@@ -154,27 +154,20 @@ const comparativaJuegos = computed(() => {
     (a, b) => b.tendencia.diferencia_dt - a.tendencia.diferencia_dt
   )
 
-  const mejor = ordenados[0]
-  const peor = ordenados[ordenados.length - 1]
-  const estable = ordenados.length === 3 ? ordenados[1] : null
+  // Solo es "peor" el juego que está por debajo de lo habitual: el último de la
+  // lista puede ir bien, y el primero no destaca si también ha bajado
+  const haBajado = t => t.tendencia.nivel.endsWith('por-debajo')
+  const tipoDe = (t, i) => haBajado(t) ? 'peor' : i === 0 ? 'mejor' : 'estable'
 
   return {
     sinSuficientesDatos: false,
-    mejor: {
-      juego_id: mejor.juego_id,
-      nombre: nombreJuego(mejor.juego_id),
-      porcentaje: mejor.tendencia.porcentaje_cambio
-    },
-    estable: estable ? {
-      juego_id: estable.juego_id,
-      nombre: nombreJuego(estable.juego_id),
-      porcentaje: estable.tendencia.porcentaje_cambio
-    } : null,
-    peor: {
-      juego_id: peor.juego_id,
-      nombre: nombreJuego(peor.juego_id),
-      porcentaje: peor.tendencia.porcentaje_cambio
-    },
+    todosBien: !ordenados.some(haBajado),
+    tarjetas: ordenados.map((t, i) => ({
+      juego_id: t.juego_id,
+      nombre: nombreJuego(t.juego_id),
+      porcentaje: t.tendencia.porcentaje_cambio,
+      tipo: tipoDe(t, i)
+    })),
     sinDatos: sinDatos.map(t => ({
       juego_id: t.juego_id,
       nombre: nombreJuego(t.juego_id)
@@ -384,34 +377,22 @@ function formatearPorcentaje(porcentaje) {
     </div>
 
     <div v-else-if="comparativaJuegos" class="comparar-tarjetas">
-      <!-- Mejor -->
-      <div class="tarjeta-comparar tipo-mejor">
-        <p class="tarjeta-comparar-etiqueta">🏆 {{ mensajesComparar.etiquetas.mejor }}</p>
-        <p class="tarjeta-comparar-juego">{{ comparativaJuegos.mejor.nombre }}</p>
-        <p class="tarjeta-comparar-porcentaje">
-          {{ formatearPorcentaje(comparativaJuegos.mejor.porcentaje) }}
-        </p>
-        <p class="tarjeta-comparar-consejo">{{ mensajesComparar.consejos.mejor }}</p>
-      </div>
+      <p v-if="comparativaJuegos.todosBien" class="comparar-todos-bien">
+        {{ comparativaJuegos.sinDatos.length ? mensajesComparar.todosBienConDatos : mensajesComparar.todosBien }}
+      </p>
 
-      <!-- Estable -->
-      <div v-if="comparativaJuegos.estable" class="tarjeta-comparar tipo-estable">
-        <p class="tarjeta-comparar-etiqueta">➖ {{ mensajesComparar.etiquetas.estable }}</p>
-        <p class="tarjeta-comparar-juego">{{ comparativaJuegos.estable.nombre }}</p>
+      <div
+        v-for="juego in comparativaJuegos.tarjetas"
+        :key="juego.juego_id"
+        class="tarjeta-comparar"
+        :class="`tipo-${juego.tipo}`"
+      >
+        <p class="tarjeta-comparar-etiqueta">{{ mensajesComparar.iconos[juego.tipo] }} {{ mensajesComparar.etiquetas[juego.tipo] }}</p>
+        <p class="tarjeta-comparar-juego">{{ juego.nombre }}</p>
         <p class="tarjeta-comparar-porcentaje">
-          {{ formatearPorcentaje(comparativaJuegos.estable.porcentaje) }}
+          {{ formatearPorcentaje(juego.porcentaje) }}
         </p>
-        <p class="tarjeta-comparar-consejo">{{ mensajesComparar.consejos.estable }}</p>
-      </div>
-
-      <!-- Peor -->
-      <div class="tarjeta-comparar tipo-peor">
-        <p class="tarjeta-comparar-etiqueta">📉 {{ mensajesComparar.etiquetas.peor }}</p>
-        <p class="tarjeta-comparar-juego">{{ comparativaJuegos.peor.nombre }}</p>
-        <p class="tarjeta-comparar-porcentaje">
-          {{ formatearPorcentaje(comparativaJuegos.peor.porcentaje) }}
-        </p>
-        <p class="tarjeta-comparar-consejo">{{ mensajesComparar.consejos.peor }}</p>
+        <p class="tarjeta-comparar-consejo">{{ mensajesComparar.consejos[juego.tipo] }}</p>
       </div>
 
       <!-- Juegos sin datos suficientes -->
@@ -764,6 +745,13 @@ function formatearPorcentaje(porcentaje) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
+}
+
+.comparar-todos-bien {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-exito);
 }
 
 .tarjeta-comparar {

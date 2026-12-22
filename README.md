@@ -296,7 +296,7 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 ### 📊 Estadísticas y seguimiento
 - **Panel de estadísticas** con evolución de puntuaciones mediante gráficas (ApexCharts).
 - **Análisis de tendencia**: compara las últimas 5 partidas con las anteriores del mismo nivel y dice si la persona está por encima, en su línea habitual o por debajo.
-- **Comparativa entre juegos**: identifica automáticamente el mejor, el más estable y el que más atención requiere.
+- **Comparativa entre juegos**: destaca el mejor y señala los que están por debajo de lo habitual, solo si los hay.
 
 ### 📧 Comunicación con el cuidador
 - **Alertas automáticas**: si la media de las últimas 3 partidas de un juego queda más de 2 desviaciones típicas por debajo de lo habitual en ese mismo nivel, se envía un correo de aviso al cuidador registrado (como mucho uno por juego cada 7 días).
@@ -335,7 +335,7 @@ Gracias a esta separación, el informe del cuidador analiza el rendimiento por �
 ### Seguimiento y alertas
 
 - **Cada persona se compara consigo misma.** La tendencia compara sus últimas 5 partidas con su propia media histórica, no con una referencia general.
-- **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego baja del 40 % de la media histórica en el mismo nivel (hacen falta al menos 5 partidas previas y se envía como mucho un aviso por juego cada 7 días). Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
+- **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego queda más de 2 desviaciones típicas por debajo de lo habitual en el mismo nivel (hacen falta al menos 8 partidas previas y se envía como mucho un aviso por juego cada 7 días). Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
 - **Dos informes distintos:** uno para el usuario, con lenguaje cercano, y otro para el cuidador, con una valoración orientativa por área.
 
 ### Decisiones técnicas

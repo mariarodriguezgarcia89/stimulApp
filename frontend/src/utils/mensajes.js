@@ -133,6 +133,9 @@ export const mensajesGrafico = {
 export const mensajesComparar = {
   titulo: 'Comparar mis juegos',
   subtitulo: 'Aquí puedes ver cómo te va en cada uno de los tres juegos.',
+  todosBien: 'Vas bien en todos tus juegos',
+  todosBienConDatos: 'Vas bien en los juegos que ya podemos comparar',
+  iconos: { mejor: '🏆', estable: '➖', peor: '📉' },
   etiquetas: {
     mejor: 'Donde más destacas',
     estable: 'Donde te mantienes',

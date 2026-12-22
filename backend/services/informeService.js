@@ -45,15 +45,15 @@ const PRESENTACION = {
     },
     'algo-por-debajo': {
         clase: 'bajo', color: '#9C4F10', etiqueta: '↓ Algo por debajo',
-        mensaje: 'Este mes puedes mejorar un poco. ¡Ánimo! 💪', recomendaciones: 'bajas'
+        mensaje: 'Este mes te ha costado un poquito más. Es normal: no todos los meses son iguales. 💪', recomendaciones: 'bajas'
     },
     'bastante-por-debajo': {
         clase: 'bajo', color: '#9C4F10', etiqueta: '↓ Bastante por debajo',
-        mensaje: 'Este mes ha costado un poco más. ¡No te preocupes, sigue a tu ritmo! 🙌', recomendaciones: 'muyBajas'
+        mensaje: 'Este mes te ha costado más. Ve a tu ritmo y elige el nivel con el que estés a gusto. 🙌', recomendaciones: 'muyBajas'
     },
     [REQUIERE_ATENCION]: {
-        clase: 'alerta', color: '#8B2020', etiqueta: '⚠ Requiere atención',
-        mensaje: 'Este mes ha costado un poco más. ¡No te preocupes, sigue a tu ritmo! 🙌', recomendaciones: 'muyBajas'
+        clase: 'alerta', color: '#8B2020', etiqueta: 'Conviene consultarlo',
+        mensaje: 'Este mes te ha costado más. Ve a tu ritmo y elige el nivel con el que estés a gusto. 🙌', recomendaciones: 'muyBajas'
     },
     // Sin comparación se proponen ejercicios generales, sin valorar el rendimiento
     'sin-datos': {
@@ -76,6 +76,34 @@ function calcularFechas() {
         fechaIni: hace30.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }),
         fechaFin: hoy.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
     };
+}
+
+const plural = (n, singular, varios) => `${n} ${n === 1 ? singular : varios}`;
+
+// ['Memory', 'Acaba el Refrán'] → "Memory y Acaba el Refrán"
+const unirNombres = ids => new Intl.ListFormat('es').format(ids.map(id => INFO_JUEGOS[id]?.nombre || `Juego ${id}`));
+
+// Resumen que abre el informe del cuidador: cómo ha ido el mes y si tiene que hacer algo.
+// Manda el peor nivel del mes: lo demás está en la tarjeta de cada juego
+function resumenCuidador(nombre, juegosConDatos, comparacionPorJuego) {
+    const conNivel = (...niveles) => juegosConDatos.filter(id => niveles.includes(comparacionPorJuego[id].nivel));
+
+    const consultar = conNivel(REQUIERE_ATENCION);
+    if (consultar.length)
+        return `${nombre} lleva dos meses bastante por debajo de lo habitual en ${unirNombres(consultar)}. Le recomendamos comentarlo con su médico.`;
+
+    const porDebajo = conNivel('algo-por-debajo', 'bastante-por-debajo');
+    if (porDebajo.length)
+        return `${nombre} ha bajado en ${unirNombres(porDebajo)}. Puede ser una variación normal. Basta con observar cómo está en el día a día.`;
+
+    const porEncima = conNivel('por-encima');
+    if (porEncima.length)
+        return `${nombre} ha ido mejor de lo habitual en ${unirNombres(porEncima)}. No tiene que hacer nada especial.`;
+
+    if (conNivel('habitual').length)
+        return `${nombre} ha tenido un mes dentro de lo habitual. No tiene que hacer nada especial.`;
+
+    return 'Todavía no hay partidas suficientes para comparar este mes con los anteriores.';
 }
 
 // Genera el HTML del informe para el cuidador: gráficos, valoraciones orientativas y notas
@@ -212,7 +240,12 @@ function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
         ? `${nombreCompleto} ha demostrado constancia utilizando StimulApp durante este período. Su participación activa es clave para el seguimiento cognitivo. Le animamos a seguir a su lado en este proceso — su apoyo como cuidador/a marca la diferencia.`
         : `${nombreCompleto} ha utilizado StimulApp ${diasUnicos} días este período. Recordamos que cuantos más días practique, más completo y fiable será el seguimiento. Le animamos a motivar a ${nombreCompleto} para que use la aplicación con mayor frecuencia.`;
 
+    const nombreCuidador = escaparHTML((usuario.nombre_cuidador || '').trim());
+
     // Sustitución de placeholders en la plantilla HTML del cuidador
+    html = html.replaceAll('{{SALUDO}}',         nombreCuidador ? `Hola, ${nombreCuidador}` : 'Hola');
+    html = html.replaceAll('{{NOMBRE_CORTO}}',   nombre);
+    html = html.replaceAll('{{RESUMEN}}',        resumenCuidador(nombre, juegosConDatos, comparacionPorJuego));
     html = html.replaceAll('{{NOMBRE_USUARIO}}', nombreCompleto);
     html = html.replaceAll('{{INICIAL_USUARIO}}',       escaparHTML((usuario.nombre || '').trim().charAt(0).toUpperCase()));
     html = html.replaceAll('{{TOTAL_PARTIDAS}}',        partidas.length);
@@ -232,7 +265,7 @@ function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
     return html;
 }
 
-// Genera el HTML del informe para el usuario: comparativa de puntuaciones, recomendaciones y reflexiones
+// Genera el HTML del informe para el usuario: puntuaciones, mensaje y un consejo por juego
 function generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos) {
 
     let html = TEMPLATE_USUARIO;
@@ -255,30 +288,22 @@ function generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos) {
 
     let tarjetasHTML = '';
     juegosConDatos.forEach(id => {
-        const { actual: mediaActual, historico: mediaAnterior, porcentaje, nivel } = comparacionPorJuego[id];
+        const { actual: mediaActual, historico: mediaAnterior, nivel } = comparacionPorJuego[id];
         const { clase, mensaje } = PRESENTACION[nivel];
-        const variacion     = porcentaje === null ? null : textoVariacion(porcentaje);
-        const recomendaciones = obtenerRecomendacionesUsuario(id, nivel);
 
-        // La media histórica solo se muestra si hay con qué comparar
+        // Lo habitual solo se muestra si hay con qué comparar
         const mediaAnteriorHTML = mediaAnterior === null ? '' : `
                 <div class="score-compare__item">
-                    <div class="score-compare__label">Tu media histórica</div>
+                    <div class="score-compare__label">Lo habitual en ti</div>
                     <div class="score-compare__value">${mediaAnterior}</div>
                     <div class="score-compare__unit">puntos</div>
                 </div>
                 <div class="score-compare__arrow" aria-hidden="true">→</div>`;
 
-        // Preguntas de reflexión solo tras dos meses seguidos bastante por debajo
-        const reflexionHTML = nivel === REQUIERE_ATENCION ? `
-            <div class="reflexion-box">
-                <div class="reflexion-box__title">Preguntas de reflexión</div>
-                <ul>
-                    <li>¿Has notado últimamente más dificultad para recordar dónde dejaste objetos cotidianos?</li>
-                    <li>¿Has tenido episodios de olvidos inusuales en conversaciones recientes?</li>
-                    <li>Si es así, te animamos a comentárselo a tu cuidador o médico de cabecera.</li>
-                </ul>
-            </div>` : '';
+        // Nota solo tras dos meses seguidos bastante por debajo
+        const notaHTML = nivel === REQUIERE_ATENCION
+            ? '<p class="nota-box">Si has notado algún cambio que te preocupe, coméntalo con alguien de confianza o con tu médico.</p>'
+            : '';
 
         tarjetasHTML += `
         <article class="juego-card juego-card--${clase}">
@@ -289,14 +314,14 @@ function generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos) {
                 <div class="score-compare__item score-compare__item--highlight score-compare__item--${clase}">
                     <div class="score-compare__label">Este mes</div>
                     <div class="score-compare__value">${mediaActual}</div>
-                    <div class="score-compare__unit">puntos${variacion === null ? '' : ` · <strong>${variacion}</strong>`}</div>
+                    <div class="score-compare__unit">puntos</div>
                 </div>
             </div>
-            <div class="reco-title">Te recomendamos</div>
+            ${clase === 'bien' ? '' : '<div class="reco-title">Te recomendamos</div>'}
             <ul class="reco-list">
-                ${recomendaciones.map(r => `<li>${r}</li>`).join('')}
+                <li>${obtenerConsejoUsuario(id, nivel)}</li>
             </ul>
-            ${reflexionHTML}
+            ${notaHTML}
         </article>`;
     });
 
@@ -304,10 +329,12 @@ function generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos) {
     const { fechaHoy, fechaIni, fechaFin } = calcularFechas();
 
     const mensajeFinal = diasUnicos >= 7
-        ? `¡Excelente trabajo, ${nombre}! Cada día que practicas estás cuidando tu mente. Tu constancia marca la diferencia — ¡sigue adelante con ese ánimo!`
-        : `Recuerda que cuantos más días uses StimulApp, mejor te irás sintiendo. ¡Ánimo, ${nombre}! Tu mente merece ese cuidado diario.`;
+        ? `Has jugado ${diasUnicos} días este mes. ¡Gracias por tu constancia, ${nombre}!`
+        : `Unos minutos de vez en cuando ya cuentan. ¡Te esperamos, ${nombre}!`;
 
     // Sustitución de placeholders en la plantilla HTML del usuario
+    html = html.replaceAll('{{NOMBRE_CORTO}}',     nombre);
+    html = html.replaceAll('{{ACTIVIDAD}}',        `${plural(partidas.length, 'partida', 'partidas')} en ${plural(diasUnicos, 'día', 'días')}`);
     html = html.replaceAll('{{NOMBRE_USUARIO}}', nombreCompleto);
     html = html.replaceAll('{{INICIAL_USUARIO}}',  escaparHTML((usuario.nombre || '').trim().charAt(0).toUpperCase()));
     html = html.replaceAll('{{TOTAL_PARTIDAS}}',   partidas.length);
@@ -386,12 +413,14 @@ function obtenerValoracionCuidador(juegoId, { nivel, porcentaje, actual }, nombr
     return valoraciones[nivel];
 }
 
-// Devuelve recomendaciones personalizadas por juego y nivel de rendimiento para el informe del usuario
-function obtenerRecomendacionesUsuario(juegoId, nivel) {
+// Devuelve un consejo según el juego y el nivel de rendimiento para el informe del usuario.
+// Cambia cada mes para que no se repita siempre el mismo
+function obtenerConsejoUsuario(juegoId, nivel) {
+    const categoria = PRESENTACION[nivel].recomendaciones;
+    if (categoria === 'bien') return 'Se te da bien este juego. ¡Sigue disfrutándolo!';
 
     const recomendacionesPorJuego = {
         1: { // Acaba el refrán
-            bien: ["¡Excelente memoria! Sigue manteniendo un léxico y una agilidad mental fantástica. ¡Continúa así!"],
             bajas: [
                 "Elige una palabra nueva del diccionario y úsala 3 veces al día.",
                 "Haz una lista de 10 nombres de flores, ciudades o países.",
@@ -404,7 +433,6 @@ function obtenerRecomendacionesUsuario(juegoId, nivel) {
             ]
         },
         2: { // Encuentra el intruso
-            bien: ["¡Muy bien! Tu capacidad de concentración y atención selectiva está en plena forma. ¡Sigue adelante!"],
             bajas: [
                 "Realiza la lista de la compra clasificando los productos por categorías.",
                 "Intenta cepillarte los dientes con la mano no dominante.",
@@ -417,10 +445,8 @@ function obtenerRecomendacionesUsuario(juegoId, nivel) {
             ]
         },
         3: { // Memory
-            bien: ["¡Enhorabuena! Tienes una retención visual y una orientación espacial envidiable. ¡Magnífico trabajo!"],
             bajas: [
                 "Observa un escaparate 30 segundos y recuerda 5 objetos al girarte.",
-                "Cambia la ruta de tu paseo habitual y fíjate en detalles nuevos.",
                 "Resuelve un pasatiempo de 'encuentra las 7 diferencias'."
             ],
             muyBajas: [
@@ -431,8 +457,8 @@ function obtenerRecomendacionesUsuario(juegoId, nivel) {
         }
     };
 
-    const categoria = PRESENTACION[nivel].recomendaciones;
-    return recomendacionesPorJuego[juegoId]?.[categoria] || [];
+    const consejos = recomendacionesPorJuego[juegoId][categoria];
+    return consejos[new Date().getMonth() % consejos.length];
 }
 
 // Partidas anteriores a la fecha dada, con lo justo para calcular la referencia de la persona
@@ -458,7 +484,7 @@ async function enviarInformes() {
                 // Escapados: van dentro del HTML de los correos
                 const nombreUsuario  = escaparHTML(usuario.nombre);
                 const emailUsuario   = usuario.email;
-                const nombreCuidador = usuario.nombre_cuidador ? escaparHTML(usuario.nombre_cuidador) : 'cuidador/a';
+                const nombreCuidador = usuario.nombre_cuidador ? escaparHTML(usuario.nombre_cuidador) : '';
                 const emailCuidador  = usuario.email_cuidador;
 
                 const hoy = new Date();
@@ -555,7 +581,7 @@ async function enviarInformes() {
                 // Envío del correo al cuidador con el PDF adjunto (si tiene email asignado)
                 if (emailCuidador) {
                     const htmlCorreoCuidador = generarHTMLEmail({
-                        saludo:  `Estimado/a ${nombreCuidador},`,
+                        saludo:  nombreCuidador ? `Hola, ${nombreCuidador}:` : 'Hola:',
                         icono:   '📋',
                         titulo:  `Informe mensual de ${nombreUsuario}`,
                         cuerpo:  `<p>Le adjuntamos el informe de seguimiento cognitivo correspondiente al último mes de actividad de <strong>${nombreUsuario}</strong> en StimulApp. Puede consultarlo en PDF adjunto o verlo online pulsando el botón.</p>`,
