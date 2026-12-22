@@ -279,14 +279,16 @@ function jugarOtraVez() {
 /* ── ILUSTRACIÓN ── */
 .ilustracion-wrapper {
   position: absolute;
-  left: -260px;
+  /* Crece con el hueco libre junto al contenido */
+  --ancho-dibujo: clamp(290px, calc((50vw - 376px) * 1.4), 520px);
+  left: calc(var(--ancho-dibujo) * -0.84);
   bottom: 12px;
   z-index: 1;
   pointer-events: none;
 }
 
 .ilustracion {
-  width: 290px;
+  width: var(--ancho-dibujo);
   height: auto;
   display: block;
 }
