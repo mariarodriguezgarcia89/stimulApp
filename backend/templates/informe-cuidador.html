@@ -20,7 +20,7 @@
     --texto-suave: #6B5460;
     --blanco: #FDFAF5;
     --verde: #3A6B4A;
-    --naranja: #B8621A;
+    --naranja: #9C4F10;
     --rojo: #8B2020;
   }
 
@@ -28,7 +28,7 @@
     font-family: 'Jost', sans-serif;
     background: var(--arena);
     color: var(--texto);
-    font-size: 15px;
+    font-size: 17px;
     line-height: 1.75;
   }
 
@@ -59,19 +59,19 @@
   .report-header__meta {
     text-align: right;
     color: var(--topo);
-    font-size: 11px;
-    font-weight: 300;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
     line-height: 1.7;
   }
   .report-header__meta strong {
     display: block;
     font-family: 'Cormorant Garamond', serif;
-    font-size: 17px;
+    font-size: 20px;
     color: var(--arena);
     font-weight: 400;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     margin-bottom: 4px;
     text-transform: none;
   }
@@ -99,16 +99,16 @@
   }
   .user-band__name {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 24px;
+    font-size: 27px;
     font-weight: 600;
     color: #fff;
     letter-spacing: 1px;
   }
   .user-band__subtitle {
     color: var(--topo);
-    font-size: 12px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   /* ── CONTENIDO PRINCIPAL ── */
@@ -128,9 +128,9 @@
     box-shadow: 0 2px 16px rgba(92,30,44,0.07);
   }
   .intro-block__text {
-    font-size: 14.5px;
+    font-size: 17px;
     color: var(--texto-suave);
-    line-height: 1.9;
+    line-height: 1.7;
   }
   .intro-block__text strong { color: var(--texto); }
   .intro-block__stats {
@@ -152,9 +152,9 @@
     display: block;
   }
   .stat-card__label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--texto-suave);
     margin-top: 6px;
   }
@@ -162,10 +162,10 @@
   /* ── SECCIÓN TÍTULO ── */
   .section-heading {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 600;
     color: var(--vino);
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     text-transform: uppercase;
     margin-bottom: 24px;
     padding-bottom: 12px;
@@ -201,12 +201,14 @@
   }
   .chart-card--full { grid-column: 1 / -1; }
   .chart-card__title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
+    font-size: 16px;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--texto-suave);
     margin-bottom: 16px;
   }
+
+  .chart-card__canvas { position: relative; height: 280px; }
 
   /* ── PERFIL COGNITIVO (barras horizontales) ── */
   .perfil-bars {
@@ -218,12 +220,12 @@
   }
   .perfil-bar {
     display: grid;
-    grid-template-columns: 140px 1fr 42px;
+    grid-template-columns: 130px 1fr 48px;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
   .perfil-bar__label {
-    font-size: 12px;
+    font-size: 15px;
     color: var(--texto);
     text-align: right;
   }
@@ -242,7 +244,7 @@
   .perfil-bar__fill--alerta { background: var(--rojo); }
   .perfil-bar__value {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
+    font-size: 19px;
     font-weight: 700;
     color: var(--texto);
     text-align: right;
@@ -278,25 +280,25 @@
   }
   .juego-card__title {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 19px;
+    font-size: 25px;
     font-weight: 600;
     color: var(--vino);
   }
   .juego-card__area {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--texto-suave);
     margin-top: 3px;
   }
 
   .juego-card__badge {
-    font-size: 11px;
+    font-size: 15px;
     font-weight: 500;
     padding: 5px 14px;
     border-radius: 20px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -317,7 +319,7 @@
   .juego-card__metric { flex: 1; text-align: center; }
   .juego-card__metric-value {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 28px;
+    font-size: 34px;
     font-weight: 700;
     color: var(--vino);
     line-height: 1.2;
@@ -327,9 +329,9 @@
   .juego-card__metric-value--bajo { color: var(--naranja); }
   .juego-card__metric-value--alerta { color: var(--rojo); }
   .juego-card__metric-label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--texto-suave);
   }
   .juego-card__metric-divider {
@@ -342,11 +344,11 @@
   .juego-card__progress-labels {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 15px;
     color: var(--texto-suave);
     margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    text-transform: none;
+    letter-spacing: 0;
   }
   .juego-card__progress-track {
     height: 10px;
@@ -364,17 +366,17 @@
 
   /* ── VALORACIÓN ORIENTATIVA ── */
   .juego-card__interpretation-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
+    font-size: 17px;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--texto-suave);
     margin-bottom: 10px;
     font-weight: 500;
   }
   .juego-card__interpretation {
-    font-size: 13.5px;
+    font-size: 17px;
     color: var(--texto-suave);
-    line-height: 1.8;
+    line-height: 1.7;
   }
   .juego-card__interpretation strong {
     color: var(--texto);
@@ -391,17 +393,17 @@
     margin-top: 18px;
   }
   .clinical-note__title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
+    font-size: 17px;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--naranja);
     margin-bottom: 10px;
     font-weight: 500;
   }
   .clinical-note__text {
-    font-size: 13.5px;
+    font-size: 17px;
     color: var(--texto-suave);
-    line-height: 1.8;
+    line-height: 1.7;
   }
 
   /* ── CONCLUSIÓN ── */
@@ -415,9 +417,9 @@
   .conclusion-block__icon { font-size: 36px; margin-bottom: 14px; }
   .conclusion-block p {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 19px;
-    font-weight: 300;
-    line-height: 1.85;
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1.6;
     letter-spacing: 0.4px;
   }
 
@@ -427,19 +429,44 @@
     padding: 18px 48px;
     text-align: center;
     color: var(--topo);
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
     border-top: 3px solid var(--granate);
   }
   .report-footer strong { color: var(--arena); font-weight: 500; }
+
+  /* ── MÓVIL ── (el PDF se genera a 794px: estas reglas no le afectan) */
+  @media screen and (max-width: 640px) {
+    .report-header { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px 20px; }
+    .report-header__logo-text { font-size: 28px; letter-spacing: 4px; }
+    .report-header__meta { text-align: left; }
+    .user-band { padding: 20px; }
+    .user-band__name, .section-heading { line-height: 1.25; }
+    .report-body { padding: 24px 16px; }
+    .intro-block { padding: 20px; margin-bottom: 32px; }
+    .intro-block__stats { gap: 8px; }
+    .chart-grid { grid-template-columns: minmax(0, 1fr); }
+    .chart-card { padding: 20px 16px; }
+    .perfil-bar { grid-template-columns: 1fr auto; gap: 4px 12px; }
+    .perfil-bar__label { text-align: left; }
+    .perfil-bar__value { grid-row: 1; grid-column: 2; }
+    .perfil-bar__track { grid-column: 1 / -1; }
+    .juego-card { padding: 24px 20px; }
+    .juego-card__header { flex-direction: column; }
+    .juego-card__metrics { gap: 8px; padding: 14px 8px; }
+    .juego-card__progress-labels { flex-direction: column; }
+    .clinical-note { padding: 16px; }
+    .conclusion-block { padding: 28px 20px; }
+    .report-footer { padding: 18px 16px; overflow-wrap: anywhere; }
+  }
 
   /* ── IMPRESIÓN ── */
   @media print {
     @page { size: A4; margin: 15mm 18mm; }
     body {
       background: #fff !important;
-      font-size: 11px !important;
+      font-size: 15px !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
@@ -472,14 +499,14 @@
     .juego-card { margin-bottom: 12px; padding: 18px 20px; }
     .juego-card__header { margin-bottom: 14px; }
     .juego-card__metrics { padding: 10px 14px; margin-bottom: 12px; }
-    .juego-card__metric-value { font-size: 22px !important; }
+    .juego-card__metric-value { font-size: 28px !important; }
     .juego-card__progress { margin-bottom: 12px; }
-    .juego-card__interpretation { font-size: 12px !important; line-height: 1.7; }
+    .juego-card__interpretation { font-size: 15px !important; line-height: 1.7; }
     .clinical-note { padding: 12px 16px; margin-top: 10px; }
-    .clinical-note__text { font-size: 12px !important; }
-    .section-heading { margin-bottom: 12px; padding-bottom: 6px; font-size: 16px !important; }
+    .clinical-note__text { font-size: 15px !important; }
+    .section-heading { margin-bottom: 12px; padding-bottom: 6px; font-size: 21px !important; }
     .conclusion-block { padding: 20px 24px; }
-    .conclusion-block p { font-size: 16px !important; }
+    .conclusion-block p { font-size: 20px !important; }
     .report-header { padding: 16px 24px 12px; }
     .user-band { padding: 12px 24px; }
     .report-footer { padding: 10px 24px; }
@@ -537,7 +564,7 @@
     <div class="chart-grid">
       <div class="chart-card">
         <div class="chart-card__title">Media histórica vs. período actual</div>
-        <div style="height:220px"><canvas id="barChart"></canvas></div>
+        <div class="chart-card__canvas"><canvas id="barChart"></canvas></div>
       </div>
       <div class="chart-card">
         <div class="chart-card__title">Perfil cognitivo por área</div>
@@ -547,7 +574,7 @@
       </div>
       <div class="chart-card chart-card--full">
         <div class="chart-card__title">Evolución del porcentaje de aciertos — últimos 30 días</div>
-        <canvas id="lineChart"></canvas>
+        <div class="chart-card__canvas"><canvas id="lineChart"></canvas></div>
       </div>
     </div>
   </section>
@@ -589,56 +616,63 @@
   Chart.defaults.devicePixelRatio = 2;
   Chart.defaults.animation = false;
 
-  // ── GRÁFICO DE BARRAS ──
-  new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: {
-      labels: datosBarras.labels,
-      datasets: [
-        {
-          label: 'Media histórica',
-          data: datosBarras.historico,
-          backgroundColor: colores.topo,
-          borderRadius: 6,
-          borderSkipped: false
-        },
-        {
-          label: 'Media actual',
-          data: datosBarras.actual,
-          backgroundColor: coloresNivel,
-          borderRadius: 6,
-          borderSkipped: false
+  function dibujarGraficos() {
+    // ── GRÁFICO DE BARRAS ──
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        // En dos líneas ("Acaba el / Refrán") para que quepan sin girarse
+        labels: datosBarras.labels.map(nombre => nombre.split(/ (?=\S+$)/)),
+        datasets: [
+          {
+            label: 'Media histórica',
+            data: datosBarras.historico,
+            backgroundColor: colores.topo,
+            borderRadius: 6,
+            borderSkipped: false
+          },
+          {
+            label: 'Media actual',
+            data: datosBarras.actual,
+            backgroundColor: coloresNivel,
+            borderRadius: 6,
+            borderSkipped: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { font: { family: 'Jost', size: 15 }, color: colores.textoSuave } } },
+        scales: {
+          x: { ticks: { font: { family: 'Jost', size: 14 }, color: colores.textoSuave }, grid: { display: false } },
+          y: { ticks: { font: { family: 'Jost', size: 14 }, color: colores.textoSuave }, grid: { color: colores.grid }, beginAtZero: true }
         }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { labels: { font: { family: 'Jost', size: 11 }, color: colores.textoSuave } } },
-      scales: {
-        x: { ticks: { font: { family: 'Jost', size: 10 }, color: colores.textoSuave }, grid: { display: false } },
-        y: { ticks: { font: { family: 'Jost', size: 10 }, color: colores.textoSuave }, grid: { color: colores.grid }, beginAtZero: true }
       }
-    }
-  });
+    });
 
-  // ── GRÁFICO DE LÍNEA ──
-  new Chart(document.getElementById('lineChart'), {
-    type: 'line',
-    data: {
-      labels: datosLinea.fechas,
-      datasets: datosLinea.series
-    },
-    options: {
-      responsive: true,
-      plugins: { legend: { labels: { font: { family: 'Jost', size: 11 }, color: colores.textoSuave } } },
-      scales: {
-        x: { ticks: { font: { family: 'Jost', size: 10 }, color: colores.textoSuave }, grid: { display: false } },
-        y: { ticks: { font: { family: 'Jost', size: 10 }, color: colores.textoSuave }, grid: { color: colores.grid }, beginAtZero: true }
+    // ── GRÁFICO DE LÍNEA ──
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: datosLinea.fechas,
+        datasets: datosLinea.series
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { font: { family: 'Jost', size: 15 }, color: colores.textoSuave } } },
+        scales: {
+          x: { ticks: { font: { family: 'Jost', size: 14 }, color: colores.textoSuave }, grid: { display: false } },
+          y: { ticks: { font: { family: 'Jost', size: 14 }, color: colores.textoSuave }, grid: { color: colores.grid }, beginAtZero: true }
+        }
       }
-    }
-  });
-  window.chartsReady = true;
+    });
+    window.chartsReady = true;
+  }
+
+  // El gráfico no se redibuja al cargar la fuente: se espera a tenerla (o a que falle)
+  document.fonts.load('15px Jost').then(dibujarGraficos, dibujarGraficos);
 </script>
 </body>
 </html>

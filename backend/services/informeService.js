@@ -1,6 +1,6 @@
 // Servicio de informes: genera PDFs de seguimiento cognitivo y los envía por correo a usuarios y cuidadores
 const { sequelize, Usuario, Partida } = require('../models/index.js');
-const { transporter, generarHTMLEmail } = require('./emailService.js');
+const { transporter, generarHTMLEmail, botonEmail } = require('./emailService.js');
 const puppeteer = require('puppeteer');
 const { Op } = require('sequelize');
 const fs = require('fs');
@@ -44,11 +44,11 @@ const PRESENTACION = {
         mensaje: '¡Sigues en tu línea, muy bien! 👏', recomendaciones: 'bien'
     },
     'algo-por-debajo': {
-        clase: 'bajo', color: '#B8621A', etiqueta: '↓ Algo por debajo',
+        clase: 'bajo', color: '#9C4F10', etiqueta: '↓ Algo por debajo',
         mensaje: 'Este mes puedes mejorar un poco. ¡Ánimo! 💪', recomendaciones: 'bajas'
     },
     'bastante-por-debajo': {
-        clase: 'bajo', color: '#B8621A', etiqueta: '↓ Bastante por debajo',
+        clase: 'bajo', color: '#9C4F10', etiqueta: '↓ Bastante por debajo',
         mensaje: 'Este mes ha costado un poco más. ¡No te preocupes, sigue a tu ritmo! 🙌', recomendaciones: 'muyBajas'
     },
     [REQUIERE_ATENCION]: {
@@ -537,15 +537,11 @@ async function enviarInformes() {
                     saludo:  `Hola, ${nombreUsuario} 😊`,
                     icono:   '📋',
                     titulo:  'Tu informe mensual está listo',
-                    cuerpo:  `<p style="font-size:18px; line-height:1.9;">Te enviamos tu informe de seguimiento del último mes en StimulApp.</p>
-                              <p style="font-size:18px; line-height:1.9;">En él encontrarás un resumen de todas las partidas que has jugado, cómo ha evolucionado tu rendimiento en cada juego y recomendaciones personalizadas para seguir mejorando.</p>
-                              <p style="font-size:18px; line-height:1.9;">Puedes verlo pulsando el botón o descargarlo en PDF desde el archivo adjunto.</p>
-                              <p style="font-size:18px; line-height:1.9;">¡Sigue adelante, ${nombreUsuario}! Cada día que practicas estás cuidando tu mente. 🧠</p>`,
-                    boton:   `<div style="text-align:center; margin-top:8px;">
-                                <a href="${enlaceUsuario}" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
-                                    Ver mi informe
-                                </a>
-                              </div>`
+                    cuerpo:  `<p>Te enviamos tu informe de seguimiento del último mes en StimulApp.</p>
+                              <p>En él encontrarás un resumen de todas las partidas que has jugado, cómo ha evolucionado tu rendimiento en cada juego y recomendaciones personalizadas para seguir mejorando.</p>
+                              <p>Puedes verlo pulsando el botón o descargarlo en PDF desde el archivo adjunto.</p>
+                              <p>¡Sigue adelante, ${nombreUsuario}! Cada día que practicas estás cuidando tu mente. 🧠</p>`,
+                    boton:   botonEmail(enlaceUsuario, 'Ver mi informe')
                 });
 
                 await transporter.sendMail({
@@ -563,11 +559,7 @@ async function enviarInformes() {
                         icono:   '📋',
                         titulo:  `Informe mensual de ${nombreUsuario}`,
                         cuerpo:  `<p>Le adjuntamos el informe de seguimiento cognitivo correspondiente al último mes de actividad de <strong>${nombreUsuario}</strong> en StimulApp. Puede consultarlo en PDF adjunto o verlo online pulsando el botón.</p>`,
-                        boton:   `<div style="text-align:center; margin-top:8px;">
-                                    <a href="${enlace}" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
-                                        Ver informe online
-                                    </a>
-                                  </div>`
+                        boton:   botonEmail(enlace, 'Ver informe online')
                     });
 
                     await transporter.sendMail({
@@ -645,11 +637,7 @@ async function enviarRecordatorioInactividad(ahora = new Date()) {
                 titulo:  '¡Te echamos de menos!',
                 cuerpo:  `<p>Llevamos unos días sin verte por aquí. Tu gimnasio mental sigue abierto y tus juegos favoritos te están esperando.</p>
                           <p>Recuerda que unos pocos minutos al día marcan la diferencia. ¿Te animas con una partida hoy?</p>`,
-                boton:   `<div style="text-align:center; margin-top:8px;">
-                            <a href="${enlace}" style="display:inline-block; background-color:#7B2D3E; color:#ffffff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:8px; text-decoration:none; letter-spacing:0.5px;">
-                                Volver a jugar
-                            </a>
-                          </div>`
+                boton:   botonEmail(enlace, 'Volver a jugar')
             });
 
             await transporter.sendMail({
