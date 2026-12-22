@@ -461,7 +461,7 @@ select {
 
 /* ─── OPCIONAL ─── */
 .opcional {
-  font-size: 0.85em;
+  font-size: 1rem;
   font-weight: 400;
   color: var(--color-texto);
   opacity: 0.7;

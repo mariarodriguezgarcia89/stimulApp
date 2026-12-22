@@ -229,7 +229,7 @@ function reanudarTemporizador() {
           <div class="tablero-dato">
             <span class="tablero-icono" aria-hidden="true">✅</span>
             <span class="tablero-valor">{{ acertados }}</span>
-            <span class="tablero-etiqueta">Acertados</span>
+            <span class="tablero-etiqueta">Aciertos</span>
           </div>
           <button class="tablero-salir" @click="abrirModalSalir"><span aria-hidden="true">✕</span> <span>Salir</span></button>
           <button class="tablero-ayuda" @click="abrirModalAyuda"><span aria-hidden="true">❓</span> <span>Ayuda</span></button>
@@ -379,7 +379,7 @@ html[data-size="large"] .ilustracion {
 }
 
 .etiqueta {
-  font-size: 0.6875rem;
+  font-size: 1rem;
   color: var(--color-texto-suave);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -519,7 +519,7 @@ html[data-size="large"] .ilustracion {
   border: 1px solid var(--color-aviso-borde);
   border-radius: 10px;
   padding: 8px 14px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   text-align: center;
 }

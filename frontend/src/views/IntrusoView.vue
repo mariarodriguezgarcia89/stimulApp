@@ -477,7 +477,7 @@ function jugarOtraVez() {
 
   .feedback {
     padding: 14px 16px;
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   .intruso-page {
