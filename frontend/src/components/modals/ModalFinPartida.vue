@@ -28,8 +28,9 @@ const progreso = computed(() =>
     props.total > 0 ? Math.round(props.acertados / props.total * 100) : 0
 )
 
-const diferencia = computed(() =>
-    props.puntuacionHistorica != null ? props.puntos - props.puntuacionHistorica : null
+// Solo se enseña si mejora: un «-75 pts» en rojo al terminar desanima y no ayuda
+const mejora = computed(() =>
+    props.puntuacionHistorica != null ? Math.max(props.puntos - props.puntuacionHistorica, 0) : 0
 )
 </script>
 
@@ -94,9 +95,7 @@ const diferencia = computed(() =>
                 <!-- Comparativa con histórico -->
                 <div class="historico" v-if="puntuacionHistorica !== null">
                     <span class="historico-label">📊 Media histórica: <strong>{{ puntuacionHistorica }} pts</strong></span>
-                    <span v-if="diferencia !== null" class="historico-diff" :class="diferencia >= 0 ? 'positivo' : 'negativo'">
-                        {{ diferencia >= 0 ? '+' : '' }}{{ diferencia }} pts
-                    </span>
+                    <span v-if="mejora > 0" class="historico-diff">+{{ mejora }} pts</span>
                 </div>
 
                 <!-- Acciones -->
@@ -133,8 +132,11 @@ const diferencia = computed(() =>
     padding: 0 !important;
     gap: 0 !important;
     border-top: none !important;
-    overflow: hidden !important;
+    overflow: hidden auto !important; /* con letra grande no cabe: los botones deben alcanzarse */
 }
+
+.fin-header,
+.fin-cuerpo { flex-shrink: 0; }
 
 /* ── Header ── */
 .fin-header {
@@ -161,7 +163,7 @@ const diferencia = computed(() =>
 
 .fin-nivel {
     margin: 3px 0 0 0;
-    font-size: 0.85rem;
+    font-size: 1rem;
     color: rgba(255, 255, 255, 0.82);
     font-weight: 600;
 }
@@ -219,7 +221,7 @@ const diferencia = computed(() =>
 .progreso-label {
     position: relative;
     z-index: 1;
-    font-size: 0.82rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--color-texto);
 }
@@ -254,11 +256,9 @@ const diferencia = computed(() =>
 }
 
 .stat-pill-label {
-    font-size: 0.68rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--color-texto-suave);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 
 /* ── Histórico ── */
@@ -270,7 +270,7 @@ const diferencia = computed(() =>
     border: 1px solid var(--color-borde);
     border-radius: 10px;
     padding: 0.65rem 1rem;
-    font-size: 0.88rem;
+    font-size: 1rem;
     gap: 0.5rem;
     flex-wrap: wrap;
 }
@@ -286,13 +286,12 @@ const diferencia = computed(() =>
 
 .historico-diff {
     font-weight: 800;
-    font-size: 0.88rem;
+    font-size: 1rem;
     padding: 3px 10px;
     border-radius: 20px;
+    color: var(--color-exito);
+    background: var(--color-exito-fondo);
 }
-
-.historico-diff.positivo { color: var(--color-exito); background: var(--color-exito-fondo); }
-.historico-diff.negativo { color: var(--color-error); background: var(--color-error-fondo); }
 
 /* ── Acciones ── */
 .acciones {
@@ -327,5 +326,7 @@ const diferencia = computed(() =>
     .fin-header h2 { font-size: 1rem; }
     .puntos-valor { font-size: 2.8rem; }
     .fin-cuerpo { padding: 1rem 1.25rem 1.25rem; gap: 0.75rem; }
+    .stats-row { gap: 0.4rem; }
+    .stat-pill { padding: 0.5rem 0.4rem; flex: 1 1 0; min-width: 0; }
 }
 </style>

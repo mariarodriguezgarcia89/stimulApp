@@ -1,6 +1,10 @@
 <script setup>
 // Modal de confirmación para abandonar la partida en curso
+import { useEscape } from '@/composables/useEscape'
+
 const emit = defineEmits(['confirmar', 'cancelar'])
+
+useEscape(() => emit('cancelar'))
 </script>
 
 <template>

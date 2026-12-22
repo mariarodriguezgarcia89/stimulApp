@@ -235,7 +235,7 @@ function seleccionarDificultad(nivel) {
   }
 
   .juego-detalle p {
-    font-size: var(--texto-s);
+    font-size: var(--texto-base);
     margin-bottom: var(--esp-3);
   }
 

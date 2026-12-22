@@ -158,7 +158,7 @@ const elementoTiempo = { icono: '⏱', nombre: 'Tiempo', descripcion: 'Los segun
 export const elementosTableroRefran = (dificultad) => [
   { icono: '📖', nombre: 'Refrán', descripcion: 'Indica en qué refrán vas de los 10 en total.' },
   { icono: '⭐', nombre: 'Puntos', descripcion: 'Los puntos que llevas acumulados. Ganas 10 por cada acierto.' },
-  { icono: '✅', nombre: 'Acertados', descripcion: 'Cuántos refranes has completado correctamente.' },
+  { icono: '✅', nombre: 'Aciertos', descripcion: 'Cuántos refranes has completado correctamente.' },
   ...(dificultad === 'dificil' ? [elementoTiempo] : []),
   elementoSalir,
   elementoAyuda

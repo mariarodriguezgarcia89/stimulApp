@@ -217,7 +217,7 @@ onUnmounted(() => document.removeEventListener('keydown', alPulsarTecla))
 }
 
 .label-acc {
-  font-size: 0.7rem;
+  font-size: var(--texto-s);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;

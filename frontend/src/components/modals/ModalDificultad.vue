@@ -1,5 +1,7 @@
 <script setup>
 // Modal de selección de dificultad: Normal o Avanzado, con descripción de cada modo
+import { useEscape } from '@/composables/useEscape'
+
 const props = defineProps({
     icono: { type: String, default: '🎮' },
     titulo: { type: String, default: '¿Cómo quieres jugar?' },
@@ -8,6 +10,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['seleccionar', 'cerrar'])
+
+useEscape(() => emit('cerrar'))
 </script>
 
 <template>
@@ -112,7 +116,7 @@ const emit = defineEmits(['seleccionar', 'cerrar'])
 }
 
 .btn-descripcion {
-    font-size: 0.9rem;
+    font-size: 1rem;
     opacity: 0.82;
     line-height: 1.35;
 }
@@ -146,6 +150,6 @@ const emit = defineEmits(['seleccionar', 'cerrar'])
     .btn-dificultad { padding: 1rem 1rem; }
     .btn-icono { font-size: 1.5rem; }
     .btn-titulo { font-size: 1rem; }
-    .btn-descripcion { font-size: 0.85rem; }
+    .btn-descripcion { font-size: 1rem; }
 }
 </style>
