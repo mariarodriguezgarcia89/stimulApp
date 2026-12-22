@@ -6,7 +6,7 @@ const { Op } = require('sequelize');
 const fs = require('fs');
 const path = require('path');
 const { escaparHTML } = require('../utils/escaparHTML.js');
-const { calcularDatosBase, porcentajeAciertos } = require('./calculoInforme.js');
+const { calcularDatosBase, porcentajeAciertos, REQUIERE_ATENCION } = require('./calculoInforme.js');
 const { guardarInforme, limpiarInformesAntiguos } = require('./almacenInformes.js');
 
 // Plantillas HTML cargadas una sola vez al iniciar el módulo
@@ -32,22 +32,35 @@ const COLORES_JUEGO = {
     3: '#1A4A6B'
 };
 
-// Umbrales de rendimiento (% respecto a la media histórica)
-const UMBRALES = {
-    BIEN: 70,   // ≥ 70% → buen rendimiento
-    BAJO: 40    // ≥ 40% y < 70% → puede mejorar / < 40% → requiere atención
+// Cómo se muestra cada nivel de rendimiento: clase CSS y color, etiqueta para el cuidador,
+// mensaje para el usuario y grupo de recomendaciones. El criterio está en criterioRendimiento.js
+const PRESENTACION = {
+    'por-encima': {
+        clase: 'bien', color: '#3A6B4A', etiqueta: '↑ Por encima de lo habitual',
+        mensaje: '¡Este mes te has superado! 🎉', recomendaciones: 'bien'
+    },
+    'habitual': {
+        clase: 'bien', color: '#3A6B4A', etiqueta: '✓ En su línea habitual',
+        mensaje: '¡Sigues en tu línea, muy bien! 👏', recomendaciones: 'bien'
+    },
+    'algo-por-debajo': {
+        clase: 'bajo', color: '#B8621A', etiqueta: '↓ Algo por debajo',
+        mensaje: 'Este mes puedes mejorar un poco. ¡Ánimo! 💪', recomendaciones: 'bajas'
+    },
+    'bastante-por-debajo': {
+        clase: 'bajo', color: '#B8621A', etiqueta: '↓ Bastante por debajo',
+        mensaje: 'Este mes ha costado un poco más. ¡No te preocupes, sigue a tu ritmo! 🙌', recomendaciones: 'muyBajas'
+    },
+    [REQUIERE_ATENCION]: {
+        clase: 'alerta', color: '#8B2020', etiqueta: '⚠ Requiere atención',
+        mensaje: 'Este mes ha costado un poco más. ¡No te preocupes, sigue a tu ritmo! 🙌', recomendaciones: 'muyBajas'
+    },
+    // Sin comparación se proponen ejercicios generales, sin valorar el rendimiento
+    'sin-datos': {
+        clase: 'sin-datos', color: '#6B5460', etiqueta: 'Aún sin comparación',
+        mensaje: '¡Sigue jugando y pronto podrás ver aquí tu evolución! 🌱', recomendaciones: 'bajas'
+    }
 };
-
-// Sin porcentaje no hay partidas suficientes para comparar: no se valora
-function obtenerNivel(porcentaje) {
-    if (porcentaje === null) return 'sin-datos';
-    return porcentaje >= UMBRALES.BIEN ? 'bien' : porcentaje >= UMBRALES.BAJO ? 'bajo' : 'alerta';
-}
-
-function obtenerColorHexNivel(porcentaje) {
-    if (porcentaje === null) return '#6B5460';
-    return porcentaje >= UMBRALES.BIEN ? '#3A6B4A' : porcentaje >= UMBRALES.BAJO ? '#B8621A' : '#8B2020';
-}
 
 // Diferencia con la media histórica, con signo: 87 → "-13%", 120 → "+20%"
 function textoVariacion(porcentaje) {
@@ -93,7 +106,7 @@ function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
         actual:    juegosConDatos.map(id => comparacionPorJuego[id].actual)
     };
 
-    const coloresActual = juegosConDatos.map(id => obtenerColorHexNivel(comparacionPorJuego[id].porcentaje));
+    const coloresActual = juegosConDatos.map(id => PRESENTACION[comparacionPorJuego[id].nivel].color);
 
     // Datos para el gráfico de línea temporal: en porcentaje de aciertos, porque
     // cada juego y nivel tiene un máximo de puntos distinto
@@ -136,29 +149,28 @@ function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
     // Tarjetas de juego con valoración orientativa para el cuidador
     let tarjetasHTML = '';
     juegosConDatos.forEach(id => {
-        const { actual: mediaActual, historico: mediaAnterior, porcentaje } = comparacionPorJuego[id];
-        const nivel         = obtenerNivel(porcentaje);
-        const badgeTexto    = nivel === 'sin-datos' ? 'Aún sin comparación' : nivel === 'bien' ? '✓ Buen rendimiento' : nivel === 'bajo' ? '⚠ Puede mejorar' : '⚠ Requiere atención';
+        const { actual: mediaActual, historico: mediaAnterior, porcentaje, nivel } = comparacionPorJuego[id];
+        const { clase, etiqueta } = PRESENTACION[nivel];
         const variacion     = porcentaje === null ? null : textoVariacion(porcentaje);
         const anchoBar      = Math.min(porcentaje ?? 0, 100);
 
-        const valoracion = obtenerValoracionCuidador(id, nivel, porcentaje, mediaActual, nombreCompleto);
+        const valoracion = obtenerValoracionCuidador(id, comparacionPorJuego[id], nombreCompleto);
 
-        // Recomendación adicional solo cuando el nivel es alerta
-        const recomendacionHTML = nivel === 'alerta' ? `
+        // Recomendación adicional solo tras dos meses seguidos bastante por debajo
+        const recomendacionHTML = nivel === REQUIERE_ATENCION ? `
             <div class="clinical-note">
                 <div class="clinical-note__title">Recomendación</div>
                 <p class="clinical-note__text">Le recomendamos comentar estos resultados con el equipo médico de referencia de ${nombreCompleto} para una valoración más detallada, especialmente si usted ha observado dificultades en su vida diaria: desorientación, olvidos frecuentes de objetos o dificultad para seguir instrucciones visuales.</p>
             </div>` : '';
 
         tarjetasHTML += `
-        <article class="juego-card juego-card--${nivel}">
+        <article class="juego-card juego-card--${clase}">
             <div class="juego-card__header">
                 <div>
                     <h3 class="juego-card__title">${INFO_JUEGOS[id]?.nombre || `Juego ${id}`}</h3>
                     <div class="juego-card__area">${INFO_JUEGOS[id]?.area || ''}</div>
                 </div>
-                <span class="juego-card__badge juego-card__badge--${nivel}">${badgeTexto}</span>
+                <span class="juego-card__badge juego-card__badge--${clase}">${etiqueta}</span>
             </div>
             <div class="juego-card__metrics">
                 <div class="juego-card__metric">
@@ -172,7 +184,7 @@ function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
                 </div>
                 <div class="juego-card__metric-divider"></div>
                 <div class="juego-card__metric">
-                    <span class="juego-card__metric-value juego-card__metric-value--${nivel}">${variacion ?? '—'}</span>
+                    <span class="juego-card__metric-value juego-card__metric-value--${clase}">${variacion ?? '—'}</span>
                     <span class="juego-card__metric-label">Variación</span>
                 </div>
             </div>
@@ -182,7 +194,7 @@ function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
                     <span>${porcentaje === null ? 'Sin datos para comparar' : `${porcentaje}% respecto a histórico`}</span>
                 </div>
                 <div class="juego-card__progress-track">
-                    <div class="juego-card__progress-fill juego-card__progress-fill--${nivel}" style="width:${anchoBar}%"></div>
+                    <div class="juego-card__progress-fill juego-card__progress-fill--${clase}" style="width:${anchoBar}%"></div>
                 </div>
             </div>
             <div class="juego-card__interpretation-block">
@@ -241,20 +253,12 @@ function generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos) {
 
     const { juegosConDatos, comparacionPorJuego } = calcularDatosBase(partidas, historico);
 
-    // Mensajes motivacionales según el nivel de rendimiento
-    const MENSAJES = {
-        bien:   '¡Lo estás haciendo genial! 🎉',
-        bajo:   'Este mes puedes mejorar un poco. ¡Ánimo! 💪',
-        alerta: 'Este mes ha costado un poco más. ¡No te preocupes, lo irás mejorando! 🙌',
-        'sin-datos': '¡Sigue jugando y pronto podrás ver aquí tu evolución! 🌱'
-    };
-
     let tarjetasHTML = '';
     juegosConDatos.forEach(id => {
-        const { actual: mediaActual, historico: mediaAnterior, porcentaje } = comparacionPorJuego[id];
-        const nivel         = obtenerNivel(porcentaje);
+        const { actual: mediaActual, historico: mediaAnterior, porcentaje, nivel } = comparacionPorJuego[id];
+        const { clase, mensaje } = PRESENTACION[nivel];
         const variacion     = porcentaje === null ? null : textoVariacion(porcentaje);
-        const recomendaciones = obtenerRecomendacionesUsuario(id, porcentaje);
+        const recomendaciones = obtenerRecomendacionesUsuario(id, nivel);
 
         // La media histórica solo se muestra si hay con qué comparar
         const mediaAnteriorHTML = mediaAnterior === null ? '' : `
@@ -265,8 +269,8 @@ function generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos) {
                 </div>
                 <div class="score-compare__arrow" aria-hidden="true">→</div>`;
 
-        // Preguntas de reflexión solo para nivel alerta
-        const reflexionHTML = nivel === 'alerta' ? `
+        // Preguntas de reflexión solo tras dos meses seguidos bastante por debajo
+        const reflexionHTML = nivel === REQUIERE_ATENCION ? `
             <div class="reflexion-box">
                 <div class="reflexion-box__title">Preguntas de reflexión</div>
                 <ul>
@@ -277,12 +281,12 @@ function generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos) {
             </div>` : '';
 
         tarjetasHTML += `
-        <article class="juego-card juego-card--${nivel}">
+        <article class="juego-card juego-card--${clase}">
             <h3 class="juego-card__title">${INFO_JUEGOS[id]?.nombre || `Juego ${id}`}</h3>
-            <div class="juego-card__message juego-card__message--${nivel}">${MENSAJES[nivel]}</div>
+            <div class="juego-card__message juego-card__message--${clase}">${mensaje}</div>
             <div class="score-compare">
                 ${mediaAnteriorHTML}
-                <div class="score-compare__item score-compare__item--highlight score-compare__item--${nivel}">
+                <div class="score-compare__item score-compare__item--highlight score-compare__item--${clase}">
                     <div class="score-compare__label">Este mes</div>
                     <div class="score-compare__value">${mediaActual}</div>
                     <div class="score-compare__unit">puntos${variacion === null ? '' : ` · <strong>${variacion}</strong>`}</div>
@@ -325,60 +329,65 @@ function generarPerfilCognitivoHTML(juegosConDatos, comparacionPorJuego) {
     const areas = juegosConDatos.map(id => ({
         nombre:     INFO_JUEGOS[id]?.areaCognitiva || `Área ${id}`,
         porcentaje: comparacionPorJuego[id].porcentaje,
-        nivel:      obtenerNivel(comparacionPorJuego[id].porcentaje)
+        clase:      PRESENTACION[comparacionPorJuego[id].nivel].clase
     }));
     areas.sort((a, b) => b.porcentaje - a.porcentaje);
 
     return areas.map(a => `
           <div class="perfil-bar">
             <div class="perfil-bar__label">${a.nombre}</div>
-            <div class="perfil-bar__track"><div class="perfil-bar__fill perfil-bar__fill--${a.nivel}" style="width:${Math.min(a.porcentaje ?? 0, 100)}%"></div></div>
+            <div class="perfil-bar__track"><div class="perfil-bar__fill perfil-bar__fill--${a.clase}" style="width:${Math.min(a.porcentaje ?? 0, 100)}%"></div></div>
             <div class="perfil-bar__value">${a.porcentaje === null ? '—' : `${a.porcentaje}%`}</div>
           </div>`
     ).join('');
 }
 
-// Compara la media del mes con la histórica. El nivel "bien" empieza en el 70 %,
-// así que la puntuación puede quedar por encima, igual o por debajo de la media
+// Qué conviene observar en el día a día según el área de cada juego
+const AREA_JUEGO = {
+    1: {
+        tareas: 'lenguaje y memoria semántica',
+        observar: 'le cuesta encontrar palabras en las conversaciones o completar frases habituales'
+    },
+    2: {
+        tareas: 'atención selectiva y funciones ejecutivas',
+        observar: 'se distrae con frecuencia o le cuesta completar tareas cotidianas'
+    },
+    3: {
+        tareas: 'memoria visual y atención espacial',
+        observar: 'le cuesta orientarse o recordar dónde están los objetos'
+    }
+};
+
+// Compara la media del mes con la histórica, sin valorar si es mucho o poco
 function compararConHistorico(porcentaje) {
     const variacion = porcentaje - 100;
     if (variacion > 0) return `supera su media histórica en un ${variacion}%`;
     if (variacion === 0) return 'está al nivel de su media histórica';
-    return `se sitúa un ${Math.abs(variacion)}% por debajo de su media histórica, aunque se mantiene dentro del margen de buen rendimiento`;
+    return `se sitúa un ${Math.abs(variacion)}% por debajo de su media histórica`;
 }
 
 // Devuelve el texto de valoración por juego y nivel, dirigido al cuidador.
 // Describe las puntuaciones y orienta: no interpreta causas ni diagnostica
-function obtenerValoracionCuidador(juegoId, nivel, porcentaje, mediaActual, nombreUsuario) {
+function obtenerValoracionCuidador(juegoId, { nivel, porcentaje, actual }, nombreUsuario) {
     if (nivel === 'sin-datos')
         return `Todavía no hay partidas suficientes del mismo nivel para comparar este mes con los anteriores. Cuando ${nombreUsuario} juegue más, el informe mostrará su evolución en esta área.`;
 
-    const variacionTexto = `${Math.abs(porcentaje - 100)}%`;
-    const comparacion = compararConHistorico(porcentaje);
+    const { tareas, observar } = AREA_JUEGO[juegoId];
+    const inicio = `El rendimiento de ${nombreUsuario} en tareas de ${tareas}`;
+    const puntos = `La puntuación actual (${actual} puntos) ${compararConHistorico(porcentaje)}`;
 
     const valoraciones = {
-        1: { // Acaba el Refrán
-            bien:   `Su usuario/a, ${nombreUsuario}, muestra un <strong>rendimiento sólido</strong> en tareas de evocación léxica y memoria semántica. La puntuación actual (${mediaActual} puntos) ${comparacion}. Anímele a seguir practicando.`,
-            bajo:   `Se observa un <strong>descenso moderado</strong> en las tareas de evocación léxica y memoria semántica de ${nombreUsuario}. La puntuación actual (${mediaActual} puntos) se sitúa un ${variacionTexto} por debajo de su media histórica. Le recomendamos observar si ${nombreUsuario} presenta dificultades para encontrar palabras en conversaciones cotidianas o para completar frases habituales.`,
-            alerta: `El rendimiento de ${nombreUsuario} en tareas de lenguaje y memoria semántica ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Un mes con peores resultados puede deberse a muchos motivos. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
-        },
-        2: { // Encuentra el Intruso
-            bien:   `Su usuario/a, ${nombreUsuario}, mantiene un <strong>buen nivel</strong> en tareas de atención selectiva y funciones ejecutivas. La puntuación actual (${mediaActual} puntos) ${comparacion}. Anímele a seguir practicando.`,
-            bajo:   `Se observa un <strong>descenso apreciable</strong> en las tareas de atención selectiva y funciones ejecutivas de ${nombreUsuario}. La puntuación actual (${mediaActual} puntos) se sitúa un ${variacionTexto} por debajo de su media histórica. Le recomendamos que observe si ${nombreUsuario} presenta distracciones frecuentes o dificultad para completar tareas cotidianas, y que valore si existen <strong>factores externos</strong> (cambios en medicación, calidad del descanso, estado emocional) que puedan estar influyendo.`,
-            alerta: `El rendimiento de ${nombreUsuario} en atención selectiva y funciones ejecutivas ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Un mes con peores resultados puede deberse a muchos motivos. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
-        },
-        3: { // Memory
-            bien:   `Su usuario/a, ${nombreUsuario}, muestra un <strong>rendimiento sólido</strong> en memoria visual y atención espacial. La puntuación actual (${mediaActual} puntos) ${comparacion}. Anímele a seguir practicando.`,
-            bajo:   `Se observa un <strong>descenso moderado</strong> en las tareas de memoria visual y atención espacial de ${nombreUsuario}. La puntuación actual (${mediaActual} puntos) se sitúa un ${variacionTexto} por debajo de su media histórica. Conviene vigilar la evolución en las próximas semanas y observar si ${nombreUsuario} muestra dificultades para orientarse o para recordar la ubicación de objetos.`,
-            alerta: `El rendimiento de ${nombreUsuario} en memoria visual y atención espacial ha experimentado un <strong>descenso significativo</strong>, situándose en un ${porcentaje}% respecto a su referencia histórica. Un mes con peores resultados puede deberse a muchos motivos. Le pedimos que preste especial atención a posibles señales en el día a día de ${nombreUsuario}.`
-        }
+        'por-encima': `${inicio} está <strong>por encima de lo habitual</strong>. ${puntos}. Anímele a seguir practicando.`,
+        'habitual': `${inicio} está <strong>en su línea habitual</strong>. ${puntos}, dentro de lo que suelen variar sus partidas. Anímele a seguir practicando.`,
+        'algo-por-debajo': `${inicio} está <strong>algo por debajo</strong> de lo habitual. ${puntos}. Puede ser una variación normal de un mes a otro. Si le parece, observe si ${observar}.`,
+        'bastante-por-debajo': `${inicio} está <strong>bastante por debajo</strong> de lo habitual. ${puntos}. Un solo mes con peores resultados puede deberse a muchos motivos, como el cansancio, el estado de ánimo o un cambio de medicación. Le recomendamos observar si ${observar}. Si se repite el próximo mes, se lo indicaremos.`,
+        [REQUIERE_ATENCION]: `${inicio} lleva <strong>dos meses seguidos bastante por debajo</strong> de lo habitual. ${puntos}. Le pedimos que preste atención a si ${observar}.`
     };
-
-    return valoraciones[juegoId]?.[nivel] || `Rendimiento actual de ${nombreUsuario}: ${porcentaje}% respecto a la media histórica.`;
+    return valoraciones[nivel];
 }
 
 // Devuelve recomendaciones personalizadas por juego y nivel de rendimiento para el informe del usuario
-function obtenerRecomendacionesUsuario(juegoId, porcentajeRendimiento) {
+function obtenerRecomendacionesUsuario(juegoId, nivel) {
 
     const recomendacionesPorJuego = {
         1: { // Acaba el refrán
@@ -422,31 +431,17 @@ function obtenerRecomendacionesUsuario(juegoId, porcentajeRendimiento) {
         }
     };
 
-    let categoria;
-    // Sin comparación se proponen ejercicios generales, sin valorar el rendimiento
-    if (porcentajeRendimiento === null) categoria = "bajas";
-    else if (porcentajeRendimiento >= UMBRALES.BIEN) categoria = "bien";
-    else if (porcentajeRendimiento >= UMBRALES.BAJO) categoria = "bajas";
-    else categoria = "muyBajas";
-
+    const categoria = PRESENTACION[nivel].recomendaciones;
     return recomendacionesPorJuego[juegoId]?.[categoria] || [];
 }
 
-// Media y número de partidas por juego y nivel, solo con las anteriores a la fecha dada.
-// AVG llega como texto desde MariaDB: se convierte a número
-async function obtenerHistorico(usuarioId, antesDe) {
-    const filas = await Partida.findAll({
+// Partidas anteriores a la fecha dada, con lo justo para calcular la referencia de la persona
+function obtenerHistorico(usuarioId, antesDe) {
+    return Partida.findAll({
         where: { usuario_id: usuarioId, fecha: { [Op.lt]: antesDe } },
-        attributes: [
-            'juego_id',
-            'nivel',
-            [sequelize.fn('AVG', sequelize.col('puntuacion')), 'media'],
-            [sequelize.fn('COUNT', sequelize.col('id_partida')), 'total']
-        ],
-        group: ['juego_id', 'nivel'],
+        attributes: ['juego_id', 'nivel', 'puntuacion', 'fecha'],
         raw: true
     });
-    return filas.map(f => ({ ...f, media: Number(f.media), total: Number(f.total) }));
 }
 
 // Genera y envía los informes mensuales en PDF a cada usuario y su cuidador
