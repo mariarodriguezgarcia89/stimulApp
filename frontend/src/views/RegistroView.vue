@@ -469,6 +469,15 @@ select {
   opacity: 0.7;
 }
 
+/* Ventana estrecha y alta (tablet en vertical): el hueco está debajo de la caja, no al lado */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .ilustracion-wrapper {
+    --ancho-dibujo: clamp(120px, max(calc((50vw - 256px) * 1.15), calc((50vh - 19rem) * 1.5)), 420px);
+    right: auto;
+    justify-content: flex-start;
+  }
+}
+
 /* ─── MÓVIL ─── */
 @media (max-width: 768px) {
   .registro-page {
