@@ -22,6 +22,10 @@ export const mensajes = {
   emailOPasswordIncorrectos: 'El correo o la contraseña no son correctos. Por favor, revísalos y vuelve a intentarlo.',
   errorLogin: 'Ha ocurrido un problema al entrar en tu cuenta. Por favor, inténtalo de nuevo en unos instantes.',
 
+  // Mensajes de la recuperación de contraseña
+  emailRecuperarObligatorio: 'Escribe el correo con el que creaste tu cuenta.',
+  sinConexion: 'No se ha podido conectar con StimulApp. Comprueba tu conexión a internet e inténtalo de nuevo en unos minutos.',
+
   // Mensajes de éxito y error del perfil
   errorActualizarPerfil: 'No hemos podido guardar los cambios en tu perfil. Por favor, inténtalo de nuevo.',
   exitoActualizarPerfil: '✅ ¡Muy bien! Tus datos se han guardado correctamente.',

@@ -49,4 +49,26 @@ const limiteCambioPassword = limitador({
     mensaje: 'Se han hecho demasiados intentos seguidos. Por seguridad, espere 15 minutos y vuelva a intentarlo.'
 });
 
-module.exports = { limiteLogin, limiteRegistro, limiteCheckEmail, limiteCambioPassword };
+// Pedir el enlace de recuperación: 20 cada 15 minutos (además, máximo 3 correos por cuenta y hora)
+const limiteRecuperar = limitador({
+    ventana: QUINCE_MINUTOS,
+    maximo: 20,
+    mensaje: 'Se han pedido demasiados correos seguidos. Por favor, espere 15 minutos y vuelva a intentarlo.'
+});
+
+// Cambiar la contraseña con el enlace: 20 intentos fallidos cada 15 minutos
+const limiteRestablecer = limitador({
+    ventana: QUINCE_MINUTOS,
+    maximo: 20,
+    soloFallos: true,
+    mensaje: 'Se han hecho demasiados intentos seguidos. Por seguridad, espere 15 minutos y vuelva a intentarlo.'
+});
+
+module.exports = {
+    limiteLogin,
+    limiteRegistro,
+    limiteCheckEmail,
+    limiteCambioPassword,
+    limiteRecuperar,
+    limiteRestablecer
+};
