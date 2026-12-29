@@ -32,6 +32,8 @@ export default defineConfig({
       workbox: {
         // Precachea la app y las imágenes de los juegos; la API va a otro origen y nunca se cachea
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+        // Dibujos de la primera versión del Intruso: ya no salen en el juego
+        globIgnores: ['intrusos/*.png'],
       },
     }),
   ],
