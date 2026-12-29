@@ -83,7 +83,7 @@ Marca `[x]` al completar cada tarea.
 - [ ] Tutorial de bienvenida en el primer uso
 - [x] RGPD: consentimiento en el registro y al entrar, permiso y respuesta del cuidador, preferencias de correo
 - [ ] RGPD: completar la política de privacidad (datos en `frontend/src/utils/privacidad.js`), revisarla con un profesional y poner `ES_BORRADOR` a `false`
-- [ ] RGPD: servir la fuente y Chart.js de los informes desde el propio servidor (ahora los piden a Google y Cloudflare)
+- [x] RGPD: los informes llevan dentro la fuente y Chart.js, sin peticiones a Google ni a Cloudflare
 - [x] RGPD: exportar mis datos y borrado real de la cuenta a los 30 días
 - [ ] RGPD: plazo de conservación de datos (cuentas sin uso y las desactivadas antes de tener fecha de baja)
 
