@@ -5,6 +5,7 @@ const auth = require('../middleware/auth').conConsentimiento;
 const { sequelize, Estadistica, Partida, Juego } = require('../models');
 const { Op } = require('sequelize');
 const { compararRendimiento, NIVEL } = require('../services/criterioRendimiento');
+const { calcularRacha } = require('../services/sesionService');
 
 const PARTIDAS_TENDENCIA = 5;
 
@@ -116,65 +117,10 @@ async function calcularRachaDias(usuarioId) {
     const partidas = await Partida.findAll({
         where: { usuario_id: usuarioId },
         attributes: ['fecha'],
-        order: [['fecha', 'DESC']],
         raw: true
     });
 
-    if (partidas.length === 0) {
-        return { actual: 0, record: 0, ultima_partida: null };
-    }
-
-    // Convertir a strings YYYY-MM-DD únicos (sin hora)
-    const diasUnicos = [...new Set(
-        partidas.map(p => new Date(p.fecha).toISOString().slice(0, 10))
-    )].sort().reverse();
-    // diasUnicos = ['2026-05-02', '2026-05-01', '2026-04-29', ...] (descendente)
-
-    // ── Racha actual: días consecutivos hasta hoy o ayer ──
-    const hoy = new Date().toISOString().slice(0, 10);
-    const ayer = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-
-    let rachaActual = 0;
-    let fechaEsperada = diasUnicos[0] === hoy ? hoy : (diasUnicos[0] === ayer ? ayer : null);
-
-    if (fechaEsperada) {
-        for (const dia of diasUnicos) {
-            if (dia === fechaEsperada) {
-                rachaActual++;
-                // Calcular el día anterior
-                const d = new Date(fechaEsperada);
-                d.setDate(d.getDate() - 1);
-                fechaEsperada = d.toISOString().slice(0, 10);
-            } else {
-                break;
-            }
-        }
-    }
-
-    // ── Récord histórico: la racha más larga jamás registrada ──
-    let recordRacha = 0;
-    let rachaTemp = 1;
-    const diasOrdenadosAsc = [...diasUnicos].reverse(); // ahora ascendente
-
-    for (let i = 1; i < diasOrdenadosAsc.length; i++) {
-        const anterior = new Date(diasOrdenadosAsc[i - 1]);
-        const actual = new Date(diasOrdenadosAsc[i]);
-        const diffDias = (actual - anterior) / 86400000;
-
-        if (diffDias === 1) {
-            rachaTemp++;
-        } else {
-            recordRacha = Math.max(recordRacha, rachaTemp);
-            rachaTemp = 1;
-        }
-    }
-    recordRacha = Math.max(recordRacha, rachaTemp);
-
-    return {
-        actual: rachaActual,
-        record: Math.max(recordRacha, rachaActual),
-        ultima_partida: diasUnicos[0]
-    };
+    return calcularRacha(partidas.map(p => p.fecha));
 }
 
 router.get('/resumen', auth, async (req, res) => {

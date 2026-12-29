@@ -80,6 +80,7 @@ Marca `[x]` al completar cada tarea.
 - [x] "Olvidé mi contraseña" (tabla `tokens` + email con enlace de un solo uso)
 - [ ] "Recuérdame" / refresh token
 - [ ] Foto de perfil desde PerfilView
+- [x] Sesión de hoy: los tres juegos seguidos desde el menú, con el último nivel usado y los días seguidos
 - [ ] Tutorial de bienvenida en el primer uso
 - [x] RGPD: consentimiento en el registro y al entrar, permiso y respuesta del cuidador, preferencias de correo
 - [ ] RGPD: completar la política de privacidad (datos en `frontend/src/utils/privacidad.js`), revisarla con un profesional y poner `ES_BORRADOR` a `false`

@@ -14,6 +14,7 @@ import RefranView from '@/views/RefranView.vue'
 import MemoryView from '@/views/MemoryView.vue'
 import IntrusoView from '@/views/IntrusoView.vue'
 import EstadisticasView from '@/views/EstadisticasView.vue'
+import SesionCompletadaView from '@/views/SesionCompletadaView.vue'
 import NoEncontradaView from '@/views/NoEncontradaView.vue'
 
 const DIFICULTADES = ['facil', 'dificil']
@@ -117,6 +118,12 @@ const router = createRouter({
       component: IntrusoView,
       meta: { requiresAuth: true, cabecera: true },
       beforeEnter: exigirDificultad
+    },
+    {
+      path: '/sesion-completada',
+      name: 'SesionCompletada',
+      component: SesionCompletadaView,
+      meta: { requiresAuth: true, cabecera: true }
     },
     {
       path: '/estadisticas',

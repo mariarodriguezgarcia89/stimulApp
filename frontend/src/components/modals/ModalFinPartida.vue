@@ -1,7 +1,9 @@
 <script setup>
 // Modal de fin de partida: muestra puntuación, progreso, estadísticas y comparativa con la media histórica
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useVentana } from '@/composables/useVentana'
+import { useSesionStore } from '@/stores/sesion'
 
 // Sin Escape: hay que elegir entre jugar otra vez o volver al menú
 const { ventana } = useVentana()
@@ -20,6 +22,25 @@ const props = defineProps({
 })
 
 defineEmits(['jugarOtraVez', 'cerrar', 'reintentar'])
+
+// Dentro de la sesión de hoy, el botón principal lleva al juego siguiente o a la felicitación final
+const route = useRoute()
+const router = useRouter()
+const sesion = useSesionStore()
+const enSesion = ref(false)
+
+onMounted(async () => {
+    if (!route.query.sesion) return
+    // Al recargar la página en mitad de un juego se pierde lo cargado en el menú
+    if (!sesion.cargada) await sesion.cargar()
+    if (!sesion.cargada) return
+    sesion.marcarHecho(route.path.split('/').pop())
+    enSesion.value = true
+})
+
+function seguirSesion() {
+    router.push(sesion.siguiente ? sesion.rutaDe(sesion.siguiente) : '/sesion-completada')
+}
 
 const medalla = computed(() => {
     const ratio = props.total > 0 ? props.acertados / props.total : 0
@@ -104,7 +125,14 @@ const mejora = computed(() =>
 
                 <!-- Acciones -->
                 <div class="acciones">
-                    <button class="btn-principal" @click="$emit('jugarOtraVez')">🔄 Jugar otra vez</button>
+                    <template v-if="enSesion">
+                        <p class="sesion-progreso">Sesión de hoy: {{ sesion.hechos }} de {{ sesion.juegos.length }}</p>
+                        <button class="btn-principal" @click="seguirSesion">
+                            {{ sesion.siguiente ? `Siguiente: ${sesion.siguiente.nombre}` : 'Terminar la sesión' }} <span aria-hidden="true">→</span>
+                        </button>
+                        <button class="btn-menu" @click="$emit('jugarOtraVez')">🔄 Jugar otra vez</button>
+                    </template>
+                    <button v-else class="btn-principal" @click="$emit('jugarOtraVez')">🔄 Jugar otra vez</button>
                     <button class="btn-menu" @click="$emit('cerrar')">← Volver al menú</button>
                 </div>
 
@@ -302,6 +330,14 @@ const mejora = computed(() =>
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+}
+
+.sesion-progreso {
+    margin: 0;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-texto);
 }
 
 .btn-menu {

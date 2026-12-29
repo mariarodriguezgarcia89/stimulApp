@@ -6,6 +6,7 @@ const { sequelize, Partida, Estadistica, Juego, Usuario } = require('../models')
 const { cuidadorRecibe, tokenCuidador } = require('../services/cuidadorService');
 const { enviarCorreoAlCuidador } = require('../services/emailService');
 const { validarPartida } = require('../validaciones/partida');
+const { resumirSesion } = require('../services/sesionService');
 const { compararRendimiento, NIVEL, MIN_PARTIDAS_RECIENTES } = require('../services/criterioRendimiento');
 
 // Alerta al cuidador si las últimas 3 partidas quedan bastante por debajo de lo habitual
@@ -24,6 +25,25 @@ router.get('/mis-partidas', auth, async (req, res) => {
         res.json(partidas);
     } catch (error) {
         res.status(500).json({ error: 'Error al obtener las partidas del usuario.' });
+    }
+});
+
+// GET /partidas/sesion-hoy — juegos hechos hoy, nivel que toca en cada uno y días seguidos jugando
+router.get('/sesion-hoy', auth, async (req, res) => {
+    try {
+        const [juegos, partidas] = await Promise.all([
+            Juego.findAll({ where: { activo: true }, attributes: ['id_juego'], raw: true }),
+            Partida.findAll({
+                where: { usuario_id: req.user.id },
+                attributes: ['juego_id', 'nivel', 'fecha'],
+                order: [['fecha', 'DESC'], ['id_partida', 'DESC']],
+                raw: true
+            })
+        ]);
+        res.json(resumirSesion(juegos, partidas));
+    } catch (error) {
+        console.error('Error al obtener la sesión de hoy:', error);
+        res.status(500).json({ error: 'Error al obtener la sesión de hoy.' });
     }
 });
 
