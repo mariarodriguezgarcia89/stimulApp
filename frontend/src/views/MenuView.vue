@@ -3,8 +3,10 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useSesionStore } from '@/stores/sesion'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
 import TarjetaSesion from '@/components/TarjetaSesion.vue'
+import ModalBienvenida from '@/components/modals/ModalBienvenida.vue'
 import ModalDificultad from '@/components/modals/ModalDificultad.vue'
 import fondoMenu from '@/assets/fondo-menu.png' 
 
@@ -33,6 +35,7 @@ const JUEGOS = {
 
 const router = useRouter()
 const authStore = useAuthStore()
+const sesion = useSesionStore()
 
 onMounted(() => {
   if (!authStore.token) router.push('/login')
@@ -97,6 +100,8 @@ function seleccionarDificultad(nivel) {
         </div>
       </div>
     </main>
+
+    <ModalBienvenida v-if="sesion.mostrarBienvenida" @cerrar="sesion.cerrarBienvenida()" />
 
     <ModalDificultad
       v-if="juegoSeleccionado"

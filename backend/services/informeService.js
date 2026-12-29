@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { escaparHTML } = require('../utils/escaparHTML.js');
 const { calcularDatosBase, porcentajeAciertos, REQUIERE_ATENCION } = require('./calculoInforme.js');
+const { diaDe } = require('./sesionService');
 const { incrustarRecursos } = require('./recursosInforme.js');
 const { guardarInforme, limpiarInformesAntiguos } = require('./almacenInformes.js');
 
@@ -142,7 +143,7 @@ function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
     // cada juego y nivel tiene un máximo de puntos distinto
     const coloresLinea = juegosConDatos.map(id => COLORES_JUEGO[id] || '#7B2D3E');
     const todasLasFechas = [...new Set(
-        partidas.map(p => new Date(p.fecha).toISOString().split('T')[0])
+        partidas.map(p => diaDe(p.fecha))
     )].sort();
     const fechasFormateadas = todasLasFechas.map(f =>
         new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
@@ -150,7 +151,7 @@ function generarHTMLCuidador(usuario, partidas, historico, diasUnicos) {
     const seriesLinea = juegosConDatos.map((id, idx) => {
         const puntosPorFecha = {};
         partidasPorJuego[id].forEach(p => {
-            const fecha = new Date(p.fecha).toISOString().split('T')[0];
+            const fecha = diaDe(p.fecha);
             if (!puntosPorFecha[fecha]) puntosPorFecha[fecha] = [];
             puntosPorFecha[fecha].push(porcentajeAciertos(p));
         });

@@ -11,6 +11,7 @@ export const useSesionStore = defineStore('sesion', () => {
   const juegos = ref([])
   const racha = ref(0)
   const cargada = ref(false)
+  const mostrarBienvenida = ref(false)
   let usuario = null
 
   const hechos = computed(() => juegos.value.filter(j => j.hecho).length)
@@ -26,6 +27,7 @@ export const useSesionStore = defineStore('sesion', () => {
       cargada.value = false
       juegos.value = []
       racha.value = 0
+      mostrarBienvenida.value = false
     }
     try {
       const datos = await partidaService.obtenerSesionHoy()
@@ -38,10 +40,19 @@ export const useSesionStore = defineStore('sesion', () => {
       })
       racha.value = datos.racha
       cargada.value = true
+      // Solo a quien no ha jugado nunca ni la ha cerrado ya en este dispositivo
+      mostrarBienvenida.value = datos.primeraVez && !localStorage.getItem(claveBienvenida())
       return true
     } catch {
       return false
     }
+  }
+
+  const claveBienvenida = () => `bienvenidaVista:${usuario}`
+
+  function cerrarBienvenida() {
+    localStorage.setItem(claveBienvenida(), 'true')
+    mostrarBienvenida.value = false
   }
 
   function marcarHecho(clave) {
@@ -51,5 +62,5 @@ export const useSesionStore = defineStore('sesion', () => {
 
   const rutaDe = juego => ({ path: `/juego/${juego.clave}`, query: { dificultad: juego.nivel, sesion: '1' } })
 
-  return { juegos, racha, cargada, hechos, siguiente, completada, cargar, marcarHecho, rutaDe }
+  return { juegos, racha, cargada, hechos, siguiente, completada, mostrarBienvenida, cargar, cerrarBienvenida, marcarHecho, rutaDe }
 })

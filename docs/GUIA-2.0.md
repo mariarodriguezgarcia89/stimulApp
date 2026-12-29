@@ -81,7 +81,7 @@ Marca `[x]` al completar cada tarea.
 - [ ] "Recuérdame" / refresh token
 - [ ] Foto de perfil desde PerfilView
 - [x] Sesión de hoy: los tres juegos seguidos desde el menú, con el último nivel usado y los días seguidos
-- [ ] Tutorial de bienvenida en el primer uso
+- [x] Bienvenida en tres pasos en el primer uso, que se puede volver a ver desde el perfil
 - [x] RGPD: consentimiento en el registro y al entrar, permiso y respuesta del cuidador, preferencias de correo
 - [ ] RGPD: completar la política de privacidad (datos en `frontend/src/utils/privacidad.js`), revisarla con un profesional y poner `ES_BORRADOR` a `false`
 - [x] RGPD: los informes llevan dentro la fuente y Chart.js, sin peticiones a Google ni a Cloudflare
