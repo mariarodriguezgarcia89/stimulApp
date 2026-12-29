@@ -9,6 +9,7 @@ import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFec
 import avatarDefault from '@/assets/avatar-default.jpg'
 import fondoPerfil from '@/assets/fondo-perfil.png'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import ModalBienvenida from '@/components/modals/ModalBienvenida.vue'
 import ModalEliminarCuenta from '@/components/modals/ModalEliminarCuenta.vue'
 
 const router = useRouter()
@@ -199,6 +200,7 @@ async function descargarDatos(formato) {
 }
 
 const mostrarModalEliminar = ref(false)
+const mostrarBienvenida = ref(false)
 
 function handleEliminarCuenta() {
   if (eliminando.value) return
@@ -398,6 +400,7 @@ function handleEliminarCuenta() {
           </div>
         </div>
 
+        <p class="enlace-privacidad"><button class="btn-json" @click="mostrarBienvenida = true">Volver a ver la bienvenida</button></p>
         <p class="enlace-privacidad"><RouterLink to="/privacidad">Política de privacidad</RouterLink></p>
         <p class="creditos">
           Dibujos de los juegos: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a>,
@@ -412,6 +415,8 @@ function handleEliminarCuenta() {
 
       </div>
     </div>
+
+    <ModalBienvenida v-if="mostrarBienvenida" @cerrar="mostrarBienvenida = false" />
 
     <ModalEliminarCuenta
       v-if="mostrarModalEliminar"
