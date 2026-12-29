@@ -1,5 +1,7 @@
 // Validación de los datos de registro y login: tipos, formatos y longitudes antes de tocar la base de datos
 
+const { VERSION_PRIVACIDAD } = require('../config/privacidad');
+
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_TEXTO = 100;
 const MAX_EMAIL = 254;
@@ -32,6 +34,25 @@ function validarPassword(password) {
     return null;
 }
 
+// La persona tiene que haber aceptado la política vigente, no una anterior que tuviera en pantalla
+function validarPrivacidad(version) {
+    if (version === undefined || version === null || version === '')
+        return 'Para continuar, acepte la política de privacidad.';
+    if (version !== VERSION_PRIVACIDAD)
+        return 'La política de privacidad ha cambiado. Cierre la aplicación, vuelva a abrirla y léala de nuevo.';
+    return null;
+}
+
+// Datos del cuidador enviados desde el perfil. Sin correo, se quita al cuidador
+function validarCuidador(body) {
+    const nombre = limpiar(body?.nombre);
+    const email = limpiar(body?.email)?.toLowerCase() ?? null;
+    if (nombre && nombre.length > MAX_TEXTO) return { error: `El nombre no puede superar los ${MAX_TEXTO} caracteres.` };
+    if (email && !validarEmail(email)) return { error: 'El formato del correo del cuidador no es válido.' };
+    if (nombre && !email) return { error: 'Escriba también el correo del cuidador.' };
+    return { datos: { nombre, email, autoriza: body?.autoriza === true } };
+}
+
 // Devuelve { error } o { datos } con los campos ya limpios y normalizados
 function validarRegistro(body) {
     const b = body ?? {};
@@ -55,7 +76,12 @@ function validarRegistro(body) {
     if (!fechaNacimientoValida(fecha_nacimiento))
         return { error: 'La fecha de nacimiento no es válida.' };
 
-    return { datos: { nombre, apellidos, email, password, fecha_nacimiento, nombre_cuidador, email_cuidador } };
+    const errorPrivacidad = validarPrivacidad(b.privacidad_version);
+    if (errorPrivacidad) return { error: errorPrivacidad };
+    if (email_cuidador && b.autoriza_cuidador !== true)
+        return { error: 'Para añadir a su cuidador, marque la casilla que nos permite escribirle.' };
+
+    return { datos: { nombre, apellidos, email, password, fecha_nacimiento, nombre_cuidador: email_cuidador && nombre_cuidador, email_cuidador } };
 }
 
 // Devuelve el correo limpio y en minúsculas, o null si no es válido
@@ -74,4 +100,4 @@ function validarLogin(body) {
     return { datos: { email, password } };
 }
 
-module.exports = { validarRegistro, validarLogin, validarEmail, validarPassword, fechaNacimientoValida };
+module.exports = { validarPrivacidad, validarCuidador, validarRegistro, validarLogin, validarEmail, validarPassword, fechaNacimientoValida };

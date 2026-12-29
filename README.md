@@ -281,6 +281,9 @@ Usan el runner de tests que trae Node (`node:test`) y `supertest`, que hace peti
 - **Registro e inicio de sesión** con correo y contraseña, protegido mediante tokens JWT.
 - **Recuperación de contraseña**: se envía por correo un enlace que caduca en 1 hora y solo sirve una vez. En la base de datos se guarda únicamente su huella (SHA-256).
 - **Perfil de usuario** editable: nombre, apellidos, fecha de nacimiento y datos del cuidador.
+- **Consentimientos**: para usar la app hay que aceptar la política de privacidad vigente (`/privacidad`); si cambia, se vuelve a pedir al entrar.
+- **Permiso del cuidador**: la persona autoriza el envío y el cuidador lo acepta desde un correo. Hasta entonces no recibe ningún resultado, y puede darse de baja desde cualquier mensaje.
+- **Preferencias de correo**: el informe mensual y el recordatorio se activan o desactivan por separado.
 - **Descarga de datos**: cada persona puede guardar una copia de todo lo suyo en una página legible o en JSON.
 - **Eliminación de cuenta**: se cierra al momento, se puede recuperar durante 30 días al iniciar sesión y después una tarea diaria borra el perfil, las partidas, las estadísticas y los informes.
 - **Cierre de sesión**.

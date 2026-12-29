@@ -28,6 +28,19 @@ function eliminarCuenta() {
     })
 }
 
+// Cambia o quita (sin correo) al cuidador. Devuelve su estado
+function guardarCuidador(datos) {
+  return api.put('/usuarios/me/cuidador', datos).then(res => res.data)
+}
+
+function reenviarInvitacion() {
+  return api.post('/usuarios/me/cuidador/reenviar').then(res => res.data)
+}
+
+function aceptarPrivacidad(privacidad_version, autoriza_cuidador) {
+  return api.post('/usuarios/me/consentimiento', { privacidad_version, autoriza_cuidador })
+}
+
 // Descarga los datos de la persona en un archivo ('html' o 'json')
 async function descargarDatos(formato) {
   const { data } = await api.get('/usuarios/me/datos', { params: { formato }, responseType: 'blob' })
@@ -42,4 +55,4 @@ async function descargarDatos(formato) {
   setTimeout(() => URL.revokeObjectURL(url), 60000)
 }
 
-export default { obtenerPerfil, actualizarPerfil, eliminarCuenta, descargarDatos }
+export default { obtenerPerfil, actualizarPerfil, eliminarCuenta, descargarDatos, guardarCuidador, reenviarInvitacion, aceptarPrivacidad }

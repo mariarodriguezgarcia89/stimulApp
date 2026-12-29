@@ -5,8 +5,8 @@ import api from './api';
 function login(email, password, reactivar = false) {
     return api.post('auth/login', { email, password, reactivar })
         .then(response => {
-            const { token, nombre, foto_perfil } = response.data;
-            return { token, nombre, foto_perfil };
+            const { token, nombre, foto_perfil, falta_consentimiento } = response.data;
+            return { token, nombre, foto_perfil, falta_consentimiento };
         })
         .catch(error => {
             console.error('Error en el login:', error);

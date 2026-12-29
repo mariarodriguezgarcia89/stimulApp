@@ -22,6 +22,11 @@ export const mensajes = {
   emailOPasswordIncorrectos: 'El correo o la contraseña no son correctos. Por favor, revísalos y vuelve a intentarlo.',
   errorLogin: 'Ha ocurrido un problema al entrar en tu cuenta. Por favor, inténtalo de nuevo en unos instantes.',
 
+  // Mensajes de los consentimientos
+  privacidadObligatoria: 'Para continuar, marca la casilla de la política de privacidad.',
+  permisoCuidador: 'Para añadir a tu cuidador, marca la casilla que nos permite escribirle. Si prefieres no hacerlo, borra su correo.',
+  emailCuidadorObligatorio: 'Escribe también el correo de tu cuidador, o borra su nombre.',
+
   // Mensajes de la recuperación de contraseña
   emailRecuperarObligatorio: 'Escribe el correo con el que creaste tu cuenta.',
   sinConexion: 'No se ha podido conectar con StimulApp. Comprueba tu conexión a internet e inténtalo de nuevo en unos minutos.',
