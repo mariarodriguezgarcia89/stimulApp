@@ -1,19 +1,19 @@
 <script setup>
 // Modal de confirmación para eliminar la cuenta: se cierra ahora y se borra a los 30 días
-import { useEscape } from '@/composables/useEscape'
+import { useVentana } from '@/composables/useVentana'
 
 const emit = defineEmits(['confirmar', 'cancelar'])
 
-useEscape(() => emit('cancelar'))
+const { ventana } = useVentana(() => emit('cancelar'))
 </script>
 
 <template>
     <div class="modal">
-        <div class="modal-content modal-peligro">
+        <div class="modal-content modal-peligro" ref="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-ventana" tabindex="-1">
 
             <div class="peligro-header">
-                <div class="icono-peligro">🗑️</div>
-                <h2>Eliminar cuenta</h2>
+                <div class="icono-peligro" aria-hidden="true">🗑️</div>
+                <h2 id="titulo-ventana">Eliminar cuenta</h2>
             </div>
 
             <div class="aviso-peligro">

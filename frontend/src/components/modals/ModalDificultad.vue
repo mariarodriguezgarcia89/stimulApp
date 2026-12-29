@@ -1,6 +1,6 @@
 <script setup>
 // Modal de selección de dificultad: Normal o Avanzado, con descripción de cada modo
-import { useEscape } from '@/composables/useEscape'
+import { useVentana } from '@/composables/useVentana'
 
 const props = defineProps({
     icono: { type: String, default: '🎮' },
@@ -11,34 +11,34 @@ const props = defineProps({
 
 const emit = defineEmits(['seleccionar', 'cerrar'])
 
-useEscape(() => emit('cerrar'))
+const { ventana } = useVentana(() => emit('cerrar'))
 </script>
 
 <template>
     <div class="modal">
-        <div class="modal-content">
+        <div class="modal-content" ref="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-ventana" tabindex="-1">
             <div class="modal-header">
-                <span class="icono-principal">{{ icono }}</span>
-                <h2>{{ titulo }}</h2>
+                <span class="icono-principal" aria-hidden="true">{{ icono }}</span>
+                <h2 id="titulo-ventana">{{ titulo }}</h2>
             </div>
 
             <div class="dificultades">
                 <button class="btn-dificultad btn-normal" @click="$emit('seleccionar', 'facil')">
-                    <span class="btn-icono">🌟</span>
+                    <span class="btn-icono" aria-hidden="true">🌟</span>
                     <div class="btn-texto">
                         <span class="btn-titulo">Normal</span>
                         <span class="btn-descripcion">{{ descripcionFacil }}</span>
                     </div>
-                    <span class="btn-flecha">›</span>
+                    <span class="btn-flecha" aria-hidden="true">›</span>
                 </button>
 
                 <button class="btn-dificultad btn-avanzado" @click="$emit('seleccionar', 'dificil')">
-                    <span class="btn-icono">🏆</span>
+                    <span class="btn-icono" aria-hidden="true">🏆</span>
                     <div class="btn-texto">
                         <span class="btn-titulo">Avanzado</span>
                         <span class="btn-descripcion">{{ descripcionDificil }}</span>
                     </div>
-                    <span class="btn-flecha">›</span>
+                    <span class="btn-flecha" aria-hidden="true">›</span>
                 </button>
             </div>
 

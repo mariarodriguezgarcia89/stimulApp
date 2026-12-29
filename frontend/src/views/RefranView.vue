@@ -5,7 +5,8 @@ import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
 import EstadoCarga from '@/components/EstadoCarga.vue'
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { useAvisos } from '@/composables/useAvisos'
+import { ref, nextTick, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePartida } from '@/composables/usePartida'
 import { useTemporizador } from '@/composables/useTemporizador'
@@ -24,6 +25,10 @@ const avisoRespuestaVacia = ref(false)
 const elementosTablero = elementosTableroRefran(dificultad)
 const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
+const { aviso } = useAvisos(tiempoRestante)
+const pregunta = ref(null)
+const resultado = ref(null)
+const tiempoAgotado = ref(false)
 const refranes = ref([])
 const errorCarga = ref(false)
 const indiceActual = ref(0)
@@ -50,6 +55,17 @@ const opcionesAleatorias = computed(() => {
     ])
 })
 
+// Lleva el foco a lo que hay que leer ahora: el refrán o el resultado
+const enfocar = (elemento) => nextTick(() => elemento.value?.focus())
+
+function onTiempoAgotado() {
+    tiempoAgotado.value = true
+    avisoRespuestaVacia.value = false
+    respondido.value = true
+    ultimaRespuestaCorrecta.value = false
+    enfocar(resultado)
+}
+
 function cargarRefranes() {
     errorCarga.value = false
     refranService.obtenerRefranes()
@@ -67,10 +83,8 @@ onMounted(cargarRefranes)
 function empezarSiListo() {
     if (fechaInicio.value || mostrarModalAyuda.value || refranes.value.length === 0) return
     fechaInicio.value = Date.now()
-    if (dificultad === 'dificil') iniciarTemporizador(() => {
-        respondido.value = true
-        ultimaRespuestaCorrecta.value = false
-    })
+    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+    enfocar(pregunta)
 }
 
 onUnmounted(() => detenerTemporizador())
@@ -84,6 +98,7 @@ function responder(opcion) {
         puntos.value += PUNTOS_ACIERTO
         acertados.value++
     }
+    enfocar(resultado)
 }
 
 function normalizarTexto(texto) {
@@ -111,6 +126,7 @@ function responderTexto() {
         puntos.value += PUNTOS_ACIERTO
         acertados.value++
     }
+    enfocar(resultado)
 }
 
 function siguiente() {
@@ -136,10 +152,10 @@ function avanzar() {
     opcionElegida.value = null
     ultimaRespuestaCorrecta.value = false
     respuestaTexto.value = ''
-    if (dificultad === 'dificil') iniciarTemporizador(() => {
-        respondido.value = true
-        ultimaRespuestaCorrecta.value = false
-    })
+    tiempoAgotado.value = false
+    avisoRespuestaVacia.value = false
+    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+    enfocar(pregunta)
 }
 
 function jugarOtraVez() {
@@ -152,11 +168,11 @@ function jugarOtraVez() {
     mostrarModalFin.value = false
     acertados.value = 0
     saltados.value = 0
+    tiempoAgotado.value = false
+    avisoRespuestaVacia.value = false
     fechaInicio.value = Date.now()
-    if (dificultad === 'dificil') iniciarTemporizador(() => {
-        respondido.value = true
-        ultimaRespuestaCorrecta.value = false
-    })
+    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+    enfocar(pregunta)
 }
 
 function abrirModalSalir() {
@@ -186,10 +202,7 @@ function cancelarSalir() {
 }
 
 function reanudarTemporizador() {
-    iniciarTemporizador(() => {
-        respondido.value = true
-        ultimaRespuestaCorrecta.value = false
-    }, tiempoGuardado.value)
+    iniciarTemporizador(onTiempoAgotado, tiempoGuardado.value)
 }
 
 </script>
@@ -198,6 +211,7 @@ function reanudarTemporizador() {
   <div class="refran-page">
 
     <AppTopbar :modoJuego="true" />
+    <p class="solo-lector" aria-live="polite">{{ aviso }}</p>
 
     <div class="refran-container">
       <div class="ilustracion-wrapper">
@@ -241,7 +255,7 @@ function reanudarTemporizador() {
 
         <div class="refran-card">
           <p class="etiqueta">Completa el refrán:</p>
-          <h2 class="primera-parte">{{ refranActual.primera_parte }}</h2>
+          <h2 class="primera-parte" ref="pregunta" tabindex="-1"><span class="solo-lector">Refrán {{ indiceActual + 1 }} de {{ refranes.length }}.</span> {{ refranActual.primera_parte }}</h2>
         </div>
 
         <div class="opciones" v-if="dificultad === 'facil'">
@@ -266,11 +280,12 @@ function reanudarTemporizador() {
             v-model="respuestaTexto"
             class="input-respuesta"
             type="text"
+            aria-label="Cómo termina el refrán"
             placeholder="Escribe cómo termina el refrán..."
             :disabled="respondido"
             @keyup.enter="responderTexto"
           />
-          <p class="aviso-vacio" v-if="avisoRespuestaVacia">
+          <p class="aviso-vacio" role="alert" v-if="avisoRespuestaVacia">
         ⚠️ Debes escribir la segunda parte del refrán antes de confirmar.
           </p>
           <button class="btn-principal" :disabled="respondido" @click="responderTexto">
@@ -278,11 +293,11 @@ function reanudarTemporizador() {
           </button>
         </div>
 
-        <div class="feedback correcto" v-if="respondido && ultimaRespuestaCorrecta">
+        <div class="feedback correcto" v-if="respondido && ultimaRespuestaCorrecta" ref="resultado" tabindex="-1">
           ✅ ¡Correcto!
         </div>
-        <div class="feedback incorrecto" v-if="respondido && !ultimaRespuestaCorrecta">
-          ❌ La respuesta correcta era: <strong>{{ refranActual.opcion_correcta }}</strong>
+        <div class="feedback incorrecto" v-else-if="respondido" ref="resultado" tabindex="-1">
+          {{ tiempoAgotado ? '⏱ Se acabó el tiempo.' : '❌' }} La respuesta correcta era: <strong>{{ refranActual.opcion_correcta }}</strong>
         </div>
 
         <div class="acciones">
