@@ -313,6 +313,9 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 ### ♿ Accesibilidad
 - **Modo oscuro** para reducir la fatiga visual.
 - **Ajuste de tamaño de texto** para usuarios con dificultades visuales.
+- **Juegos con teclado**: los tres se juegan sin ratón, y las ventanas mantienen el foco dentro y lo devuelven al cerrarse.
+- **Lector de pantalla**: se leen las cartas, las imágenes, los resultados y el aviso de que quedan 10 segundos.
+- **Aciertos y fallos con un signo**, no solo con el color, y sin animaciones para quien las tenga reducidas en su dispositivo.
 - Diseño adaptado a dispositivos móviles.
 
 ---

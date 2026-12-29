@@ -65,29 +65,29 @@ function seleccionarDificultad(nivel) {
 
       <div class="grid-juegos-principal">
         <div class="tarjeta-juego caja" @click="juegoSeleccionado = 'refran'">
-          <img src="@/assets/icono-refran.png" alt="Refranes" class="logo-juego icono-oscuro" />
+          <img src="@/assets/icono-refran.png" alt="" class="logo-juego icono-oscuro" />
           <div class="juego-detalle">
             <h2>Acaba el refrán</h2>
             <p>Completa el refrán popular. Ejercita tu memoria y tu lenguaje.</p>
-            <button class="btn-principal">¡Jugar!</button>
+            <button class="btn-principal">¡Jugar! <span class="solo-lector">a Acaba el refrán</span></button>
           </div>
         </div>
 
         <div class="tarjeta-juego caja" @click="juegoSeleccionado = 'memory'">
-          <img src="@/assets/icono-memory.png" alt="Memory" class="logo-juego" />
+          <img src="@/assets/icono-memory.png" alt="" class="logo-juego" />
           <div class="juego-detalle">
             <h2>Memory</h2>
             <p>Encuentra las parejas de tarjetas. Ejercita tu memoria visual.</p>
-            <button class="btn-principal">¡Jugar!</button>
+            <button class="btn-principal">¡Jugar! <span class="solo-lector">a Memory</span></button>
           </div>
         </div>
 
         <div class="tarjeta-juego caja" @click="juegoSeleccionado = 'intruso'">
-          <img src="@/assets/icono-intruso.png" alt="Intruso" class="logo-juego icono-oscuro" />
+          <img src="@/assets/icono-intruso.png" alt="" class="logo-juego icono-oscuro" />
           <div class="juego-detalle">
             <h2>Encuentra el intruso</h2>
             <p>¿Cuál no encaja? Ejercita tu atención y concentración.</p>
-            <button class="btn-principal">¡Jugar!</button>
+            <button class="btn-principal">¡Jugar! <span class="solo-lector">a Encuentra el intruso</span></button>
           </div>
         </div>
       </div>

@@ -4,13 +4,15 @@ import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import { usePartida } from '@/composables/usePartida'
 import { useTemporizador } from '@/composables/useTemporizador'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { useAvisos } from '@/composables/useAvisos'
+import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import cartaReverso from '@/assets/carta-reverso.png'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import fondoMemory from '@/assets/fondo-memory.png'
 import { barajar } from '@/utils/barajar.js'
+import { NOMBRES_CARTAS } from '@/utils/descripciones.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE, PUNTOS_PENALIZACION } from '@/utils/constantes.js'
 import { instruccionesMemoryFacil, instruccionesMemoryDificil, elementosTableroMemory } from '@/utils/mensajes.js'
 
@@ -18,6 +20,8 @@ const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardad
 const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(60)
+const { aviso, avisar } = useAvisos(tiempoRestante)
+const zonaCartas = ref(null)
 const cartas = ref([])
 const cartasVolteadas = ref([])
 const puntos = ref(0)
@@ -75,14 +79,24 @@ function generarCartas() {
     cartas.value = barajar(pares)
 }
 
+function etiquetaCarta(carta, indice) {
+    const nombre = `Carta ${indice + 1}`
+    if (carta.emparejada) return `${nombre}: ${NOMBRES_CARTAS[carta.valor]}, pareja encontrada`
+    if (carta.visible) return `${nombre}: ${NOMBRES_CARTAS[carta.valor]}`
+    return `${nombre}, boca abajo`
+}
+
 // Enseña las cartas 3 s y después empieza la partida (y el reloj, en difícil)
 function iniciarVistaPrevia() {
     fase.value = 'vistaPrevia'
+    avisar('Las cartas se ven durante 3 segundos.')
+    nextTick(() => zonaCartas.value?.focus({ preventScroll: true }))
     cartas.value.forEach(carta => carta.visible = true)
     timeoutVistaPrevia = setTimeout(() => {
         timeoutVistaPrevia = null
         cartas.value.forEach(carta => carta.visible = false)
         fase.value = 'jugando'
+        avisar('Cartas boca abajo. Ya puedes jugar.')
         fechaInicio.value = Date.now()
         if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
     }, DURACION_VISTA_PREVIA)
@@ -142,6 +156,8 @@ function voltearCarta(carta) {
 
     carta.visible = true
     cartasVolteadas.value.push(carta)
+    const nombre = NOMBRES_CARTAS[carta.valor]
+    if (cartasVolteadas.value.length === 1) avisar(`${nombre}.`)
 
     if (cartasVolteadas.value.length === 2) {
         const carta1 = cartasVolteadas.value[0]
@@ -151,11 +167,13 @@ function voltearCarta(carta) {
             carta1.emparejada = true
             carta2.emparejada = true
             acertados.value++
+            avisar(`${nombre}. ¡Pareja! Llevas ${acertados.value} de ${totalParejas}.`)
             puntos.value += PUNTOS_ACIERTO
             cartasVolteadas.value = []
             if (acertados.value === totalParejas) terminarPartida()
         } else {
             bloqueado.value = true
+            avisar(`${nombre}. No son pareja.`)
             carta1.incorrecta = true
             carta2.incorrecta = true
             timeoutFallo = setTimeout(() => {
@@ -191,6 +209,7 @@ function jugarOtraVez() {
   <div class="memory-page">
 
     <AppTopbar :modoJuego="true" />
+    <p class="solo-lector" aria-live="polite">{{ aviso }}</p>
 
     <div class="memory-container">
 
@@ -227,14 +246,14 @@ function jugarOtraVez() {
 
       <!-- TABLERO DE CARTAS -->
       <div class="cartas-card" :class="{ 'cartas-card--dificil': dificultad === 'dificil' }">
-        <div class="tablero-cartas">
+        <div class="tablero-cartas" ref="zonaCartas" role="group" aria-label="Cartas" tabindex="-1">
           <button
             type="button"
-            v-for="carta in cartas"
+            v-for="(carta, i) in cartas"
             :key="carta.id"
             class="carta"
             :class="{ visible: carta.visible, emparejada: carta.emparejada, incorrecta: carta.incorrecta }"
-            :aria-label="carta.visible || carta.emparejada ? carta.valor : 'Carta boca abajo'"
+            :aria-label="etiquetaCarta(carta, i)"
             :aria-disabled="carta.emparejada"
             @click="voltearCarta(carta)"
           >
