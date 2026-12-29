@@ -1,0 +1,71 @@
+// Tests de la sesión de hoy y de la racha de días seguidos
+const { test, after, beforeEach, mock } = require('node:test');
+const assert = require('node:assert/strict');
+
+process.env.JWT_SECRET = 'secreto-de-prueba';
+const jwt = require('jsonwebtoken');
+const request = require('supertest');
+
+const app = require('../app');
+const { sequelize, Usuario, Partida, Juego } = require('../models');
+const { calcularRacha, resumirSesion } = require('../services/sesionService');
+const { VERSION_PRIVACIDAD } = require('../config/privacidad');
+
+after(() => sequelize.close());
+beforeEach(() => mock.restoreAll());
+
+const JUEGOS = [{ id_juego: 1 }, { id_juego: 2 }, { id_juego: 3 }];
+
+test('la racha cuenta días seguidos y sigue viva si se jugó ayer', () => {
+    const fechas = ['2026-05-01T10:00Z', '2026-05-02T10:00Z', '2026-05-02T18:00Z', '2026-05-03T10:00Z', '2026-05-06T10:00Z', '2026-05-07T10:00Z'];
+    assert.deepEqual(calcularRacha(fechas, new Date('2026-05-08T10:00Z')), { actual: 2, record: 3, ultima_partida: '2026-05-07' });
+    assert.equal(calcularRacha(fechas, new Date('2026-05-09T10:00Z')).actual, 0);
+    assert.deepEqual(calcularRacha([]), { actual: 0, record: 0, ultima_partida: null });
+});
+
+test('el día cambia a medianoche en España, no en UTC', () => {
+    // 00:30 del 11 de mayo en España = 22:30 UTC del día 10
+    const deMadrugada = '2026-05-10T22:30Z';
+    assert.equal(calcularRacha([deMadrugada], new Date('2026-05-11T09:00Z')).ultima_partida, '2026-05-11');
+    const { juegos } = resumirSesion(JUEGOS, [{ juego_id: 1, nivel: 'facil', fecha: deMadrugada }], new Date('2026-05-11T09:00Z'));
+    assert.equal(juegos[0].hecho, true);
+});
+
+test('el cambio de hora no corta la racha', () => {
+    for (const [mes, dias] of [['10', [24, 25, 26, 27]], ['03', [28, 29, 30, 31]]]) {
+        const fechas = dias.map(d => `2026-${mes}-${d}T11:00Z`);
+        assert.equal(calcularRacha(fechas, new Date(fechas.at(-1))).actual, 4, mes);
+    }
+});
+
+test('la sesión usa el último nivel de cada juego y solo marca lo jugado hoy', () => {
+    const partidas = [
+        { juego_id: 1, nivel: 'dificil', fecha: '2026-05-11T08:00Z' },
+        { juego_id: 3, nivel: 'dificil', fecha: '2026-05-10T09:00Z' },
+        { juego_id: 1, nivel: 'facil', fecha: '2026-05-10T08:00Z' }
+    ];
+    assert.deepEqual(resumirSesion(JUEGOS, partidas, new Date('2026-05-11T09:00Z')), {
+        juegos: [
+            { juego_id: 1, nivel: 'dificil', hecho: true },
+            { juego_id: 2, nivel: 'facil', hecho: false },
+            { juego_id: 3, nivel: 'dificil', hecho: false }
+        ],
+        racha: 2
+    });
+});
+
+test('GET /partidas/sesion-hoy pide solo los juegos activos y las partidas de quien pregunta', async () => {
+    mock.method(Usuario, 'findByPk', async () => ({ id_usuario: 7, activo: true, privacidad_version: VERSION_PRIVACIDAD }));
+    const juegos = mock.method(Juego, 'findAll', async () => JUEGOS);
+    const partidas = mock.method(Partida, 'findAll', async () => [{ juego_id: 2, nivel: 'dificil', fecha: new Date() }]);
+
+    const res = await request(app).get('/partidas/sesion-hoy')
+        .set('Authorization', `Bearer ${jwt.sign({ id: 7 }, process.env.JWT_SECRET)}`);
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.juegos.map(j => j.hecho), [false, true, false]);
+    assert.equal(res.body.racha, 1);
+    assert.deepEqual(juegos.mock.calls[0].arguments[0].where, { activo: true });
+    assert.deepEqual(partidas.mock.calls[0].arguments[0].where, { usuario_id: 7 });
+    assert.equal((await request(app).get('/partidas/sesion-hoy')).status, 401);
+});
