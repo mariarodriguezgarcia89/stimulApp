@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Usuario } = require('../models');
 const { validarRegistro, validarLogin, validarEmail, validarPassword } = require('../validaciones/usuario');
+const { recuperarCuenta, fechaBorrado } = require('../services/bajaService');
 const { crearRecuperacion, restablecerPassword } = require('../services/recuperacionService');
 const { enviarCorreoRecuperacion } = require('../services/emailService');
 const { limiteLogin, limiteRegistro, limiteCheckEmail, limiteRecuperar, limiteRestablecer } = require('../middleware/limitesPeticiones');
@@ -63,7 +64,17 @@ router.post('/login', limiteLogin, async (req, res) => {
         }
 
         // Solo tras acertar la contraseña: así no se revela qué correos tienen cuenta desactivada
-        if (!user.activo) {
+        if (!user.activo && user.fecha_baja) {
+            // Pidió eliminarla y aún está a tiempo: la recupera si lo confirma (reactivar: true)
+            const recuperada = req.body.reactivar === true && await recuperarCuenta(user.id_usuario);
+            if (!recuperada) {
+                return res.status(403).json({
+                    error: 'Esta cuenta se va a borrar.',
+                    codigo: 'CUENTA_EN_BAJA',
+                    fecha_borrado: fechaBorrado(user.fecha_baja)
+                });
+            }
+        } else if (!user.activo) {
             return res.status(403).json({ error: 'Esta cuenta ha sido desactivada' });
         }
 

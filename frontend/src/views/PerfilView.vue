@@ -119,13 +119,30 @@ function cerrarSesion() {
   router.push('/login')
 }
 
+const descargando = ref(false)
+
+async function descargarDatos(formato) {
+  if (descargando.value) return
+  descargando.value = true
+  errores.value = []
+  exito.value = ''
+  try {
+    await usuarioService.descargarDatos(formato)
+    exito.value = '✅ Tus datos se han descargado. Búscalos en la carpeta de descargas.'
+  } catch (err) {
+    if (err.response?.status !== 401) errores.value.push('No se han podido descargar tus datos. Inténtalo de nuevo.')
+  } finally {
+    descargando.value = false
+  }
+}
+
 const mostrarModalEliminar = ref(false)
 
 function handleEliminarCuenta() {
   if (eliminando.value) return
   eliminando.value = true
   usuarioService.eliminarCuenta()
-    .then(() => { authStore.logout(); router.push('/login') })
+    .then(() => { authStore.logout(); router.push({ name: 'Login', query: { sesion: 'eliminada' } }) })
     .catch(() => {
       mostrarModalEliminar.value = false
       errores.value.push('No se ha podido eliminar la cuenta. Inténtalo de nuevo.')
@@ -279,6 +296,17 @@ function handleEliminarCuenta() {
             {{ guardando ? 'Guardando…' : 'Guardar cambios' }}
           </button>
           <button class="btn-cerrar" @click="cerrarSesion">🚪 Cerrar sesión</button>
+        </div>
+
+        <!-- Descargar mis datos -->
+        <div class="mis-datos">
+          <p class="mis-datos-texto">Guarda una copia de tu perfil y tus partidas.</p>
+          <div class="mis-datos-acciones">
+            <button class="btn-descargar" :disabled="descargando" @click="descargarDatos('html')">
+              {{ descargando ? 'Preparando…' : 'Descargar mis datos' }}
+            </button>
+            <button class="btn-json" :disabled="descargando" @click="descargarDatos('json')">Descargar en formato JSON</button>
+          </div>
         </div>
 
         <!-- Zona peligro -->
@@ -531,6 +559,60 @@ function handleEliminarCuenta() {
   font-size: var(--texto-base);
 }
 
+/* ── MIS DATOS ── */
+.mis-datos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  border-top: 1px solid var(--color-borde);
+  padding-top: var(--esp-3);
+}
+
+.mis-datos-texto {
+  font-size: 1rem;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .mis-datos-texto {
+    text-align: center;
+  }
+}
+
+.mis-datos-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.btn-descargar,
+.btn-json {
+  min-height: 44px;
+  padding: var(--esp-2) var(--esp-4);
+  background: transparent;
+  border: none;
+  color: var(--color-texto);
+  font-family: inherit;
+  font-size: var(--texto-base);
+  cursor: pointer;
+}
+
+.btn-descargar {
+  border: 1px solid var(--color-principal-borde);
+  border-radius: var(--radio-s);
+  font-weight: 700;
+}
+
+.btn-descargar:hover {
+  background-color: var(--color-principal-suave);
+}
+
+.btn-json {
+  text-decoration: underline;
+}
+
 /* ── ZONA PELIGRO ── */
 .zona-peligro {
   display: flex;
@@ -606,7 +688,7 @@ function handleEliminarCuenta() {
     font-size: 1rem;
   }
 
-
+  .mis-datos,
   .zona-peligro {
     flex-direction: column;
     gap: 10px;

@@ -81,7 +81,8 @@ Marca `[x]` al completar cada tarea.
 - [ ] Foto de perfil desde PerfilView
 - [ ] Tutorial de bienvenida en el primer uso
 - [ ] RGPD: política de privacidad, consentimiento en el registro, consentimiento del cuidador
-- [ ] RGPD: exportar mis datos y borrado real de la cuenta; plazo de conservación de datos
+- [x] RGPD: exportar mis datos y borrado real de la cuenta a los 30 días
+- [ ] RGPD: plazo de conservación de datos (cuentas sin uso y las desactivadas antes de tener fecha de baja)
 
 ## Fase 7 · Panel del cuidador y roles
 - [ ] Roles (usuario, cuidador; más adelante, residencia)

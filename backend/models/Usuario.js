@@ -48,6 +48,12 @@ const Usuario = sequelize.define('usuarios', {
         defaultValue: true
     },
 
+    // Cuándo pidió eliminar la cuenta (null si no lo ha pedido)
+    fecha_baja: {
+        type: DataTypes.DATE,
+        allowNull: true
+    },
+
 });
 
 module.exports = Usuario;

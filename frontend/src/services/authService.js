@@ -1,8 +1,9 @@
 // Servicio de autenticación: login, registro, comprobación de email duplicado y recuperación de contraseña
 import api from './api';
 
-function login(email, password) {
-    return api.post('auth/login', { email, password })
+// Con reactivar = true recupera una cuenta eliminada hace menos de 30 días
+function login(email, password, reactivar = false) {
+    return api.post('auth/login', { email, password, reactivar })
         .then(response => {
             const { token, nombre, foto_perfil } = response.data;
             return { token, nombre, foto_perfil };
