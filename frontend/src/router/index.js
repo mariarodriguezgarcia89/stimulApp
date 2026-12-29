@@ -5,6 +5,9 @@ import LoginView from '../views/LoginView.vue'
 import RegistroView from '@/views/RegistroView.vue'
 import RecuperarView from '@/views/RecuperarView.vue'
 import RestablecerView from '@/views/RestablecerView.vue'
+import PrivacidadView from '@/views/PrivacidadView.vue'
+import ConsentimientoView from '@/views/ConsentimientoView.vue'
+import CuidadorView from '@/views/CuidadorView.vue'
 import PerfilView from '@/views/PerfilView.vue'
 import MenuView from '@/views/MenuView.vue'
 import RefranView from '@/views/RefranView.vue'
@@ -64,10 +67,29 @@ const router = createRouter({
       component: RestablecerView
     },
     {
+      path: '/privacidad',
+      name: 'Privacidad',
+      component: PrivacidadView
+    },
+    {
+      // Aceptar la política de privacidad (cuentas anteriores o política nueva)
+      path: '/consentimiento',
+      name: 'Consentimiento',
+      component: ConsentimientoView,
+      meta: { requiresAuth: true, sinConsentimiento: true }
+    },
+    {
+      // Enlace de los correos al cuidador, que no tiene cuenta
+      path: '/cuidador',
+      name: 'Cuidador',
+      component: CuidadorView
+    },
+    {
       path: '/perfil',
       name: 'Perfil',
       component: PerfilView,
-      meta: { requiresAuth: true, cabecera: true }
+      // Sin aceptar la política también se puede descargar los datos o eliminar la cuenta
+      meta: { requiresAuth: true, cabecera: true, sinConsentimiento: true }
     },
     {
       path: '/menu',
@@ -120,6 +142,9 @@ router.beforeEach((to) => {
     }
     if (to.meta.requiresAuth && !authStore.token) {
         return { name: 'Login' }
+    }
+    if (to.meta.requiresAuth && authStore.faltaConsentimiento && !to.meta.sinConsentimiento) {
+        return { name: 'Consentimiento' }
     }
     if (to.meta.soloInvitado && authStore.token) {
         return { name: 'Menu' }

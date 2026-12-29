@@ -1,5 +1,6 @@
 // Middleware que verifica el token JWT de cada petición y protege las rutas privadas
 const jwt = require('jsonwebtoken');
+const { VERSION_PRIVACIDAD } = require('../config/privacidad');
 const { Usuario } = require('../models');
 
 const auth = async (req, res, next) => {
@@ -22,13 +23,14 @@ const auth = async (req, res, next) => {
     try {
         // Un token sigue siendo válido aunque la cuenta se haya desactivado después:
         // se comprueba en cada petición que el usuario existe y está activo
-        const usuario = await Usuario.findByPk(decoded.id, { attributes: ['id_usuario', 'activo', 'fecha_baja'] });
+        const usuario = await Usuario.findByPk(decoded.id, { attributes: ['id_usuario', 'activo', 'fecha_baja', 'privacidad_version'] });
         if (!usuario || !usuario.activo) {
             return res.status(401).json({
                 error: 'Esta cuenta está desactivada.',
                 codigo: usuario?.fecha_baja ? 'CUENTA_EN_BAJA' : 'CUENTA_DESACTIVADA'
             });
         }
+        decoded.faltaConsentimiento = usuario.privacidad_version !== VERSION_PRIVACIDAD;
     } catch (error) {
         // Fallo de la base de datos: no es culpa del usuario, no se le cierra la sesión
         console.error('Error al comprobar el usuario del token:', error);
@@ -42,3 +44,10 @@ const auth = async (req, res, next) => {
 
 // Exportación para aplicar como middleware en las rutas protegidas
 module.exports = auth;
+
+// Para jugar y ver estadísticas hace falta haber aceptado la política de privacidad vigente.
+// El perfil queda fuera: sin aceptar se puede descargar los datos o eliminar la cuenta
+module.exports.conConsentimiento = [auth, (req, res, next) => {
+    if (!req.user.faltaConsentimiento) return next();
+    res.status(403).json({ error: 'Falta aceptar la política de privacidad.', codigo: 'FALTA_CONSENTIMIENTO' });
+}];

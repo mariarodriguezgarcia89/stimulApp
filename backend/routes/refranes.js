@@ -1,7 +1,7 @@
 // Rutas protegidas del juego Refranes: devuelve preguntas aleatorias para cada partida
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
+const auth = require('../middleware/auth').conConsentimiento;
 const { Refran, sequelize } = require('../models');
 
 // GET /refranes/partida — devuelve 10 refranes aleatorios (ORDER BY RAND())

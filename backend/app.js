@@ -15,6 +15,7 @@ const estadisticasRouter = require('./routes/estadisticas');
 const refranesRouter = require('./routes/refranes');
 const intrusosRouter = require('./routes/intrusos');
 const informesRouter = require('./routes/informes');
+const cuidadorRouter = require('./routes/cuidador');
 
 // Instancia principal de la aplicación Express
 const app = express();
@@ -41,6 +42,7 @@ app.use('/partidas', partidasRouter);
 app.use('/estadisticas', estadisticasRouter);
 app.use('/refranes', refranesRouter);
 app.use('/intrusos', intrusosRouter);
+app.use('/cuidador', cuidadorRouter);   // respuesta del cuidador (enlace firmado del correo)
 app.use('/informes', informesRouter);   // informes enlazados en los correos (token aleatorio)
 
 // Cualquier otra ruta: 404 en JSON (por defecto Express respondería con una página HTML)

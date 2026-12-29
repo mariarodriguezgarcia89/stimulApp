@@ -1,7 +1,7 @@
 // Rutas protegidas del juego Intruso: devuelve preguntas aleatorias filtradas por nivel
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
+const auth = require('../middleware/auth').conConsentimiento;
 const { Intruso, sequelize } = require('../models');
 
 // GET /intrusos/partida — devuelve 3 intrusos aleatorios del nivel indicado

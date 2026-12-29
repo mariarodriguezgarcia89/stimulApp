@@ -8,7 +8,7 @@ async function correo(cambios = {}) {
     transporter.sendMail = async opciones => { enviado = opciones; return { response: 'simulado' }; };
     await enviarCorreoAlCuidador({
         emailCuidador: 'ana@example.com', nombreCuidador: 'Ana', nombreUsuario: 'Carmen',
-        nombreJuego: 'Memory', nivel: 'fácil', mediaUltimas: 15, mediaHabitual: 40, ...cambios
+        nombreJuego: 'Memory', nivel: 'fácil', mediaUltimas: 15, mediaHabitual: 40, token: '7.firma', ...cambios
     });
     return enviado;
 }
@@ -19,6 +19,7 @@ test('explica qué ha pasado y qué hacer, sin alarmar', async () => {
     assert.ok(html.includes('Hola, Ana:'));
     assert.ok(html.includes('15 de media, cuando suele rondar los 40'));
     assert.ok(html.includes('Qué puede hacer'));
+    assert.ok(html.includes('/cuidador#7.firma'));
     assert.doesNotMatch(html, /⚠|significativamente|\{\{|undefined/);
 });
 

@@ -20,6 +20,13 @@ const fotoPerfil = ref('')
 const email = ref('')
 const nombreCuidador = ref('')
 const emailCuidador = ref('')
+// Lo último guardado del cuidador, para saber si ha cambiado, y lo que ha respondido
+const cuidadorGuardado = ref({ nombre: '', email: '' })
+const cuidadorEstado = ref('sin_cuidador')
+const puedeReenviar = ref(false)
+const autorizaCuidador = ref(false)
+const recibeInforme = ref(true)
+const recibeRecordatorio = ref(true)
 const passwordActual = ref('')
 const nuevaPassword = ref('')
 const confirmarPassword = ref('')
@@ -53,6 +60,9 @@ onMounted(() => {
       email.value = datos.email
       nombreCuidador.value = datos.nombre_cuidador || ''
       emailCuidador.value = datos.email_cuidador || ''
+      recibeInforme.value = datos.recibe_informe
+      recibeRecordatorio.value = datos.recibe_recordatorio
+      actualizarCuidador(datos)
       if (datos.fecha_nacimiento) {
         const fecha = datos.fecha_nacimiento.substring(0, 10).split('-')
         anio.value = parseInt(fecha[0])
@@ -67,7 +77,44 @@ onMounted(() => {
     })
 })
 
-function handleGuardar() {
+const ESTADOS_CUIDADOR = {
+  sin_autorizar: '⏸️ Tu cuidador no recibe nada todavía: falta tu permiso.',
+  pendiente: '⏳ Hemos escrito a tu cuidador. Hasta que acepte, no recibirá ningún resultado.',
+  aceptado: '✅ Tu cuidador ha aceptado y recibe tus informes y avisos.',
+  rechazado: 'Tu cuidador ha preferido no recibir correos.'
+}
+
+function actualizarCuidador({ cuidador_estado, cuidador_puede_reenviar }) {
+  cuidadorGuardado.value = { nombre: nombreCuidador.value.trim(), email: emailCuidador.value.trim() }
+  cuidadorEstado.value = cuidador_estado
+  puedeReenviar.value = cuidador_puede_reenviar
+  autorizaCuidador.value = false
+}
+
+const emailCuidadorCambiado = computed(() =>
+  emailCuidador.value.trim().toLowerCase() !== cuidadorGuardado.value.email.toLowerCase())
+// Hace falta permiso para escribir a un cuidador nuevo o a uno anterior a los consentimientos
+const pidePermiso = computed(() => Boolean(emailCuidador.value.trim())
+  && (emailCuidadorCambiado.value || cuidadorEstado.value === 'sin_autorizar'))
+
+async function reenviarInvitacion() {
+  errores.value = []
+  exito.value = ''
+  try {
+    actualizarCuidador(await usuarioService.reenviarInvitacion())
+    exito.value = '✅ Hemos vuelto a escribir a tu cuidador.'
+  } catch (err) {
+    errores.value.push(err.response?.data?.error || mensajes.errorServidor)
+  }
+}
+
+function quitarCuidador() {
+  nombreCuidador.value = ''
+  emailCuidador.value = ''
+  handleGuardar()
+}
+
+async function handleGuardar() {
   if (guardando.value) return
   errores.value = []
   exito.value = ''
@@ -81,6 +128,9 @@ function handleGuardar() {
   if (emailCuidador.value && !/\S+@\S+\.\S+/.test(emailCuidador.value)) {
     errores.value.push('El formato del correo del cuidador no es válido.')
   }
+  if (nombreCuidador.value.trim() && !emailCuidador.value.trim()) errores.value.push(mensajes.emailCuidadorObligatorio)
+  // Quien ya tenía cuidador sin permiso puede guardar lo demás; solo se le exige si cambia el correo
+  if (emailCuidadorCambiado.value && pidePermiso.value && !autorizaCuidador.value) errores.value.push(mensajes.permisoCuidador)
   if (!fechaNacimientoValida(dia.value, mes.value, anio.value)) {
     errores.value.push(mensajes.fechaNacimientoInvalida)
   }
@@ -92,8 +142,8 @@ function handleGuardar() {
     nombre: nombre.value,
     apellidos: apellidos.value,
     fecha_nacimiento: fechaFormateada,
-    nombre_cuidador: nombreCuidador.value,
-    email_cuidador: emailCuidador.value
+    recibe_informe: recibeInforme.value,
+    recibe_recordatorio: recibeRecordatorio.value
   }
   if (nuevaPassword.value) {
     datos.password = nuevaPassword.value
@@ -101,17 +151,29 @@ function handleGuardar() {
   }
 
   guardando.value = true
-  usuarioService.actualizarPerfil(datos)
-    .then(() => {
-      exito.value = mensajes.exitoActualizarPerfil
-      authStore.nombre = nombre.value
-      localStorage.setItem('nombre', nombre.value)
-      passwordActual.value = ''
-      nuevaPassword.value = ''
-      confirmarPassword.value = ''
-    })
-    .catch(err => { errores.value.push(err.response?.data?.error || mensajes.errorActualizarPerfil) })
-    .finally(() => { guardando.value = false })
+  try {
+    await usuarioService.actualizarPerfil(datos)
+    authStore.nombre = nombre.value
+    localStorage.setItem('nombre', nombre.value)
+    passwordActual.value = ''
+    nuevaPassword.value = ''
+    confirmarPassword.value = ''
+
+    const cuidadorCambiado = emailCuidadorCambiado.value || autorizaCuidador.value
+      || nombreCuidador.value.trim() !== cuidadorGuardado.value.nombre
+    if (cuidadorCambiado && !(cuidadorEstado.value === 'sin_autorizar' && pidePermiso.value && !autorizaCuidador.value)) {
+      actualizarCuidador(await usuarioService.guardarCuidador({
+        nombre: nombreCuidador.value,
+        email: emailCuidador.value,
+        autoriza: autorizaCuidador.value
+      }))
+    }
+    exito.value = mensajes.exitoActualizarPerfil
+  } catch (err) {
+    errores.value.push(err.response?.data?.error || mensajes.errorActualizarPerfil)
+  } finally {
+    guardando.value = false
+  }
 }
 
 function cerrarSesion() {
@@ -184,6 +246,10 @@ function handleEliminarCuenta() {
           <button class="tab-btn" :class="{ activa: tabActiva === 'cuidador' }"
             @click="tabActiva = 'cuidador'" role="tab" :aria-selected="tabActiva === 'cuidador'">
             👨‍👩‍👧 Cuidador
+          </button>
+          <button class="tab-btn" :class="{ activa: tabActiva === 'correos' }"
+            @click="tabActiva = 'correos'" role="tab" :aria-selected="tabActiva === 'correos'">
+            📧 Correos
           </button>
         </div>
 
@@ -277,7 +343,30 @@ function handleEliminarCuenta() {
                   placeholder="correo@cuidador.com" />
               </div>
             </div>
-            <small class="help-text">📧 Tu cuidador recibirá informes de tu progreso en esta dirección</small>
+            <p v-if="!emailCuidadorCambiado && ESTADOS_CUIDADOR[cuidadorEstado]" class="estado-cuidador" role="status">
+              {{ ESTADOS_CUIDADOR[cuidadorEstado] }}
+            </p>
+            <label v-if="pidePermiso" class="casilla">
+              <input v-model="autorizaCuidador" type="checkbox" />
+              <span>Permito que StimulApp envíe a mi cuidador un informe mensual y avisos de mis resultados. Antes le preguntaremos si quiere recibirlos.</span>
+            </label>
+            <div v-if="!emailCuidadorCambiado && cuidadorGuardado.email" class="acciones-cuidador">
+              <button v-if="puedeReenviar" type="button" class="btn-descargar" @click="reenviarInvitacion">Volver a escribirle</button>
+              <button type="button" class="btn-descargar" :disabled="guardando" @click="quitarCuidador">Quitar cuidador</button>
+            </div>
+          </div>
+
+          <!-- Tab: Correos que recibe la persona -->
+          <div v-if="tabActiva === 'correos'" class="tab-panel">
+            <p class="mis-datos-texto">Elige qué correos quieres recibir y pulsa <strong>Guardar cambios</strong>.</p>
+            <label class="casilla">
+              <input v-model="recibeInforme" type="checkbox" />
+              <span>Mi informe de cada mes</span>
+            </label>
+            <label class="casilla">
+              <input v-model="recibeRecordatorio" type="checkbox" />
+              <span>Un recordatorio si llevo una semana sin jugar</span>
+            </label>
           </div>
 
         </div>
@@ -308,6 +397,8 @@ function handleEliminarCuenta() {
             <button class="btn-json" :disabled="descargando" @click="descargarDatos('json')">Descargar en formato JSON</button>
           </div>
         </div>
+
+        <p class="enlace-privacidad"><RouterLink to="/privacidad">Política de privacidad</RouterLink></p>
 
         <!-- Zona peligro -->
         <div class="zona-peligro">
@@ -441,6 +532,11 @@ function handleEliminarCuenta() {
   margin-bottom: -2px;
 }
 
+/* El granate no se lee sobre el fondo oscuro */
+[data-theme="dark"] .tab-btn.activa {
+  color: var(--color-texto);
+}
+
 .tab-btn:hover:not(.activa) {
   background: var(--color-borde);
   color: var(--color-texto);
@@ -559,6 +655,17 @@ function handleEliminarCuenta() {
   font-size: var(--texto-base);
 }
 
+.estado-cuidador {
+  margin: 0;
+  font-size: var(--texto-base);
+}
+
+.acciones-cuidador {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
 /* ── MIS DATOS ── */
 .mis-datos {
   display: flex;
@@ -613,6 +720,12 @@ function handleEliminarCuenta() {
   text-decoration: underline;
 }
 
+.enlace-privacidad {
+  margin: 0;
+  font-size: var(--texto-base);
+  text-align: center;
+}
+
 /* ── ZONA PELIGRO ── */
 .zona-peligro {
   display: flex;
@@ -661,9 +774,22 @@ function handleEliminarCuenta() {
     display: none;
   }
 
+  /* Cuatro pestañas no caben en una fila con esta letra: dos y dos */
+  .tabs-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
   .tab-btn {
     font-size: 1rem;
     padding: 10px 4px;
+    border-radius: var(--radio-s);
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  .tab-btn.activa {
+    border: 2px solid var(--color-principal);
+    margin-bottom: 0;
   }
 
   .tab-contenido {

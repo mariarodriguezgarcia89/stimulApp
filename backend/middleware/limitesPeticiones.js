@@ -7,13 +7,15 @@ const { rateLimit } = require('express-rate-limit');
 const QUINCE_MINUTOS = 15 * 60 * 1000;
 const UNA_HORA = 60 * 60 * 1000;
 
-function limitador({ ventana, maximo, mensaje, soloFallos = false }) {
+function limitador({ ventana, maximo, mensaje, soloFallos = false, porCuenta = false }) {
     return rateLimit({
         windowMs: ventana,
         limit: maximo,
         skipSuccessfulRequests: soloFallos,   // en el login solo cuentan los intentos fallidos
         standardHeaders: 'draft-8',           // cabecera RateLimit con lo que queda
         legacyHeaders: false,
+        // Tras el middleware auth se puede contar por cuenta en vez de por IP
+        ...(porCuenta && { keyGenerator: req => `cuenta-${req.user.id}` }),
         message: { error: mensaje }
     });
 }
@@ -64,7 +66,24 @@ const limiteRestablecer = limitador({
     mensaje: 'Se han hecho demasiados intentos seguidos. Por seguridad, espere 15 minutos y vuelva a intentarlo.'
 });
 
+// Cambios de cuidador: 10 al día por cuenta. Cada uno puede enviar un correo a otra persona
+const limiteInvitaciones = limitador({
+    ventana: 24 * UNA_HORA,
+    maximo: 10,
+    porCuenta: true,
+    mensaje: 'Hoy se ha cambiado el cuidador demasiadas veces. Por favor, vuelva a intentarlo mañana.'
+});
+
+// Página del cuidador: 30 peticiones cada 15 minutos
+const limiteCuidador = limitador({
+    ventana: QUINCE_MINUTOS,
+    maximo: 30,
+    mensaje: 'Se han hecho demasiados intentos seguidos. Por favor, espere 15 minutos y vuelva a intentarlo.'
+});
+
 module.exports = {
+    limiteInvitaciones,
+    limiteCuidador,
     limiteLogin,
     limiteRegistro,
     limiteCheckEmail,

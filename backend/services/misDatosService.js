@@ -23,7 +23,20 @@ async function reunirDatos(id) {
             foto_perfil: usuario.foto_perfil,
             cuenta_creada: usuario.createdAt
         },
-        cuidador: { nombre: usuario.nombre_cuidador, email: usuario.email_cuidador },
+        consentimientos: {
+            politica_de_privacidad: usuario.privacidad_version,
+            aceptada: usuario.privacidad_aceptada_en,
+            recibe_informe_mensual: usuario.recibe_informe,
+            recibe_recordatorio: usuario.recibe_recordatorio
+        },
+        cuidador: {
+            nombre: usuario.nombre_cuidador,
+            email: usuario.email_cuidador,
+            permiso_dado: usuario.cuidador_autorizado_en,
+            invitacion_enviada: usuario.cuidador_invitado_en,
+            aceptado_por_el_cuidador: usuario.cuidador_aceptado_en,
+            rechazado_por_el_cuidador: usuario.cuidador_rechazado_en
+        },
         estadisticas: estadisticas.map(e => ({
             juego: nombreJuego(e),
             total_partidas: e.total_partidas,
@@ -61,7 +74,7 @@ ${filas.map(fila => `<tr>${fila.map((celda, i) => `<td data-columna="${columnas[
 }
 
 // Página suelta, sin nada externo: se abre sin conexión y se puede imprimir
-function paginaDatos({ fecha_descarga, perfil, cuidador, estadisticas, partidas }) {
+function paginaDatos({ fecha_descarga, perfil, consentimientos, cuidador, estadisticas, partidas }) {
     return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -106,7 +119,22 @@ ${ficha([
 </section>
 <section>
 <h2>Tu cuidador</h2>
-${ficha([['Nombre', cuidador.nombre], ['Correo electrónico', cuidador.email]])}
+${ficha([
+        ['Nombre', cuidador.nombre],
+        ['Correo electrónico', cuidador.email],
+        ['Le diste permiso', dia(cuidador.permiso_dado)],
+        ['Le escribimos', dia(cuidador.invitacion_enviada)],
+        ['Aceptó', dia(cuidador.aceptado_por_el_cuidador)],
+        ['Lo rechazó', dia(cuidador.rechazado_por_el_cuidador)]
+    ])}
+</section>
+<section>
+<h2>Privacidad y correos</h2>
+${ficha([
+        ['Política de privacidad aceptada', dia(consentimientos.aceptada)],
+        ['Informe mensual', consentimientos.recibe_informe_mensual ? 'Sí' : 'No'],
+        ['Recordatorio si no juegas', consentimientos.recibe_recordatorio ? 'Sí' : 'No']
+    ])}
 </section>
 <section>
 <h2>Resumen por juego</h2>

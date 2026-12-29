@@ -54,6 +54,20 @@ const Usuario = sequelize.define('usuarios', {
         allowNull: true
     },
 
+    // Versión de la política de privacidad que aceptó y cuándo (null si aún no la ha aceptado)
+    privacidad_version: { type: DataTypes.STRING(20), allowNull: true },
+    privacidad_aceptada_en: { type: DataTypes.DATE, allowNull: true },
+
+    // Permiso de la persona para escribir a su cuidador, y lo que ha respondido el cuidador
+    cuidador_autorizado_en: { type: DataTypes.DATE, allowNull: true },
+    cuidador_invitado_en: { type: DataTypes.DATE, allowNull: true },
+    cuidador_aceptado_en: { type: DataTypes.DATE, allowNull: true },
+    cuidador_rechazado_en: { type: DataTypes.DATE, allowNull: true },
+
+    // Correos que quiere recibir la propia persona
+    recibe_informe: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    recibe_recordatorio: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+
 });
 
 module.exports = Usuario;
