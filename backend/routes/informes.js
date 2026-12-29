@@ -10,14 +10,14 @@ router.get('/:token', (req, res) => {
         'Cache-Control': 'no-store',
         'X-Robots-Tag': 'noindex, nofollow',
         'Referrer-Policy': 'no-referrer',
-        // Sustituye la CSP general de helmet: el informe del cuidador necesita Chart.js
-        // (cdnjs), su script en línea con los datos del gráfico y Google Fonts.
+        // Sustituye la CSP general de helmet: el informe lleva dentro la letra, los gráficos
+        // y sus datos, y no puede cargar nada de otros servidores.
         // Todo lo que escribe el usuario va escapado; los datos del gráfico son números.
         'Content-Security-Policy': [
             "default-src 'none'",
-            "script-src 'unsafe-inline' https://cdnjs.cloudflare.com",
-            "style-src 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src https://fonts.gstatic.com",
+            "script-src 'unsafe-inline'",
+            "style-src 'unsafe-inline'",
+            "font-src data:",
             "img-src 'self' data:",
             "base-uri 'none'",
             "form-action 'none'",
