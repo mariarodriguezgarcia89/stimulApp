@@ -400,7 +400,7 @@ function handleEliminarCuenta() {
 
         <p class="enlace-privacidad"><RouterLink to="/privacidad">Política de privacidad</RouterLink></p>
         <p class="creditos">
-          Dibujos del Intruso: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a>,
+          Dibujos de los juegos: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a>,
           licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>
         </p>
 
