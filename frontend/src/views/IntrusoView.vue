@@ -1,16 +1,19 @@
 <script setup>
 // Vista del juego Encuentra el Intruso: identificar la imagen que no pertenece al grupo
 import { useRoute, useRouter } from 'vue-router'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import intrusoService from '@/services/intrusoService'
 import { usePartida } from '@/composables/usePartida'
 import { useTemporizador } from '@/composables/useTemporizador'
+import { useAvisos } from '@/composables/useAvisos'
 import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
 import EstadoCarga from '@/components/EstadoCarga.vue'
 import fondoIntruso from '@/assets/fondo-intruso.png'
+import { barajar } from '@/utils/barajar.js'
+import { describirImagen } from '@/utils/descripciones.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesIntrusoFacil, instruccionesIntrusoDificil, elementosTableroIntruso } from '@/utils/mensajes.js'
 
@@ -18,6 +21,9 @@ const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardad
 const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
+const { aviso } = useAvisos(tiempoRestante)
+const pregunta = ref(null)
+const resultado = ref(null)
 const intrusos = ref([])
 const errorCarga = ref(false)
 const puntos = ref(0)
@@ -35,6 +41,23 @@ const dificultad = route.query.dificultad
 
 const instruccionesIntruso = dificultad === 'facil' ? instruccionesIntrusoFacil : instruccionesIntrusoDificil
 const elementosTablero = elementosTableroIntruso(dificultad)
+
+const ronda = computed(() => intrusos.value[indiceActual.value])
+
+// En la base de datos el intruso suele ir el último: se barajan una vez por ronda
+const imagenes = computed(() => ronda.value
+    ? barajar([ronda.value.imagen_uno, ronda.value.imagen_dos, ronda.value.imagen_tres, ronda.value.imagen_cuatro])
+    : [])
+
+function etiquetaImagen(imagen, indice) {
+    const nombre = describirImagen(imagen) ?? `Imagen ${indice + 1}`
+    if (!respondido.value) return nombre
+    if (imagen === ronda.value.imagen_intrusa) return `${nombre}, el intruso`
+    return imagen === opcionElegida.value ? `${nombre}, tu respuesta` : nombre
+}
+
+// Lleva el foco a lo que hay que leer ahora: la pregunta o el resultado
+const enfocar = (elemento) => nextTick(() => elemento.value?.focus())
 
 function cargarIntrusos() {
     errorCarga.value = false
@@ -54,6 +77,7 @@ function empezarSiListo() {
     if (fechaInicio.value || mostrarModalAyuda.value || intrusos.value.length === 0) return
     fechaInicio.value = Date.now()
     if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+    enfocar(pregunta)
 }
 
 // Al cerrar un modal, el reloj solo sigue si hay una ronda en juego sin responder
@@ -77,6 +101,7 @@ onUnmounted(() => detenerTemporizador())
 function onTiempoAgotado() {
     respondido.value = true
     esCorrecta.value = false
+    enfocar(resultado)
 }
 
 function abrirModalSalir() {
@@ -97,12 +122,13 @@ function seleccionarOpcion(imagen) {
     if (respondido.value) return
     opcionElegida.value = imagen
     respondido.value = true
-    esCorrecta.value = imagen === intrusos.value[indiceActual.value].imagen_intrusa
+    esCorrecta.value = imagen === ronda.value.imagen_intrusa
     if (esCorrecta.value) {
         puntos.value += PUNTOS_ACIERTO
         acertados.value++
     }
     if (dificultad === 'dificil') detenerTemporizador()
+    enfocar(resultado)
 }
 
 function siguiente() {
@@ -118,6 +144,7 @@ function siguiente() {
     opcionElegida.value = null
     esCorrecta.value = false
     if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+    enfocar(pregunta)
 }
 
 function jugarOtraVez() {
@@ -130,6 +157,7 @@ function jugarOtraVez() {
     mostrarModalFin.value = false
     fechaInicio.value = Date.now()
     if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
+    enfocar(pregunta)
 }
 </script>
 
@@ -137,58 +165,9 @@ function jugarOtraVez() {
   <div class="intruso-page">
 
     <AppTopbar :modoJuego="true" />
+    <p class="solo-lector" aria-live="polite">{{ aviso }}</p>
 
     <div class="intruso-container" v-if="intrusos.length > 0 && indiceActual < intrusos.length">
-
-      <div class="zona-juego">
-
-        <div class="barra-progreso-wrapper">
-          <div class="barra-progreso-fill" :style="{ width: ((indiceActual + 1) / intrusos.length * 100) + '%' }"></div>
-        </div>
-
-        <div class="intruso-card">
-          <p class="etiqueta">¿Cuál es el intruso?</p>
-
-          <div class="imagenes-grid">
-            <button
-              type="button"
-              v-for="(imagen, i) in [
-                intrusos[indiceActual].imagen_uno,
-                intrusos[indiceActual].imagen_dos,
-                intrusos[indiceActual].imagen_tres,
-                intrusos[indiceActual].imagen_cuatro
-              ]"
-              :key="imagen"
-              class="imagen-card"
-              :class="{
-                correcta: respondido && imagen === intrusos[indiceActual].imagen_intrusa,
-                incorrecta: respondido && opcionElegida === imagen && imagen !== intrusos[indiceActual].imagen_intrusa,
-                deshabilitada: respondido
-              }"
-              :aria-label="`Opción ${i + 1}`"
-              :aria-disabled="respondido"
-              @click="seleccionarOpcion(imagen)"
-            >
-              <img :src="imagen" alt="" />
-            </button>
-          </div>
-
-          <div class="area-resolucion">
-            <div class="feedback correcto" v-if="respondido && esCorrecta">
-              ✅ ¡Correcto! {{ intrusos[indiceActual].explicacion }}
-            </div>
-            <div class="feedback incorrecto" v-if="respondido && !esCorrecta">
-              ❌ No era ese... {{ intrusos[indiceActual].explicacion }}
-            </div>
-
-            <div class="acciones" v-if="respondido">
-              <button class="btn-siguiente" @click="siguiente">
-                {{ indiceActual + 1 < intrusos.length ? 'Siguiente' : 'Ver resultados' }} <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-
-        </div> </div>
 
       <aside class="tablero" :class="{ 'tablero--dificil': dificultad === 'dificil' }">
         <div class="tablero-dato">
@@ -214,6 +193,52 @@ function jugarOtraVez() {
         <button class="tablero-salir" @click="abrirModalSalir"><span aria-hidden="true">✕</span> <span>Salir</span></button>
         <button class="tablero-ayuda" @click="abrirModalAyuda"><span aria-hidden="true">❓</span> <span>Ayuda</span></button>
       </aside>
+
+      <div class="zona-juego">
+
+        <div class="barra-progreso-wrapper">
+          <div class="barra-progreso-fill" :style="{ width: ((indiceActual + 1) / intrusos.length * 100) + '%' }"></div>
+        </div>
+
+        <div class="intruso-card">
+          <p class="etiqueta" ref="pregunta" tabindex="-1"><span class="solo-lector">Ronda {{ indiceActual + 1 }} de {{ intrusos.length }}.</span> ¿Cuál es el intruso?</p>
+
+          <div class="imagenes-grid">
+            <button
+              type="button"
+              v-for="(imagen, i) in imagenes"
+              :key="imagen"
+              class="imagen-card"
+              :class="{
+                correcta: respondido && imagen === ronda.imagen_intrusa,
+                incorrecta: respondido && opcionElegida === imagen && imagen !== ronda.imagen_intrusa,
+                deshabilitada: respondido
+              }"
+              :aria-label="etiquetaImagen(imagen, i)"
+              :aria-disabled="respondido"
+              @click="seleccionarOpcion(imagen)"
+            >
+              <img :src="imagen" alt="" />
+            </button>
+          </div>
+
+          <div class="area-resolucion">
+            <div class="feedback" :class="esCorrecta ? 'correcto' : 'incorrecto'" v-if="respondido" ref="resultado" tabindex="-1">
+              <template v-if="esCorrecta">✅ ¡Correcto!</template>
+              <template v-else-if="opcionElegida">❌ No era ese...</template>
+              <template v-else>⏱ Se acabó el tiempo.</template>
+              {{ ronda.explicacion }}
+            </div>
+
+            <div class="acciones" v-if="respondido">
+              <button class="btn-siguiente" @click="siguiente">
+                {{ indiceActual + 1 < intrusos.length ? 'Siguiente' : 'Ver resultados' }} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+        </div> </div>
+
 
       <div class="ilustracion-wrapper">
         <img :src="fondoIntruso" alt="" aria-hidden="true" class="ilustracion" />
@@ -273,8 +298,6 @@ function jugarOtraVez() {
   min-height: 0;
   position: relative;
 }
-
-.intruso-container > .tablero { order: -1; }
 
 /* ── ILUSTRACIÓN ── */
 .ilustracion-wrapper {

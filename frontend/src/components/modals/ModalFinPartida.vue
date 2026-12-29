@@ -1,6 +1,10 @@
 <script setup>
 // Modal de fin de partida: muestra puntuación, progreso, estadísticas y comparativa con la media histórica
 import { computed } from 'vue'
+import { useVentana } from '@/composables/useVentana'
+
+// Sin Escape: hay que elegir entre jugar otra vez o volver al menú
+const { ventana } = useVentana()
 
 const props = defineProps({
     puntos: Number,
@@ -36,13 +40,13 @@ const mejora = computed(() =>
 
 <template>
     <div class="modal">
-        <div class="modal-content caja modal-fin">
+        <div class="modal-content caja modal-fin" ref="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-ventana" tabindex="-1">
 
             <!-- Header con gradiente y medalla -->
             <div class="fin-header">
-                <span class="fin-medalla">{{ medalla.emoji }}</span>
+                <span class="fin-medalla" aria-hidden="true">{{ medalla.emoji }}</span>
                 <div class="fin-header-texto">
-                    <h2>¡Partida completada!</h2>
+                    <h2 id="titulo-ventana">¡Partida completada!</h2>
                     <p class="fin-nivel">{{ medalla.titulo }}</p>
                 </div>
             </div>
@@ -76,17 +80,17 @@ const mejora = computed(() =>
                 <!-- Stats secundarias (solo si existen) -->
                 <div class="stats-row" v-if="saltados !== null || fallos !== null || tiempo !== null">
                     <div class="stat-pill" v-if="saltados !== null">
-                        <span class="stat-pill-icono">⏭️</span>
+                        <span class="stat-pill-icono" aria-hidden="true">⏭️</span>
                         <span class="stat-pill-valor">{{ saltados }}</span>
                         <span class="stat-pill-label">Saltados</span>
                     </div>
                     <div class="stat-pill" v-if="fallos !== null">
-                        <span class="stat-pill-icono">❌</span>
+                        <span class="stat-pill-icono" aria-hidden="true">❌</span>
                         <span class="stat-pill-valor">{{ fallos }}</span>
                         <span class="stat-pill-label">Fallos</span>
                     </div>
                     <div class="stat-pill" v-if="tiempo !== null">
-                        <span class="stat-pill-icono">⏱️</span>
+                        <span class="stat-pill-icono" aria-hidden="true">⏱️</span>
                         <span class="stat-pill-valor">{{ tiempo }}s</span>
                         <span class="stat-pill-label">Tiempo</span>
                     </div>
