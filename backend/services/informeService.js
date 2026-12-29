@@ -507,7 +507,7 @@ async function enviarInformes() {
                 const htmlInformeUsuario = generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos);
 
                 // Guarda el HTML del usuario en disco y genera su PDF con Puppeteer
-                const enlaceUsuario = guardarInforme(htmlInformeUsuario);
+                const enlaceUsuario = guardarInforme(htmlInformeUsuario, usuario.id_usuario);
 
                 const pageUsuario = await browser.newPage();
                 await pageUsuario.setViewport({ width: 794, height: 1123 });
@@ -532,7 +532,7 @@ async function enviarInformes() {
                 await pageUsuario.close();
 
                 // Guarda el HTML del cuidador en disco y genera su PDF con Puppeteer
-                const enlace = guardarInforme(htmlInforme);
+                const enlace = guardarInforme(htmlInforme, usuario.id_usuario);
 
                 const pageCuidador = await browser.newPage();
                 await pageCuidador.setViewport({ width: 794, height: 1123 });

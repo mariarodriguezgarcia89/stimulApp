@@ -1,5 +1,5 @@
 <script setup>
-// Modal de confirmación para eliminar (desactivar) la cuenta del usuario
+// Modal de confirmación para eliminar la cuenta: se cierra ahora y se borra a los 30 días
 import { useEscape } from '@/composables/useEscape'
 
 const emit = defineEmits(['confirmar', 'cancelar'])
@@ -17,7 +17,8 @@ useEscape(() => emit('cancelar'))
             </div>
 
             <div class="aviso-peligro">
-                <p>Esta acción <strong>desactivará tu cuenta</strong>. Si quieres recuperarla, tendrás que contactar con tu cuidador.</p>
+                <p>Tu cuenta se cerrará ahora. <strong>Dentro de 30 días se borrarán todos tus datos</strong>: perfil, partidas, estadísticas e informes.</p>
+                <p>Si cambias de idea antes, entra con tu correo y tu contraseña y podrás recuperarla.</p>
             </div>
 
             <div class="acciones">
@@ -67,6 +68,10 @@ useEscape(() => emit('cancelar'))
     color: var(--color-error-texto);
     margin: 0;
     line-height: 1.6;
+}
+
+.aviso-peligro p + p {
+    margin-top: 0.75rem;
 }
 
 .aviso-peligro strong {
