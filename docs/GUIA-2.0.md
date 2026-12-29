@@ -94,6 +94,7 @@ Marca `[x]` al completar cada tarea.
 ## Fase 8 · Contenido
 - [x] Banco de más de 200 refranes, sin repetir por usuario hasta recorrerlo entero (`npm run db:refranes`)
 - [ ] Seguir ampliando el banco de refranes
+- [x] Encuentra el intruso: 83 rondas con dibujos de OpenMoji, sin repetir por usuario hasta recorrerlas (`npm run db:intrusos`)
 - [ ] Refranes en Avanzado: aceptar pequeñas erratas y versiones equivalentes (ahora exige el texto exacto, sin contar tildes ni signos)
 - [ ] Memory: ilustraciones propias y animación de volteo real
 - [ ] Cartas de Memory en BD/configuración
