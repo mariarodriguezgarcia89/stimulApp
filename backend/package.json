@@ -8,6 +8,7 @@
     "dev": "node server.js",
     "db:migrar": "sequelize-cli db:migrate",
     "db:estado": "sequelize-cli db:migrate:status",
+    "db:refranes": "node scripts/cargarRefranes.js",
     "db:deshacer": "sequelize-cli db:migrate:undo",
     "correos:informes": "node scripts/enviarCorreos.js informes",
     "correos:inactividad": "node scripts/enviarCorreos.js inactividad",
