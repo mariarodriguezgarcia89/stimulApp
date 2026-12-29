@@ -281,7 +281,9 @@ Usan el runner de tests que trae Node (`node:test`) y `supertest`, que hace peti
 - **Registro e inicio de sesión** con correo y contraseña, protegido mediante tokens JWT.
 - **Recuperación de contraseña**: se envía por correo un enlace que caduca en 1 hora y solo sirve una vez. En la base de datos se guarda únicamente su huella (SHA-256).
 - **Perfil de usuario** editable: nombre, apellidos, fecha de nacimiento y datos del cuidador.
-- **Cierre de sesión** y **eliminación de cuenta** con borrado lógico (los datos se conservan para el historial).
+- **Descarga de datos**: cada persona puede guardar una copia de todo lo suyo en una página legible o en JSON.
+- **Eliminación de cuenta**: se cierra al momento, se puede recuperar durante 30 días al iniciar sesión y después una tarea diaria borra el perfil, las partidas, las estadísticas y los informes.
+- **Cierre de sesión**.
 - Las rutas privadas están protegidas: si el usuario no está autenticado, se redirige automáticamente al login.
 
 ### 🕹️ Juegos cognitivos

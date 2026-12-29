@@ -26,8 +26,8 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && router.currentRoute.value.name !== 'Login') {
       const authStore = useAuthStore()
       authStore.logout()
-      // La cuenta se ha desactivado (por ejemplo, desde otro dispositivo): se avisa aparte
-      const motivo = error.response.data?.codigo === 'CUENTA_DESACTIVADA' ? 'desactivada' : 'caducada'
+      // La cuenta se ha desactivado o eliminado (por ejemplo, desde otro dispositivo): se avisa aparte
+      const motivo = { CUENTA_DESACTIVADA: 'desactivada', CUENTA_EN_BAJA: 'eliminada' }[error.response.data?.codigo] ?? 'caducada'
       router.push({ name: 'Login', query: { sesion: motivo } })
     }
     return Promise.reject(error)

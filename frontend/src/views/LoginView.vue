@@ -1,6 +1,6 @@
 <script setup>
 // Vista de inicio de sesión
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 import authService from '@/services/authService'
 import { useAuthStore } from '@/stores/auth'
 import { enviarPendientes } from '@/services/partidasPendientes'
@@ -20,6 +20,7 @@ const exito = ref(
   : '')
 const AVISOS_SESION = {
   caducada: 'Tu sesión ha caducado por seguridad. Vuelve a iniciar sesión: si tenías una partida sin guardar, se guardará automáticamente.',
+  eliminada: 'Tu cuenta está cerrada y tus datos se borrarán en 30 días. Si cambias de idea antes, entra con tu correo y tu contraseña.',
   desactivada: 'Esta cuenta está desactivada y se ha cerrado la sesión. Si crees que es un error, contacta con tu cuidador.'
 }
 const avisoSesion = AVISOS_SESION[route.query.sesion] ?? ''
@@ -29,12 +30,16 @@ const router = useRouter()
 
 const enviando = ref(false)
 
-function handleLogin() {
+// Día en que se borrará la cuenta, si la persona pidió eliminarla y aún puede recuperarla
+const fechaBorrado = ref('')
+const tituloBaja = ref(null)
+
+function handleLogin(reactivar = false) {
   // Enter y clic a la vez, o un doble clic, harían dos peticiones
   if (enviando.value) return
   error.value = ''
   enviando.value = true
-  authService.login(email.value, password.value)
+  authService.login(email.value, password.value, reactivar)
     .then(datos => {
       authStore.login(datos.token, datos.nombre, datos.foto_perfil)
       enviarPendientes()
@@ -42,7 +47,10 @@ function handleLogin() {
     })
     .catch(err => {
       const status = err.response?.status
-      if (status === 429) {
+      if (err.response?.data?.codigo === 'CUENTA_EN_BAJA') {
+        fechaBorrado.value = new Date(err.response.data.fecha_borrado).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+        nextTick(() => tituloBaja.value?.focus())
+      } else if (status === 429) {
         // Demasiados intentos: el servidor explica cuánto esperar
         error.value = err.response.data?.error || mensajes.demasiadosIntentos
       } else if (status === 403) {
@@ -66,7 +74,20 @@ function handleLogin() {
       <img :src="fondoLogin" alt="" class="ilustracion" />
     </div>
 
-    <div class="caja">
+    <div v-if="fechaBorrado" class="caja">
+      <h1 ref="tituloBaja" class="titulo-baja" tabindex="-1">¿Quieres recuperar tu cuenta?</h1>
+      <p>Pediste eliminarla. El <strong>{{ fechaBorrado }}</strong> se borrarán todos tus datos.</p>
+      <p>Si la recuperas, seguirás donde lo dejaste, con todas tus partidas.</p>
+
+      <p v-if="error" class="error" role="alert">⚠️ {{ error }}</p>
+
+      <button class="btn-principal" :disabled="enviando" @click="handleLogin(true)">
+        {{ enviando ? 'Recuperando…' : 'Recuperar mi cuenta' }}
+      </button>
+      <button class="btn-volver" :disabled="enviando" @click="fechaBorrado = ''; error = ''">No, volver</button>
+    </div>
+
+    <div v-else class="caja">
       <h1>Iniciar sesión</h1>
       <p class="bienvenida">Bienvenido/a a StimulApp</p>
 
@@ -93,7 +114,7 @@ function handleLogin() {
             v-model="password"
             :type="mostrarPassword ? 'text' : 'password'"
             autocomplete="current-password"
-            @keyup.enter="handleLogin" />
+            @keyup.enter="handleLogin()" />
           <button
             type="button"
             class="btn-mostrar"
@@ -114,7 +135,7 @@ function handleLogin() {
         <button class="error-cerrar" @click="error = ''" aria-label="Cerrar mensaje de error">✕</button>
       </div>
 
-      <button class="btn-principal" :disabled="enviando" @click="handleLogin">
+      <button class="btn-principal" :disabled="enviando" @click="handleLogin()">
         {{ enviando ? 'Entrando…' : 'Iniciar sesión' }}
       </button>
 
@@ -131,6 +152,10 @@ function handleLogin() {
 </template>
 
 <style scoped>
+.titulo-baja:focus {
+  outline: none;
+}
+
 /* ─── GRID PRINCIPAL ─── */
 .login-page {
   position: relative;

@@ -1,4 +1,4 @@
-// Rutas de usuario: consultar, actualizar y eliminar el perfil del usuario autenticado
+// Rutas de usuario: consultar, actualizar, descargar y eliminar los datos del usuario autenticado
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
@@ -6,6 +6,8 @@ const { Usuario } = require('../models');
 const bcrypt = require('bcryptjs')
 const { fechaNacimientoValida, validarPassword } = require('../validaciones/usuario');
 const { limiteCambioPassword } = require('../middleware/limitesPeticiones');
+const { cerrarCuenta } = require('../services/bajaService');
+const { reunirDatos, paginaDatos } = require('../services/misDatosService');
 
 // GET /usuarios/me
 // Devuelve los datos del usuario actualmente autenticado
@@ -25,6 +27,22 @@ router.get('/me', auth, async (req, res) => {
     } catch (error) {
         console.error('Error al obtener usuario:', error);
         res.status(500).json({ error: 'Error al obtener el usuario.' });
+    }
+});
+
+// GET /usuarios/me/datos
+// Descarga todo lo que se guarda de la persona: página legible o, con ?formato=json, JSON
+router.get('/me/datos', auth, async (req, res) => {
+    try {
+        const datos = await reunirDatos(req.user.id);
+        const enJson = req.query.formato === 'json';
+
+        res.set('Cache-Control', 'no-store');
+        res.attachment(`mis-datos-stimulapp.${enJson ? 'json' : 'html'}`);
+        res.send(enJson ? JSON.stringify(datos, null, 2) : paginaDatos(datos));
+    } catch (error) {
+        console.error('Error al preparar la descarga de datos:', error.message);
+        res.status(500).json({ error: 'Error al preparar los datos.' });
     }
 });
 
@@ -75,20 +93,16 @@ router.put('/me', auth, limiteCambioPassword, async (req, res) => {
 });
 
 // DELETE /usuarios/me
-// Desactiva la cuenta del usuario autenticado (borrado lógico)
+// Cierra la cuenta. Se puede recuperar durante 30 días; después se borran todos los datos
 // Ruta protegida: requiere token JWT válido en la cabecera Authorization
 router.delete('/me', auth, async (req, res) => {
     try {
-        await Usuario.update(
-            { activo: false },
-            { where: { id_usuario: req.user.id } }
-        );
-
-        res.json({ mensaje: 'Cuenta desactivada correctamente.' });
+        const fecha_borrado = await cerrarCuenta(req.user.id);
+        res.json({ mensaje: 'Cuenta cerrada correctamente.', fecha_borrado });
 
     } catch (error) {
-        console.error('Error al desactivar la cuenta:', error);
-        res.status(500).json({ error: 'Error al desactivar la cuenta.' });
+        console.error('Error al cerrar la cuenta:', error);
+        res.status(500).json({ error: 'Error al cerrar la cuenta.' });
     }
 });
 
