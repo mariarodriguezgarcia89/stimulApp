@@ -13,11 +13,12 @@ const MAX_POR_HORA = 3;
 // En la BD solo se guarda la huella: quien la lea no puede usar los enlaces
 const huella = token => crypto.createHash('sha256').update(token).digest('hex');
 
-// Crea un enlace para la cuenta de ese correo. Devuelve null si no hay cuenta activa
+// Crea un enlace para la cuenta de ese correo. Devuelve null si no hay cuenta
 // o si ya se han pedido demasiados
 async function crearRecuperacion(email, ahora = new Date()) {
-    const usuario = await Usuario.findOne({ where: { email }, attributes: ['id_usuario', 'nombre', 'email', 'activo'] });
-    if (!usuario || !usuario.activo) return null;
+    const usuario = await Usuario.findOne({ where: { email }, attributes: ['id_usuario', 'nombre', 'email', 'activo', 'fecha_baja'] });
+    // Quien ha eliminado la cuenta también puede: necesita la contraseña para recuperarla
+    if (!usuario || (!usuario.activo && !usuario.fecha_baja)) return null;
 
     const haceUnaHora = new Date(ahora.getTime() - MS_HORA);
     const recientes = await Tokens.count({ where: { usuario_id: usuario.id_usuario, createdAt: { [Op.gt]: haceUnaHora } } });
@@ -51,7 +52,7 @@ async function restablecerPassword(token, password, ahora = new Date()) {
 
         const [cambiados] = await Usuario.update(
             { password_hash },
-            { where: { id_usuario: fila.usuario_id, activo: true }, transaction }
+            { where: { id_usuario: fila.usuario_id, [Op.or]: [{ activo: true }, { fecha_baja: { [Op.ne]: null } }] }, transaction }
         );
         if (!cambiados) return false;
 

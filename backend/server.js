@@ -5,10 +5,11 @@ const app = require('./app');
 const sequelize = require('./config/database');
 const { transporter } = require('./services/emailService');
 
-// Tareas programadas (informes mensuales y recordatorio de inactividad).
-// También se pueden lanzar a mano con `npm run correos:informes` o `npm run correos:inactividad`
+// Tareas programadas (informes mensuales, recordatorio de inactividad y borrado de cuentas).
+// Los correos también se pueden lanzar a mano con `npm run correos:informes` o `npm run correos:inactividad`
 require('./jobs/informesCron');
 require('./jobs/inactividadCron');
+require('./jobs/bajasCron');
 
 // Comprobación de la base de datos y del correo al arrancar
 sequelize.authenticate()

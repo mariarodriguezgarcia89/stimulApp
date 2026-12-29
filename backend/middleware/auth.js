@@ -22,11 +22,11 @@ const auth = async (req, res, next) => {
     try {
         // Un token sigue siendo válido aunque la cuenta se haya desactivado después:
         // se comprueba en cada petición que el usuario existe y está activo
-        const usuario = await Usuario.findByPk(decoded.id, { attributes: ['id_usuario', 'activo'] });
+        const usuario = await Usuario.findByPk(decoded.id, { attributes: ['id_usuario', 'activo', 'fecha_baja'] });
         if (!usuario || !usuario.activo) {
             return res.status(401).json({
                 error: 'Esta cuenta está desactivada.',
-                codigo: 'CUENTA_DESACTIVADA'
+                codigo: usuario?.fecha_baja ? 'CUENTA_EN_BAJA' : 'CUENTA_DESACTIVADA'
             });
         }
     } catch (error) {
