@@ -35,16 +35,17 @@ Marca `[x]` al completar cada tarea.
 - [x] Quitar `/test-informe` y `/test-inactividad`, o protegerlos solo para desarrollo
 - [x] `express-rate-limit` en login, registro y check-email
 - [x] CORS restringido al dominio de la app y `helmet`
-- [ ] Dependencias: subir `nodemailer` a la 10 y `puppeteer` a la 26 (cambios de versión mayor que `npm audit fix` no aplica); probar el envío real de correos y PDF
+- [x] Dependencias: subir `nodemailer` a la 10 y `puppeteer` a la 26 (cambios de versión mayor que `npm audit fix` no aplica)
+- [ ] Probar el envío real de correos y PDF
 - [x] Middleware de auth: rechazar cuentas inactivas
 - [x] Contraseña de 8 caracteres o más; pedir la actual para cambiarla
 - [x] Transacción de Sequelize al guardar partida y actualizar estadísticas
 - [x] Emails fuera de la petición (no bloquear la respuesta)
 - [x] Alerta al cuidador: separar por nivel, pausa entre avisos y comprobar que hay email
 - [x] Recordatorio de inactividad: un aviso por periodo, solo a cuentas activas, try/catch por usuario
-- [ ] Migraciones (sustituyen a `database.sql` a mano); leer `DB_PORT`
+- [x] Migraciones (sustituyen a `database.sql` a mano); leer `DB_PORT`
 - [ ] URLs configurables por `.env` (nada de `localhost` fijo); `VITE_API_URL` obligatoria en build
-- [ ] Separar `app.js` de `server.js` (para poder testear)
+- [x] Separar `app.js` de `server.js` (para poder testear)
 - [ ] Juegos y puntuaciones máximas desde la BD, no fijos en el código
 
 ## Fase 3 · Refactor de los juegos
@@ -54,10 +55,10 @@ Marca `[x]` al completar cada tarea.
 - [ ] Limpiar código muerto (`App.vue` comentado, `defineEmits` sin usar) y CSS duplicado
 
 ## Fase 4 · Rediseño responsive y accesibilidad
-- [ ] Tokens de diseño en `:root` (espaciado, tipografía en `rem`, radios, sombras)
-- [ ] Zoom de accesibilidad con `font-size` en `rem` (sustituye a `zoom`)
+- [x] Tokens de diseño en `:root` (espaciado, tipografía en `rem`, radios, sombras)
+- [x] Zoom de accesibilidad con `font-size` en `rem` (sustituye a `zoom`)
 - [ ] Layouts mobile-first con `dvh`; breakpoints 480 / 768 / 1024 y horizontal
-- [ ] Topbar única (sin botones flotantes duplicados) y logo en flujo normal
+- [x] Topbar única (sin botones flotantes duplicados) y logo en flujo normal
 - [ ] Juegos: marcador compacto arriba y acción principal abajo; objetivos táctiles de 48 px o más
 - [ ] Memory e Intruso jugables con teclado (`<button>` + `aria-label`)
 - [ ] `alt` descriptivo en las imágenes del intruso
@@ -75,7 +76,7 @@ Marca `[x]` al completar cada tarea.
 - [ ] Pruebas en dispositivos reales (Android, iOS Safari, tablet)
 
 ## Fase 6 · Cuenta y privacidad
-- [ ] "Olvidé mi contraseña" (tabla `tokens` + email con enlace de un solo uso)
+- [x] "Olvidé mi contraseña" (tabla `tokens` + email con enlace de un solo uso)
 - [ ] "Recuérdame" / refresh token
 - [ ] Foto de perfil desde PerfilView
 - [ ] Tutorial de bienvenida en el primer uso

@@ -60,6 +60,30 @@ async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsu
     console.log('Correo enviado:', info.response);
 }
 
+// Envía el enlace para poner una contraseña nueva
+async function enviarCorreoRecuperacion({ nombre, email, token }) {
+    const web = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
+    // Tras la almohadilla: el navegador no manda esa parte al servidor y no queda en sus registros
+    const enlace = `${web}/restablecer#${token}`;
+
+    const html = generarHTMLEmail({
+        saludo: `Hola, ${escaparHTML(nombre)}:`,
+        icono:  '🔑',
+        titulo: 'Pon una contraseña nueva',
+        cuerpo: `<p>Has pedido cambiar tu contraseña de StimulApp. Pulsa el botón y escribe la nueva.</p>
+                 <p>El botón funciona durante <strong>1 hora</strong> y solo se puede usar una vez.</p>
+                 <p>Si no lo has pedido tú, no tienes que hacer nada: tu contraseña sigue siendo la misma.</p>`,
+        boton:  botonEmail(enlace, 'Poner contraseña nueva')
+    });
+
+    await transporter.sendMail({
+        from:    process.env.EMAIL_USER,
+        to:      email,
+        subject: 'Pon una contraseña nueva — StimulApp',
+        html
+    });
+}
+
 // Botón de los correos, grande para que sea fácil de pulsar en el móvil
 function botonEmail(enlace, texto) {
     return `
@@ -88,6 +112,7 @@ function generarHTMLEmail({ saludo, icono, titulo, cuerpo, bloqueDestacado = '',
 
 module.exports = {
     enviarCorreoAlCuidador,
+    enviarCorreoRecuperacion,
     transporter,
     generarHTMLEmail,
     botonEmail
