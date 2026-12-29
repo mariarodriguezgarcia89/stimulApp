@@ -1,4 +1,4 @@
-// Servicio de refranes: obtiene una selección aleatoria de refranes para la partida
+// Servicio de refranes: obtiene los refranes de la partida, sin repetir los de las anteriores
 import api from './api';
 
 function obtenerRefranes(){

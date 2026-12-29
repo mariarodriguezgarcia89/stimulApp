@@ -223,10 +223,16 @@ Este script insertará de forma automática:
 
 - Los **3 juegos** disponibles en la aplicación
 - **3 usuarios de prueba** con los que podrás navegar y probar todas las funcionalidades
-- **10 refranes** de ejemplo para el juego *Acaba el refrán*
+- **Más de 200 refranes** para el juego *Acaba el refrán* (están en `backend/data/refranes.js`)
 - **6 ejercicios** para el juego *Encuentra el intruso* (3 de nivel Normal, 3 de nivel Avanzado)
 
 > 💡 El script es seguro de ejecutar varias veces: usa `findOrCreate` internamente, por lo que no duplicará datos si ya existen.
+
+Para añadir solo los refranes que falten, sin los usuarios de prueba:
+
+```bash
+npm run db:refranes
+```
 
 ### 👤 Usuarios de prueba
 

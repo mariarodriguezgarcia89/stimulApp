@@ -92,7 +92,9 @@ Marca `[x]` al completar cada tarea.
 - [ ] Cuidador: reactivar cuentas, consultar el historial y gestionar el perfil
 
 ## Fase 8 · Contenido
-- [ ] Banco de refranes ampliado (~1000) con anti-repetición por usuario
+- [x] Banco de más de 200 refranes, sin repetir por usuario hasta recorrerlo entero (`npm run db:refranes`)
+- [ ] Seguir ampliando el banco de refranes
+- [ ] Refranes en Avanzado: aceptar pequeñas erratas y versiones equivalentes (ahora exige el texto exacto, sin contar tildes ni signos)
 - [ ] Memory: ilustraciones propias y animación de volteo real
 - [ ] Cartas de Memory en BD/configuración
 - [ ] Assets en SVG
