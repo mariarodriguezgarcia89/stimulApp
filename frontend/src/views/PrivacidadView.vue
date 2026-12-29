@@ -51,7 +51,6 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
         <li><strong>Google (Gmail)</strong>, que entrega nuestros correos. Puede tratar datos fuera de la Unión Europea.</li>
         <li><strong>{{ ALOJAMIENTO }}</strong>, donde están guardados los datos.</li>
       </ul>
-      <p>Al abrir un informe desde el correo, el navegador pide la letra a Google y los gráficos a Cloudflare. Esas empresas ven la dirección IP desde la que se abre, pero no el contenido del informe.</p>
 
       <h2>Cuánto tiempo los guardamos</h2>
       <ul>

@@ -307,6 +307,7 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 ### 📧 Comunicación con el cuidador
 - **Alertas automáticas**: si la media de las últimas 3 partidas de un juego queda más de 2 desviaciones típicas por debajo de lo habitual en ese mismo nivel, se envía un correo de aviso al cuidador registrado (como mucho uno por juego cada 7 días).
 - **Informes mensuales en PDF**: el día 1 de cada mes se genera y envía automáticamente un informe detallado al usuario y al cuidador, con gráficas, análisis por juego y recomendaciones personalizadas. Si no hay partidas suficientes para comparar, lo dice en lugar de valorar.
+- **Informes sin terceros**: la letra y los gráficos van dentro de cada informe, así que al abrirlo no se pide nada a otros servidores.
 - **Criterio de rendimiento**: informe, alertas y estadísticas comparan a cada persona consigo misma, con sus partidas del mismo juego y nivel. Hasta 1 desviación típica de diferencia es su línea habitual; más de 2 por debajo es una bajada importante. Solo se recomienda consultar con un profesional si se repite dos meses seguidos. Son cortes orientativos, no baremos clínicos validados.
 - **Recordatorio de inactividad**: si el usuario lleva 7 días sin jugar, recibe un correo de recordatorio (uno por cada periodo de inactividad y solo en cuentas activas).
 

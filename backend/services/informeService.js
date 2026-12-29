@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { escaparHTML } = require('../utils/escaparHTML.js');
 const { calcularDatosBase, porcentajeAciertos, REQUIERE_ATENCION } = require('./calculoInforme.js');
+const { incrustarRecursos } = require('./recursosInforme.js');
 const { guardarInforme, limpiarInformesAntiguos } = require('./almacenInformes.js');
 
 // Plantillas HTML cargadas una sola vez al iniciar el módulo
@@ -548,8 +549,9 @@ async function crearPDF(browser, html, { conGraficos = false } = {}) {
 
 async function enviarInformeUsuario(browser, usuario, htmlInforme) {
     const nombre = escaparHTML(usuario.nombre);
-    const enlace = guardarInforme(htmlInforme, usuario.id_usuario);
-    const pdf = await crearPDF(browser, htmlInforme);
+    const informe = incrustarRecursos(htmlInforme);
+    const enlace = guardarInforme(informe, usuario.id_usuario);
+    const pdf = await crearPDF(browser, informe);
 
     await transporter.sendMail({
         from:        process.env.EMAIL_USER,
@@ -572,8 +574,9 @@ async function enviarInformeUsuario(browser, usuario, htmlInforme) {
 async function enviarInformeCuidador(browser, usuario, htmlInforme) {
     const nombre = escaparHTML(usuario.nombre);
     const cuidador = escaparHTML(usuario.nombre_cuidador || '');
-    const enlace = guardarInforme(htmlInforme, usuario.id_usuario);
-    const pdf = await crearPDF(browser, htmlInforme, { conGraficos: true });
+    const informe = incrustarRecursos(htmlInforme);
+    const enlace = guardarInforme(informe, usuario.id_usuario);
+    const pdf = await crearPDF(browser, informe, { conGraficos: true });
 
     await transporter.sendMail({
         from:        process.env.EMAIL_USER,
