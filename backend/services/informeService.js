@@ -1,6 +1,7 @@
 // Servicio de informes: genera PDFs de seguimiento cognitivo y los envía por correo a usuarios y cuidadores
 const { sequelize, Usuario, Partida } = require('../models/index.js');
-const { transporter, generarHTMLEmail, botonEmail } = require('./emailService.js');
+const { transporter, generarHTMLEmail, botonEmail, notaBajaCuidador, NOTA_PREFERENCIAS, urlWeb } = require('./emailService.js');
+const { cuidadorRecibe, tokenCuidador } = require('./cuidadorService.js');
 const puppeteer = require('puppeteer');
 const { Op } = require('sequelize');
 const fs = require('fs');
@@ -474,18 +475,15 @@ function obtenerHistorico(usuarioId, antesDe) {
 async function enviarInformes() {
     limpiarInformesAntiguos();
 
-    // Las cuentas desactivadas no reciben informes
-    const usuarios = await Usuario.findAll({ where: { activo: true } });
+    // Ni las cuentas desactivadas ni quien no ha aceptado la política de privacidad
+    const usuarios = await Usuario.findAll({ where: { activo: true, privacidad_version: { [Op.ne]: null } } });
     const browser = await puppeteer.launch();
 
     try {
         for (const usuario of usuarios) {
             try {
-                // Escapados: van dentro del HTML de los correos
-                const nombreUsuario  = escaparHTML(usuario.nombre);
-                const emailUsuario   = usuario.email;
-                const nombreCuidador = usuario.nombre_cuidador ? escaparHTML(usuario.nombre_cuidador) : '';
-                const emailCuidador  = usuario.email_cuidador;
+                const paraCuidador = cuidadorRecibe(usuario);
+                if (!usuario.recibe_informe && !paraCuidador) continue;
 
                 const hoy = new Date();
                 const hace30dias = new Date();
@@ -498,114 +496,98 @@ async function enviarInformes() {
                 if (partidas.length === 0) continue;
 
                 const historico = await obtenerHistorico(usuario.id_usuario, hace30dias);
-
                 const diasUso    = new Set(partidas.map(p => new Date(p.fecha).toDateString()));
                 const diasUnicos = diasUso.size;
-
-                // Genera los HTMLs del informe para el usuario y para el cuidador
-                const htmlInforme        = generarHTMLCuidador(usuario, partidas, historico, diasUnicos);
-                const htmlInformeUsuario = generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos);
-
-                // Guarda el HTML del usuario en disco y genera su PDF con Puppeteer
-                const enlaceUsuario = guardarInforme(htmlInformeUsuario, usuario.id_usuario);
-
-                const pageUsuario = await browser.newPage();
-                await pageUsuario.setViewport({ width: 794, height: 1123 });
-                await pageUsuario.setContent(htmlInformeUsuario, { waitUntil: 'networkidle0' });
-                await pageUsuario.emulateMediaType('screen');
-                await pageUsuario.evaluate(() => document.fonts.ready);
-
-                // Mide la altura real del contenido para generar el PDF en página continua
-                const alturaUsuario = await pageUsuario.evaluate(() => {
-                    const footer = document.querySelector('.report-footer');
-                    const rect = footer.getBoundingClientRect();
-                    return Math.ceil(rect.bottom + window.scrollY);
-                });
-                
-                const pdfBufferUsuario = await pageUsuario.pdf({
-                    printBackground: true,
-                    width: '794px',
-                    height: `${alturaUsuario}px`,
-                    margin: { top: '0', bottom: '0', left: '0', right: '0' },
-                    pageRanges: '1'
-                });
-                await pageUsuario.close();
-
-                // Guarda el HTML del cuidador en disco y genera su PDF con Puppeteer
-                const enlace = guardarInforme(htmlInforme, usuario.id_usuario);
-
-                const pageCuidador = await browser.newPage();
-                await pageCuidador.setViewport({ width: 794, height: 1123 });
-                await pageCuidador.setContent(htmlInforme, { waitUntil: 'networkidle0' });
-                await pageCuidador.emulateMediaType('screen');
-                await pageCuidador.evaluate(() => document.fonts.ready);
-                await pageCuidador.waitForFunction('window.chartsReady === true', { timeout: 10000 });
-                await new Promise(r => setTimeout(r, 500));
-
-                // Mide la altura real del contenido para generar el PDF en página continua
-                const alturaCuidador = await pageCuidador.evaluate(() => {
-                    const footer = document.querySelector('.report-footer');
-                    const rect = footer.getBoundingClientRect();
-                    return Math.ceil(rect.bottom + window.scrollY);
-                });
-                
-                const pdfBuffer = await pageCuidador.pdf({
-                    printBackground: true,
-                    width: '794px',
-                    height: `${alturaCuidador}px`,
-                    margin: { top: '0', bottom: '0', left: '0', right: '0' },
-                    pageRanges: '1'
-                });
-                await pageCuidador.close();
-
-                // Envío del correo al usuario con el PDF adjunto
-                const htmlCorreoUsuario = generarHTMLEmail({
-                    saludo:  `Hola, ${nombreUsuario} 😊`,
-                    icono:   '📋',
-                    titulo:  'Tu informe mensual está listo',
-                    cuerpo:  `<p>Te enviamos tu informe de seguimiento del último mes en StimulApp.</p>
-                              <p>En él encontrarás un resumen de todas las partidas que has jugado, cómo ha evolucionado tu rendimiento en cada juego y recomendaciones personalizadas para seguir mejorando.</p>
-                              <p>Puedes verlo pulsando el botón o descargarlo en PDF desde el archivo adjunto.</p>
-                              <p>¡Sigue adelante, ${nombreUsuario}! Cada día que practicas estás cuidando tu mente. 🧠</p>`,
-                    boton:   botonEmail(enlaceUsuario, 'Ver mi informe')
-                });
-
-                await transporter.sendMail({
-                    from:        process.env.EMAIL_USER,
-                    to:          emailUsuario,
-                    subject:     'Tu informe mensual de StimulApp 📋',
-                    html:        htmlCorreoUsuario,
-                    attachments: [{ filename: 'informe_usuario.pdf', content: pdfBufferUsuario }]
-                });
-
-                // Envío del correo al cuidador con el PDF adjunto (si tiene email asignado)
-                if (emailCuidador) {
-                    const htmlCorreoCuidador = generarHTMLEmail({
-                        saludo:  nombreCuidador ? `Hola, ${nombreCuidador}:` : 'Hola:',
-                        icono:   '📋',
-                        titulo:  `Informe mensual de ${nombreUsuario}`,
-                        cuerpo:  `<p>Le adjuntamos el informe de seguimiento cognitivo correspondiente al último mes de actividad de <strong>${nombreUsuario}</strong> en StimulApp. Puede consultarlo en PDF adjunto o verlo online pulsando el botón.</p>`,
-                        boton:   botonEmail(enlace, 'Ver informe online')
-                    });
-
-                    await transporter.sendMail({
-                        from:        process.env.EMAIL_USER,
-                        to:          emailCuidador,
-                        subject:     `Informe mensual de ${usuario.nombre} — StimulApp 📋`,
-                        html:        htmlCorreoCuidador,
-                        attachments: [{ filename: 'informe_cuidador.pdf', content: pdfBuffer }]
-                    });
+                if (usuario.recibe_informe) {
+                    await enviarInformeUsuario(browser, usuario, generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos));
+                }
+                if (paraCuidador) {
+                    await enviarInformeCuidador(browser, usuario, generarHTMLCuidador(usuario, partidas, historico, diasUnicos));
                 }
 
-                console.log(`✅ Informes enviados para ${emailUsuario}`);
+                // Solo el id en el log: nada de datos personales
+                console.log(`✅ Informes enviados (usuario ${usuario.id_usuario})`);
 
             } catch (err) {
-                console.error(`❌ Error procesando usuario ${usuario.email} (id: ${usuario.id_usuario}):`, err.message);
+                console.error(`❌ Error en los informes del usuario ${usuario.id_usuario}:`, err.message);
             }
         }
     } finally {
         await browser.close();
     }
+}
+
+// Convierte un informe en PDF de una sola página continua, con la altura de su contenido
+async function crearPDF(browser, html, { conGraficos = false } = {}) {
+    const page = await browser.newPage();
+    try {
+        await page.setViewport({ width: 794, height: 1123 });
+        await page.setContent(html, { waitUntil: 'networkidle0' });
+        await page.emulateMediaType('screen');
+        await page.evaluate(() => document.fonts.ready);
+        if (conGraficos) {
+            await page.waitForFunction('window.chartsReady === true', { timeout: 10000 });
+            await new Promise(r => setTimeout(r, 500));
+        }
+
+        const altura = await page.evaluate(() => {
+            const rect = document.querySelector('.report-footer').getBoundingClientRect();
+            return Math.ceil(rect.bottom + window.scrollY);
+        });
+        return await page.pdf({
+            printBackground: true,
+            width: '794px',
+            height: `${altura}px`,
+            margin: { top: '0', bottom: '0', left: '0', right: '0' },
+            pageRanges: '1'
+        });
+    } finally {
+        await page.close();
+    }
+}
+
+async function enviarInformeUsuario(browser, usuario, htmlInforme) {
+    const nombre = escaparHTML(usuario.nombre);
+    const enlace = guardarInforme(htmlInforme, usuario.id_usuario);
+    const pdf = await crearPDF(browser, htmlInforme);
+
+    await transporter.sendMail({
+        from:        process.env.EMAIL_USER,
+        to:          usuario.email,
+        subject:     'Tu informe mensual de StimulApp 📋',
+        html:        generarHTMLEmail({
+            saludo:  `Hola, ${nombre} 😊`,
+            icono:   '📋',
+            titulo:  'Tu informe mensual está listo',
+            cuerpo:  `<p>Te enviamos tu informe de seguimiento del último mes en StimulApp.</p>
+                      <p>En él encontrarás un resumen de todas las partidas que has jugado, cómo ha evolucionado tu rendimiento en cada juego y recomendaciones personalizadas para seguir mejorando.</p>
+                      <p>Puedes verlo pulsando el botón o descargarlo en PDF desde el archivo adjunto.</p>
+                      <p>¡Sigue adelante, ${nombre}! Cada día que practicas estás cuidando tu mente. 🧠</p>`,
+            boton:   botonEmail(enlace, 'Ver mi informe') + NOTA_PREFERENCIAS
+        }),
+        attachments: [{ filename: 'informe_usuario.pdf', content: pdf }]
+    });
+}
+
+async function enviarInformeCuidador(browser, usuario, htmlInforme) {
+    const nombre = escaparHTML(usuario.nombre);
+    const cuidador = escaparHTML(usuario.nombre_cuidador || '');
+    const enlace = guardarInforme(htmlInforme, usuario.id_usuario);
+    const pdf = await crearPDF(browser, htmlInforme, { conGraficos: true });
+
+    await transporter.sendMail({
+        from:        process.env.EMAIL_USER,
+        to:          usuario.email_cuidador,
+        subject:     `Informe mensual de ${usuario.nombre} — StimulApp 📋`,
+        html:        generarHTMLEmail({
+            saludo:  cuidador ? `Hola, ${cuidador}:` : 'Hola:',
+            icono:   '📋',
+            titulo:  `Informe mensual de ${nombre}`,
+            cuerpo:  `<p>Le adjuntamos el informe de seguimiento cognitivo correspondiente al último mes de actividad de <strong>${nombre}</strong> en StimulApp. Puede consultarlo en PDF adjunto o verlo online pulsando el botón.</p>`,
+            boton:   botonEmail(enlace, 'Ver informe online') + notaBajaCuidador(tokenCuidador(usuario))
+        }),
+        attachments: [{ filename: 'informe_cuidador.pdf', content: pdf }]
+    });
 }
 
 // Días sin actividad tras los que se envía el recordatorio
@@ -642,7 +624,7 @@ async function usuariosParaRecordatorio(ahora) {
     const ids = [...ultimas.map(p => p.usuario_id), ...nuevos.map(u => u.id_usuario)];
     if (ids.length === 0) return [];
     return Usuario.findAll({
-        where: { id_usuario: ids, activo: true },
+        where: { id_usuario: ids, activo: true, recibe_recordatorio: true, privacidad_version: { [Op.ne]: null } },
         attributes: ['id_usuario', 'nombre', 'email']
     });
 }
@@ -651,7 +633,7 @@ async function usuariosParaRecordatorio(ahora) {
 // no impide enviar a los demás. Devuelve el recuento para el log
 async function enviarRecordatorioInactividad(ahora = new Date()) {
     const usuarios = await usuariosParaRecordatorio(ahora);
-    const enlace = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim();
+    const enlace = urlWeb();
     let enviados = 0;
     let fallidos = 0;
 
@@ -663,7 +645,7 @@ async function enviarRecordatorioInactividad(ahora = new Date()) {
                 titulo:  '¡Te echamos de menos!',
                 cuerpo:  `<p>Llevamos unos días sin verte por aquí. Tu gimnasio mental sigue abierto y tus juegos favoritos te están esperando.</p>
                           <p>Recuerda que unos pocos minutos al día marcan la diferencia. ¿Te animas con una partida hoy?</p>`,
-                boton:   botonEmail(enlace, 'Volver a jugar')
+                boton:   botonEmail(enlace, 'Volver a jugar') + NOTA_PREFERENCIAS
             });
 
             await transporter.sendMail({

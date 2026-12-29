@@ -36,10 +36,15 @@ function nuevoId() {
     return crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
-// Errores 4xx (salvo 401) significan que el servidor rechaza los datos: reintentar no sirve
+// La partida es válida, pero antes hay que iniciar sesión o aceptar la política de privacidad
+export function esperaALaPersona(error) {
+    return error.response?.status === 401 || error.response?.data?.codigo === 'FALTA_CONSENTIMIENTO'
+}
+
+// Los demás errores 4xx significan que el servidor rechaza los datos: reintentar no sirve
 export function esRechazoDefinitivo(error) {
     const status = error.response?.status
-    return status >= 400 && status < 500 && status !== 401
+    return status >= 400 && status < 500 && !esperaALaPersona(error)
 }
 
 export function encolarPartida(datos) {
@@ -73,7 +78,7 @@ export async function enviarPartida(pendiente) {
 export async function enviarPendientes() {
     const authStore = useAuthStore()
     const usuario = usuarioDelToken(authStore.token)
-    if (usuario == null) return 0
+    if (usuario == null || authStore.faltaConsentimiento) return 0
 
     let guardadas = 0
     for (const pendiente of leer().filter(p => p.usuario === usuario)) {

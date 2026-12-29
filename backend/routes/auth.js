@@ -4,6 +4,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Usuario } = require('../models');
 const { validarRegistro, validarLogin, validarEmail, validarPassword } = require('../validaciones/usuario');
+const { VERSION_PRIVACIDAD } = require('../config/privacidad');
+const { datosAutorizacion, invitarCuidador } = require('../services/cuidadorService');
 const { recuperarCuenta, fechaBorrado } = require('../services/bajaService');
 const { crearRecuperacion, restablecerPassword } = require('../services/recuperacionService');
 const { enviarCorreoRecuperacion } = require('../services/emailService');
@@ -29,15 +31,19 @@ router.post('/register', limiteRegistro, async (req, res) => {
         // Hashea la contraseña antes de guardarla (bcrypt es irreversible)
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        await Usuario.create({
+        const usuario = await Usuario.create({
             nombre,
             apellidos,
             email,
             password_hash: hashedPassword,
             fecha_nacimiento,
             nombre_cuidador,
-            email_cuidador
+            email_cuidador,
+            privacidad_version: VERSION_PRIVACIDAD,
+            privacidad_aceptada_en: new Date(),
+            ...(email_cuidador && datosAutorizacion())
         });
+        if (email_cuidador) await invitarCuidador(usuario);
 
         res.status(201).json({ mensaje: 'Usuario registrado correctamente.' });
 
@@ -83,7 +89,8 @@ router.post('/login', limiteLogin, async (req, res) => {
         res.json({
             token,
             nombre: user.nombre,
-            foto_perfil: user.foto_perfil
+            foto_perfil: user.foto_perfil,
+            falta_consentimiento: user.privacidad_version !== VERSION_PRIVACIDAD
         });
 
     } catch (error) {

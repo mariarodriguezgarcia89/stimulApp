@@ -41,7 +41,7 @@ function handleLogin(reactivar = false) {
   enviando.value = true
   authService.login(email.value, password.value, reactivar)
     .then(datos => {
-      authStore.login(datos.token, datos.nombre, datos.foto_perfil)
+      authStore.login(datos.token, datos.nombre, datos.foto_perfil, datos.falta_consentimiento)
       enviarPendientes()
       router.push('/menu')
     })
@@ -147,6 +147,8 @@ function handleLogin(reactivar = false) {
         ¿No tienes cuenta?
         <RouterLink to="/registro">Regístrate aquí</RouterLink>
       </p>
+
+      <p class="registro-link"><RouterLink to="/privacidad">Política de privacidad</RouterLink></p>
     </div>
   </div>
 </template>

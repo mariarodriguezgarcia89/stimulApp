@@ -4,10 +4,18 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const { Usuario } = require('../models');  
 const bcrypt = require('bcryptjs')
-const { fechaNacimientoValida, validarPassword } = require('../validaciones/usuario');
-const { limiteCambioPassword } = require('../middleware/limitesPeticiones');
+const { VERSION_PRIVACIDAD } = require('../config/privacidad');
+const cuidadorService = require('../services/cuidadorService');
+const { fechaNacimientoValida, validarPassword, validarPrivacidad, validarCuidador } = require('../validaciones/usuario');
+const { limiteCambioPassword, limiteInvitaciones } = require('../middleware/limitesPeticiones');
 const { cerrarCuenta } = require('../services/bajaService');
 const { reunirDatos, paginaDatos } = require('../services/misDatosService');
+
+// Lo que el perfil necesita saber del cuidador
+const resumenCuidador = usuario => ({
+    cuidador_estado: cuidadorService.estadoCuidador(usuario),
+    cuidador_puede_reenviar: cuidadorService.puedeReenviar(usuario)
+});
 
 // GET /usuarios/me
 // Devuelve los datos del usuario actualmente autenticado
@@ -22,7 +30,7 @@ router.get('/me', auth, async (req, res) => {
         });
 
         if (!user) return res.status(404).json({ error: 'Usuario no encontrado.' });
-        res.json(user);
+        res.json({ ...user.toJSON(), ...resumenCuidador(user) });
 
     } catch (error) {
         console.error('Error al obtener usuario:', error);
@@ -53,17 +61,17 @@ router.put('/me', auth, limiteCambioPassword, async (req, res) => {
     try {
         // Extraemos del body solo los campos que el usuario tiene permitido modificar
         // El email y el password_hash no están incluidos
-        const { nombre, apellidos, fecha_nacimiento, foto_perfil, email_cuidador, nombre_cuidador, password, password_actual } = req.body;
+        const { nombre, apellidos, fecha_nacimiento, foto_perfil, recibe_informe, recibe_recordatorio, password, password_actual } = req.body;
 
-        if (email_cuidador && !/\S+@\S+\.\S+/.test(email_cuidador)) {
-            return res.status(400).json({ error: 'El formato del correo del cuidador no es válido.' })
+        if ([recibe_informe, recibe_recordatorio].some(v => v !== undefined && typeof v !== 'boolean')) {
+            return res.status(400).json({ error: 'Los datos de los correos no son válidos.' })
         }
 
         if (fecha_nacimiento !== undefined && !fechaNacimientoValida(fecha_nacimiento)) {
             return res.status(400).json({ error: 'La fecha de nacimiento no es correcta.' })
         }
 
-        const datosActualizar = { nombre, apellidos, fecha_nacimiento, foto_perfil, email_cuidador, nombre_cuidador };
+        const datosActualizar = { nombre, apellidos, fecha_nacimiento, foto_perfil, recibe_informe, recibe_recordatorio };
 
         // Cambio de contraseña: exige la actual, para que quien encuentre la sesión
         // abierta (tablet compartida, móvil prestado) no pueda quedarse con la cuenta
@@ -89,6 +97,59 @@ router.put('/me', auth, limiteCambioPassword, async (req, res) => {
     } catch (error) {
         console.error('Error al actualizar el usuario:', error);
         res.status(500).json({ error: 'Error al actualizar el usuario.' });
+    }
+});
+
+// PUT /usuarios/me/cuidador
+// Cambia o quita al cuidador. Si es nuevo, exige el permiso de la persona y le envía la invitación
+router.put('/me/cuidador', auth, limiteInvitaciones, async (req, res) => {
+    const { error, datos } = validarCuidador(req.body);
+    if (error) return res.status(400).json({ error });
+    try {
+        const usuario = await Usuario.findByPk(req.user.id);
+        if (!(await cuidadorService.guardarCuidador(usuario, datos))) {
+            return res.status(400).json({ error: 'Para añadir a su cuidador, marque la casilla que nos permite escribirle.' });
+        }
+        res.json(resumenCuidador(usuario));
+    } catch (error) {
+        console.error('Error al guardar el cuidador:', error.message);
+        res.status(500).json({ error: 'Error al guardar el cuidador.' });
+    }
+});
+
+// POST /usuarios/me/cuidador/reenviar
+// Repite la invitación al cuidador que aún no ha respondido (como mucho, una al día)
+router.post('/me/cuidador/reenviar', auth, limiteInvitaciones, async (req, res) => {
+    try {
+        const usuario = await Usuario.findByPk(req.user.id);
+        if (!cuidadorService.puedeReenviar(usuario)) {
+            return res.status(400).json({ error: 'Ya se le ha escrito hoy. Espere un día para volver a enviarlo.' });
+        }
+        await cuidadorService.invitarCuidador(usuario);
+        res.json(resumenCuidador(usuario));
+    } catch (error) {
+        console.error('Error al reenviar la invitación:', error.message);
+        res.status(500).json({ error: 'Error al reenviar el correo.' });
+    }
+});
+
+// POST /usuarios/me/consentimiento
+// Acepta la política de privacidad vigente y, si lo marca, da permiso para escribir a su cuidador
+router.post('/me/consentimiento', auth, async (req, res) => {
+    const error = validarPrivacidad(req.body?.privacidad_version);
+    if (error) return res.status(400).json({ error });
+    try {
+        const usuario = await Usuario.findByPk(req.user.id);
+        await usuario.update({ privacidad_version: VERSION_PRIVACIDAD, privacidad_aceptada_en: new Date() });
+
+        if (req.body.autoriza_cuidador === true && cuidadorService.estadoCuidador(usuario) === 'sin_autorizar') {
+            await usuario.update(cuidadorService.datosAutorizacion());
+            await cuidadorService.invitarCuidador(usuario);
+        }
+        res.json({ mensaje: 'Política de privacidad aceptada.' });
+    } catch (error) {
+        console.error('Error al guardar el consentimiento:', error.message);
+        res.status(500).json({ error: 'Error al guardar el consentimiento.' });
     }
 });
 

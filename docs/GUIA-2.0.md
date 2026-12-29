@@ -80,7 +80,9 @@ Marca `[x]` al completar cada tarea.
 - [ ] "Recuérdame" / refresh token
 - [ ] Foto de perfil desde PerfilView
 - [ ] Tutorial de bienvenida en el primer uso
-- [ ] RGPD: política de privacidad, consentimiento en el registro, consentimiento del cuidador
+- [x] RGPD: consentimiento en el registro y al entrar, permiso y respuesta del cuidador, preferencias de correo
+- [ ] RGPD: completar la política de privacidad (datos en `frontend/src/utils/privacidad.js`), revisarla con un profesional y poner `ES_BORRADOR` a `false`
+- [ ] RGPD: servir la fuente y Chart.js de los informes desde el propio servidor (ahora los piden a Google y Cloudflare)
 - [x] RGPD: exportar mis datos y borrado real de la cuenta a los 30 días
 - [ ] RGPD: plazo de conservación de datos (cuentas sin uso y las desactivadas antes de tener fecha de baja)
 

@@ -1,7 +1,7 @@
 // Rutas de estadísticas: resumen por juego, evolución histórica, tendencia y dashboard general
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
+const auth = require('../middleware/auth').conConsentimiento;
 const { sequelize, Estadistica, Partida, Juego } = require('../models');
 const { Op } = require('sequelize');
 const { compararRendimiento, NIVEL } = require('../services/criterioRendimiento');

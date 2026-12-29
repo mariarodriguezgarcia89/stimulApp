@@ -21,7 +21,7 @@ const transporter = nodemailer.createTransport({
 
 // Avisa al cuidador de que las últimas partidas de un juego han bajado bastante.
 // El tono es tranquilo a propósito: unas pocas partidas bajas pueden deberse a un mal día
-async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsuario, nombreJuego, nivel, mediaUltimas, mediaHabitual }) {
+async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsuario, nombreJuego, nivel, mediaUltimas, mediaHabitual, token }) {
     // Los nombres los escribe el usuario: se escapan antes de meterlos en el HTML
     const usuario  = escaparHTML(nombreUsuario);
     const cuidador = escaparHTML((nombreCuidador || '').trim());
@@ -45,7 +45,8 @@ async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsu
         titulo:  `${usuario} ha bajado en ${nombreJuego}`,
         cuerpo:  `<p>En sus últimas 3 partidas de <strong>${nombreJuego}</strong> (nivel ${nivel}), ${usuario} ha sacado menos puntos de lo habitual: ${mediaUltimas} de media, cuando suele rondar los ${mediaHabitual}.</p>
                   <p>Puede deberse al cansancio, a un mal día o a una distracción. Este aviso es orientativo, no un diagnóstico.</p>`,
-        bloqueDestacado
+        bloqueDestacado,
+        boton: notaBajaCuidador(token)
     });
 
     const mailOptions = {
@@ -62,9 +63,8 @@ async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsu
 
 // Envía el enlace para poner una contraseña nueva
 async function enviarCorreoRecuperacion({ nombre, email, token }) {
-    const web = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
     // Tras la almohadilla: el navegador no manda esa parte al servidor y no queda en sus registros
-    const enlace = `${web}/restablecer#${token}`;
+    const enlace = `${urlWeb()}/restablecer#${token}`;
 
     const html = generarHTMLEmail({
         saludo: `Hola, ${escaparHTML(nombre)}:`,
@@ -84,6 +84,43 @@ async function enviarCorreoRecuperacion({ nombre, email, token }) {
     });
 }
 
+// Pregunta al cuidador si quiere recibir los correos. No lleva ningún resultado de la persona
+async function enviarInvitacionCuidador({ usuario, token }) {
+    const persona = escaparHTML(`${usuario.nombre} ${usuario.apellidos}`);
+    const cuidador = escaparHTML(usuario.nombre_cuidador || '');
+
+    const html = generarHTMLEmail({
+        saludo: cuidador ? `Hola, ${cuidador}:` : 'Hola:',
+        icono:  '🤝',
+        titulo: `${persona} le ha elegido como cuidador`,
+        cuerpo: `<p>${persona} usa StimulApp, una aplicación de juegos para ejercitar la memoria y la atención, y nos ha dado su correo para compartir con usted cómo le va.</p>
+                 <p>Si acepta, recibirá un informe al mes y un aviso si sus resultados bajan bastante. Podrá dejar de recibirlos cuando quiera.</p>
+                 <p>Si no conoce a esta persona o no le interesa, no tiene que hacer nada: no le enviaremos ningún resultado.</p>`,
+        boton:  botonEmail(enlaceCuidador(token), 'Ver y responder')
+            + notaEmail(`Puede leer cómo tratamos los datos en la <a href="${urlWeb()}/privacidad" style="color:#7B2D3E;">política de privacidad</a>.`)
+    });
+
+    await transporter.sendMail({
+        from:    process.env.EMAIL_USER,
+        to:      usuario.email_cuidador,
+        subject: `${usuario.nombre} le ha elegido como cuidador — StimulApp`,
+        html
+    });
+}
+
+// Dirección de la aplicación (la primera de FRONTEND_URL)
+const urlWeb = () => (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
+
+// Tras la almohadilla, como en la recuperación de contraseña: no queda en los registros del servidor
+const enlaceCuidador = token => `${urlWeb()}/cuidador#${token}`;
+
+// Texto pequeño bajo el botón
+const notaEmail = html => `<p style="font-size:16px; line-height:1.6; color:#6B5460; text-align:center; margin:24px 0 0;">${html}</p>`;
+
+const notaBajaCuidador = token => notaEmail(`Recibe este correo porque aceptó ser su cuidador. Si ya no quiere recibirlos, <a href="${enlaceCuidador(token)}" style="color:#7B2D3E;">dese de baja aquí</a>.`);
+
+const NOTA_PREFERENCIAS = notaEmail('Si no quieres recibir estos correos, puedes quitarlos en la aplicación: Perfil → Correos.');
+
 // Botón de los correos, grande para que sea fácil de pulsar en el móvil
 function botonEmail(enlace, texto) {
     return `
@@ -99,12 +136,12 @@ function generarHTMLEmail({ saludo, icono, titulo, cuerpo, bloqueDestacado = '',
         'utf8'
     );
 
-    html = html.replace('{{SALUDO}}',           saludo);
-    html = html.replace('{{ICONO}}',            icono);
-    html = html.replace('{{TITULO}}',           titulo);
-    html = html.replace('{{CUERPO}}',           cuerpo);
-    html = html.replace('{{BLOQUE_DESTACADO}}', bloqueDestacado);
-    html = html.replace('{{BOTON}}',            boton);
+    html = html.replace('{{SALUDO}}',           () => saludo);
+    html = html.replace('{{ICONO}}',            () => icono);
+    html = html.replace('{{TITULO}}',           () => titulo);
+    html = html.replace('{{CUERPO}}',           () => cuerpo);
+    html = html.replace('{{BLOQUE_DESTACADO}}', () => bloqueDestacado);
+    html = html.replace('{{BOTON}}',            () => boton);
     html = html.replaceAll('{{EMAIL_REMITENTE}}',  process.env.EMAIL_USER || 'stimulapp.alertas@gmail.com');
 
     return html;
@@ -113,6 +150,10 @@ function generarHTMLEmail({ saludo, icono, titulo, cuerpo, bloqueDestacado = '',
 module.exports = {
     enviarCorreoAlCuidador,
     enviarCorreoRecuperacion,
+    enviarInvitacionCuidador,
+    notaBajaCuidador,
+    NOTA_PREFERENCIAS,
+    urlWeb,
     transporter,
     generarHTMLEmail,
     botonEmail
