@@ -14,8 +14,10 @@ const mostrarPassword = ref(false)
 const error = ref('')
 
 const route = useRoute()
-const exito = ref(route.query.registro === 'exitoso' ?
-  '✅ ¡Cuenta creada correctamente! Ya puedes iniciar sesión con tu correo y contraseña.' : '')
+const exito = ref(
+  route.query.registro === 'exitoso' ? '✅ ¡Cuenta creada correctamente! Ya puedes iniciar sesión con tu correo y contraseña.'
+  : route.query.password === 'cambiada' ? '✅ Contraseña cambiada. Ya puedes entrar con la nueva.'
+  : '')
 const AVISOS_SESION = {
   caducada: 'Tu sesión ha caducado por seguridad. Vuelve a iniciar sesión: si tenías una partida sin guardar, se guardará automáticamente.',
   desactivada: 'Esta cuenta está desactivada y se ha cerrado la sesión. Si crees que es un error, contacta con tu cuidador.'
@@ -117,6 +119,10 @@ function handleLogin() {
       </button>
 
       <p class="registro-link">
+        <RouterLink to="/recuperar">¿Has olvidado tu contraseña?</RouterLink>
+      </p>
+
+      <p class="registro-link">
         ¿No tienes cuenta?
         <RouterLink to="/registro">Regístrate aquí</RouterLink>
       </p>
@@ -129,7 +135,7 @@ function handleLogin() {
 .login-page {
   position: relative;
   display: grid;
-  height: 100vh;
+  min-height: 100vh; /* si la ventana es baja, la página crece en vez de cortar la caja */
   overflow: hidden;
   /* minmax(0, 1fr): columnas laterales iguales aunque el logo no quepa, para que la caja quede centrada */
   grid-template-columns: minmax(0, 1fr) min(520px, calc(100vw - 320px)) minmax(0, 1fr);
@@ -224,8 +230,6 @@ function handleLogin() {
 /* ─── MÓVIL ─── */
 @media (max-width: 768px) {
   .login-page {
-    height: auto;
-    min-height: 100vh;
     overflow: visible;
     grid-template-columns: 1fr;
     grid-template-rows: auto auto auto;

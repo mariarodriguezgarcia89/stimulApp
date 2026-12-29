@@ -1,4 +1,4 @@
-// Servicio de autenticación: login, registro y comprobación de email duplicado
+// Servicio de autenticación: login, registro, comprobación de email duplicado y recuperación de contraseña
 import api from './api';
 
 function login(email, password) {
@@ -30,4 +30,12 @@ function checkEmail(email) {
         });
 }
 
-export default { login, registro, checkEmail };
+function pedirRecuperacion(email) {
+    return api.post('auth/recuperar', { email });
+}
+
+function restablecerPassword(token, password) {
+    return api.post('auth/restablecer', { token, password });
+}
+
+export default { login, registro, checkEmail, pedirRecuperacion, restablecerPassword };

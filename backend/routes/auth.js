@@ -1,10 +1,12 @@
-// Rutas públicas de autenticación: registro, login y comprobación de email
+// Rutas públicas de autenticación: registro, login, comprobación de email y recuperación de contraseña
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Usuario } = require('../models');
-const { validarRegistro, validarLogin } = require('../validaciones/usuario');
-const { limiteLogin, limiteRegistro, limiteCheckEmail } = require('../middleware/limitesPeticiones');
+const { validarRegistro, validarLogin, validarEmail, validarPassword } = require('../validaciones/usuario');
+const { crearRecuperacion, restablecerPassword } = require('../services/recuperacionService');
+const { enviarCorreoRecuperacion } = require('../services/emailService');
+const { limiteLogin, limiteRegistro, limiteCheckEmail, limiteRecuperar, limiteRestablecer } = require('../middleware/limitesPeticiones');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -88,6 +90,49 @@ router.get('/check-email', limiteCheckEmail, async (req, res) => {
         res.json({ exists: !!existingUser });
     } catch (error) {
         console.error('Error al comprobar email:', error);
+        res.status(500).json({ error: 'Error en el servidor' });
+    }
+});
+
+// POST /auth/recuperar — envía un enlace para poner una contraseña nueva
+router.post('/recuperar', limiteRecuperar, async (req, res) => {
+    const email = validarEmail(req.body?.email);
+    if (!email) return res.status(400).json({ error: 'El formato del correo electrónico no es válido.' });
+
+    try {
+        const recuperacion = await crearRecuperacion(email);
+
+        // La misma respuesta haya o no cuenta, y sin esperar al correo
+        res.json({ mensaje: 'Si hay una cuenta con ese correo, recibirá un enlace para cambiar la contraseña.' });
+
+        if (recuperacion) {
+            enviarCorreoRecuperacion(recuperacion)
+                .catch(err => console.error('Error al enviar el correo de recuperación:', err.message));
+        }
+    } catch (error) {
+        console.error('Error al pedir la recuperación:', error.message);
+        res.status(500).json({ error: 'Error en el servidor' });
+    }
+});
+
+// POST /auth/restablecer — cambia la contraseña con el token del enlace
+router.post('/restablecer', limiteRestablecer, async (req, res) => {
+    const { token, password } = req.body ?? {};
+    const errorPassword = validarPassword(password);
+    if (errorPassword) return res.status(400).json({ error: errorPassword });
+
+    try {
+        const cambiada = /^[0-9a-f]{64}$/.test(typeof token === 'string' ? token : '')
+            && await restablecerPassword(token, password);
+        if (!cambiada) {
+            return res.status(400).json({
+                error: 'Este enlace ya no sirve: ha caducado o ya se ha usado.',
+                codigo: 'ENLACE_NO_VALIDO'
+            });
+        }
+        res.json({ mensaje: 'Contraseña cambiada correctamente.' });
+    } catch (error) {
+        console.error('Error al restablecer la contraseña:', error.message);
         res.status(500).json({ error: 'Error en el servidor' });
     }
 });

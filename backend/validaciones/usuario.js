@@ -58,6 +58,12 @@ function validarRegistro(body) {
     return { datos: { nombre, apellidos, email, password, fecha_nacimiento, nombre_cuidador, email_cuidador } };
 }
 
+// Devuelve el correo limpio y en minúsculas, o null si no es válido
+function validarEmail(valor) {
+    const email = limpiar(valor)?.toLowerCase() ?? null;
+    return email && email.length <= MAX_EMAIL && REGEX_EMAIL.test(email) ? email : null;
+}
+
 function validarLogin(body) {
     const email = limpiar(body?.email)?.toLowerCase() ?? null;
     const password = body?.password;
@@ -68,4 +74,4 @@ function validarLogin(body) {
     return { datos: { email, password } };
 }
 
-module.exports = { validarRegistro, validarLogin, validarPassword, fechaNacimientoValida };
+module.exports = { validarRegistro, validarLogin, validarEmail, validarPassword, fechaNacimientoValida };

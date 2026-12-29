@@ -279,6 +279,7 @@ Usan el runner de tests que trae Node (`node:test`) y `supertest`, que hace peti
 
 ### 👤 Autenticación y perfil
 - **Registro e inicio de sesión** con correo y contraseña, protegido mediante tokens JWT.
+- **Recuperación de contraseña**: se envía por correo un enlace que caduca en 1 hora y solo sirve una vez. En la base de datos se guarda únicamente su huella (SHA-256).
 - **Perfil de usuario** editable: nombre, apellidos, fecha de nacimiento y datos del cuidador.
 - **Cierre de sesión** y **eliminación de cuenta** con borrado lógico (los datos se conservan para el historial).
 - Las rutas privadas están protegidas: si el usuario no está autenticado, se redirige automáticamente al login.

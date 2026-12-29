@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import LoginView from '../views/LoginView.vue'
 import RegistroView from '@/views/RegistroView.vue'
+import RecuperarView from '@/views/RecuperarView.vue'
+import RestablecerView from '@/views/RestablecerView.vue'
 import PerfilView from '@/views/PerfilView.vue'
 import MenuView from '@/views/MenuView.vue'
 import RefranView from '@/views/RefranView.vue'
@@ -48,6 +50,18 @@ const router = createRouter({
       name: 'Registro',
       component: RegistroView,
       meta: { soloInvitado: true }
+    },
+    {
+      path: '/recuperar',
+      name: 'Recuperar',
+      component: RecuperarView,
+      meta: { soloInvitado: true }
+    },
+    {
+      // Enlace del correo. Se abre también con la sesión iniciada
+      path: '/restablecer',
+      name: 'Restablecer',
+      component: RestablecerView
     },
     {
       path: '/perfil',
