@@ -60,10 +60,11 @@ Marca `[x]` al completar cada tarea.
 - [ ] Layouts mobile-first con `dvh`; breakpoints 480 / 768 / 1024 y horizontal
 - [x] Topbar única (sin botones flotantes duplicados) y logo en flujo normal
 - [ ] Juegos: marcador compacto arriba y acción principal abajo; objetivos táctiles de 48 px o más
-- [ ] Memory e Intruso jugables con teclado (`<button>` + `aria-label`)
-- [ ] `alt` descriptivo en las imágenes del intruso
-- [ ] `aria-live` para aciertos, fallos y avisos de tiempo
-- [ ] Estados que no dependan solo del color; `prefers-reduced-motion`
+- [x] Memory e Intruso jugables con teclado (`<button>` + `aria-label`)
+- [x] Imágenes del intruso con nombre para el lector de pantalla
+- [x] Lector de pantalla: aciertos, fallos y avisos de tiempo
+- [ ] Probar los juegos con un lector real (NVDA y TalkBack) y valorar más tiempo en el nivel Avanzado
+- [x] Estados que no dependan solo del color; `prefers-reduced-motion`
 - [ ] Formularios: errores asociados al campo (`aria-describedby`, `aria-invalid`)
 - [ ] Estadísticas: gráficos adaptables y resumen en lenguaje natural
 - [ ] Manifest: `orientation: any`

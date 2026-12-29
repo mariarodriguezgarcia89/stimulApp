@@ -102,7 +102,7 @@ const opcionesGrafico = computed(() => ({
   chart: {
     type: 'line',
     toolbar: { show: false },
-    animations: { enabled: true, speed: 600 },
+    animations: { enabled: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 600 },
     fontFamily: 'Nunito, sans-serif',
     locales: [es],
     defaultLocale: 'es'

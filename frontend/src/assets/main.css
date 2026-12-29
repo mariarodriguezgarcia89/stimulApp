@@ -1247,3 +1247,87 @@ select:focus {
     max-width: 720px;
   }
 }
+
+/* ========================================================
+   ACCESIBILIDAD: LECTOR DE PANTALLA, FOCO Y MOVIMIENTO
+   ======================================================== */
+
+/* Solo lo oye quien usa lector de pantalla */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Reciben el foco para que se lean, pero no se pulsan */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* Acierto y fallo con un signo, no solo con el color */
+.carta,
+.imagen-card,
+.btn-opcion {
+  position: relative;
+}
+
+.carta.emparejada::after,
+.carta.incorrecta::after,
+.imagen-card.correcta::after,
+.imagen-card.incorrecta::after,
+.btn-opcion.correcta::after,
+.btn-opcion.incorrecta::after {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.carta.emparejada::after,
+.imagen-card.correcta::after,
+.btn-opcion.correcta::after {
+  content: '✓';
+  content: '✓' / '';
+  background-color: #1e7e34;
+}
+
+.carta.incorrecta::after,
+.imagen-card.incorrecta::after,
+.btn-opcion.incorrecta::after {
+  content: '✕';
+  content: '✕' / '';
+  background-color: #b3261e;
+}
+
+/* Quien ha pedido menos movimiento en su móvil u ordenador */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .tiempo-urgente {
+    animation: none;
+  }
+
+  .carta:hover:not(.emparejada) {
+    transform: none;
+  }
+}

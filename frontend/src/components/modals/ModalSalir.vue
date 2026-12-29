@@ -1,19 +1,19 @@
 <script setup>
 // Modal de confirmación para abandonar la partida en curso
-import { useEscape } from '@/composables/useEscape'
+import { useVentana } from '@/composables/useVentana'
 
 const emit = defineEmits(['confirmar', 'cancelar'])
 
-useEscape(() => emit('cancelar'))
+const { ventana } = useVentana(() => emit('cancelar'))
 </script>
 
 <template>
     <div class="modal">
-        <div class="modal-content modal-salir">
+        <div class="modal-content modal-salir" ref="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-ventana" tabindex="-1">
 
             <div class="salir-header">
-                <div class="icono-aviso">⚠️</div>
-                <h2>¿Salir de la partida?</h2>
+                <div class="icono-aviso" aria-hidden="true">⚠️</div>
+                <h2 id="titulo-ventana">¿Salir de la partida?</h2>
                 <p class="aviso-texto">Si sales ahora, perderás el progreso de esta partida.</p>
             </div>
 

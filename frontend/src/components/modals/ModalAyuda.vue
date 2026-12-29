@@ -1,6 +1,6 @@
 <script setup>
 // Modal de ayuda: muestra las instrucciones del juego y la leyenda de iconos del tablero
-import { useEscape } from '@/composables/useEscape'
+import { useVentana } from '@/composables/useVentana'
 
 const props = defineProps({
     instrucciones: { type: Array, default: () => [] },
@@ -9,16 +9,16 @@ const props = defineProps({
 
 const emit = defineEmits(['cerrar'])
 
-useEscape(() => emit('cerrar'))
+const { ventana } = useVentana(() => emit('cerrar'))
 </script>
 
 <template>
     <div class="modal">
-        <div class="modal-content caja modal-content--ancho">
+        <div class="modal-content caja modal-content--ancho" ref="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-ventana" tabindex="-1">
 
             <div class="modal-header">
-                <span class="icono-principal">❓</span>
-                <h2>¿Cómo se juega?</h2>
+                <span class="icono-principal" aria-hidden="true">❓</span>
+                <h2 id="titulo-ventana">¿Cómo se juega?</h2>
             </div>
 
             <div class="modal-cuerpo">
@@ -39,7 +39,7 @@ useEscape(() => emit('cerrar'))
                     <p class="seccion-titulo">¿Qué significan los iconos del tablero?</p>
                     <div class="elementos-lista">
                         <div class="elemento" v-for="(el, index) in elementos" :key="index">
-                            <span class="elemento-icono">{{ el.icono }}</span>
+                            <span class="elemento-icono" aria-hidden="true">{{ el.icono }}</span>
                             <div class="elemento-texto">
                                 <span class="elemento-nombre">{{ el.nombre }}</span>
                                 <span class="elemento-descripcion">{{ el.descripcion }}</span>
