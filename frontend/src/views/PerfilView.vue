@@ -399,6 +399,10 @@ function handleEliminarCuenta() {
         </div>
 
         <p class="enlace-privacidad"><RouterLink to="/privacidad">Política de privacidad</RouterLink></p>
+        <p class="creditos">
+          Dibujos del Intruso: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a>,
+          licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+        </p>
 
         <!-- Zona peligro -->
         <div class="zona-peligro">
@@ -723,6 +727,13 @@ function handleEliminarCuenta() {
 .enlace-privacidad {
   margin: 0;
   font-size: var(--texto-base);
+  text-align: center;
+}
+
+.creditos {
+  margin: 0;
+  font-size: var(--texto-s);
+  color: var(--color-texto-suave);
   text-align: center;
 }
 

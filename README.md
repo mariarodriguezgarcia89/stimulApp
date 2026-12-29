@@ -224,14 +224,15 @@ Este script insertará de forma automática:
 - Los **3 juegos** disponibles en la aplicación
 - **3 usuarios de prueba** con los que podrás navegar y probar todas las funcionalidades
 - **Más de 200 refranes** para el juego *Acaba el refrán* (están en `backend/data/refranes.js`)
-- **6 ejercicios** para el juego *Encuentra el intruso* (3 de nivel Normal, 3 de nivel Avanzado)
+- **83 rondas** para el juego *Encuentra el intruso*: 41 de nivel Normal y 42 de nivel Avanzado (están en `backend/data/intrusos.js`)
 
 > 💡 El script es seguro de ejecutar varias veces: usa `findOrCreate` internamente, por lo que no duplicará datos si ya existen.
 
-Para añadir solo los refranes que falten, sin los usuarios de prueba:
+Para añadir solo los refranes o las rondas que falten, sin los usuarios de prueba:
 
 ```bash
 npm run db:refranes
+npm run db:intrusos
 ```
 
 ### 👤 Usuarios de prueba
@@ -382,3 +383,5 @@ Todos los detalles están en la [memoria del TFC](docs/).
 ## 📄 Licencia
 
 Este proyecto se distribuye bajo la licencia MIT. Consulta el archivo [LICENSE](LICENSE).
+
+Los dibujos de `frontend/public/intrusos/dibujos` son de [OpenMoji](https://openmoji.org), con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).

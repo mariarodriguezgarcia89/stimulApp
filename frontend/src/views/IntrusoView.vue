@@ -13,7 +13,6 @@ import AppTopbar from '@/components/layout/AppTopbar.vue'
 import EstadoCarga from '@/components/EstadoCarga.vue'
 import fondoIntruso from '@/assets/fondo-intruso.png'
 import { barajar } from '@/utils/barajar.js'
-import { describirImagen } from '@/utils/descripciones.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesIntrusoFacil, instruccionesIntrusoDificil, elementosTableroIntruso } from '@/utils/mensajes.js'
 
@@ -44,13 +43,13 @@ const elementosTablero = elementosTableroIntruso(dificultad)
 
 const ronda = computed(() => intrusos.value[indiceActual.value])
 
-// En la base de datos el intruso suele ir el último: se barajan una vez por ronda
+// En la base de datos el intruso va siempre el último: se barajan una vez por ronda
 const imagenes = computed(() => ronda.value
     ? barajar([ronda.value.imagen_uno, ronda.value.imagen_dos, ronda.value.imagen_tres, ronda.value.imagen_cuatro])
     : [])
 
 function etiquetaImagen(imagen, indice) {
-    const nombre = describirImagen(imagen) ?? `Imagen ${indice + 1}`
+    const nombre = ronda.value.nombres?.[imagen] ?? `Imagen ${indice + 1}`
     if (!respondido.value) return nombre
     if (imagen === ronda.value.imagen_intrusa) return `${nombre}, el intruso`
     return imagen === opcionElegida.value ? `${nombre}, tu respuesta` : nombre
@@ -147,7 +146,11 @@ function siguiente() {
     enfocar(pregunta)
 }
 
-function jugarOtraVez() {
+// Pide otras rondas. Sin conexión se juega con las que ya hay
+async function jugarOtraVez() {
+    const anteriores = intrusos.value
+    intrusos.value = [] // mientras llegan se ve «Cargando imágenes...»
+    fechaInicio.value = null
     indiceActual.value = 0
     puntos.value = 0
     acertados.value = 0
@@ -155,9 +158,10 @@ function jugarOtraVez() {
     opcionElegida.value = null
     esCorrecta.value = false
     mostrarModalFin.value = false
-    fechaInicio.value = Date.now()
-    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
-    enfocar(pregunta)
+
+    const nuevas = await intrusoService.obtenerIntrusos(dificultad).catch(() => null)
+    intrusos.value = nuevas?.length ? nuevas : anteriores
+    empezarSiListo()
 }
 </script>
 
@@ -477,14 +481,17 @@ function jugarOtraVez() {
 }
 
 /* ── MODO OSCURO ── */
-[data-theme="dark"] .imagen-card img {
-  filter: invert(1);
-  mix-blend-mode: color-dodge;
+/* Los dibujos tienen el contorno negro: necesitan una tarjeta clara */
+[data-theme="dark"] .imagen-card:not(.correcta, .incorrecta) {
+  background-color: #f5f0e8;
 }
 
-[data-theme="dark"] .imagen-card {
-  border-color: rgba(255, 255, 255, 0.15);
-  background-color: var(--color-caja-hundida);
+[data-theme="dark"] .imagen-card.correcta {
+  background-color: #dcefe0;
+}
+
+[data-theme="dark"] .imagen-card.incorrecta {
+  background-color: #f8dcd9;
 }
 
 /* ── RESPONSIVE ── */

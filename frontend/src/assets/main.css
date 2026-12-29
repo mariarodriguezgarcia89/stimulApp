@@ -255,6 +255,7 @@ label,
 
 [data-theme="dark"] .casilla a,
 [data-theme="dark"] .enlace-privacidad a,
+[data-theme="dark"] .creditos a,
 [data-theme="dark"] article a,
 [data-theme="dark"] .registro-link a {
   color: #60a5fa !important;
