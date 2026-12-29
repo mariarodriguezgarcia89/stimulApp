@@ -12,7 +12,8 @@ import AppTopbar from '@/components/layout/AppTopbar.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import fondoMemory from '@/assets/fondo-memory.png'
 import { barajar } from '@/utils/barajar.js'
-import { NOMBRES_CARTAS } from '@/utils/descripciones.js'
+import { nombreCarta } from '@/utils/descripciones.js'
+import { elegirTema, elegirDibujos, rutaDibujo } from '@/utils/temasMemory.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE, PUNTOS_PENALIZACION } from '@/utils/constantes.js'
 import { instruccionesMemoryFacil, instruccionesMemoryDificil, elementosTableroMemory } from '@/utils/mensajes.js'
 
@@ -22,6 +23,7 @@ const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(60)
 const { aviso, avisar } = useAvisos(tiempoRestante)
 const zonaCartas = ref(null)
+const tema = ref(null)
 const cartas = ref([])
 const cartasVolteadas = ref([])
 const puntos = ref(0)
@@ -40,16 +42,16 @@ const elementosTablero = elementosTableroMemory(dificultad)
 
 const totalParejas = dificultad === 'facil' ? 4 : 8
 
-const EMOJIS_FACIL = ['🍎', '🚗', '🐶', '🎵']
-const EMOJIS_DIFICIL = ['🍎', '🚗', '🐶', '🎵', '⚽', '📚', '🌟', '🏆']
-
 // Fases de la partida: 'espera' (ayuda inicial abierta), 'vistaPrevia' (cartas boca arriba 3 s),
 // 'jugando' y 'fin'. Solo se pueden voltear cartas en 'jugando'.
 const fase = ref('espera')
 const DURACION_VISTA_PREVIA = 3000
 const DURACION_FALLO = 1000
+const ESPERA_MAXIMA_DIBUJOS = 5000
 let timeoutVistaPrevia = null
 let timeoutFallo = null
+let dibujosListos = Promise.resolve()
+let intentoInicio = 0
 
 function limpiarTimeouts() {
     clearTimeout(timeoutVistaPrevia)
@@ -71,25 +73,43 @@ function onTiempoAgotado() {
 }
 
 function generarCartas() {
-    const emojis = dificultad === 'facil' ? EMOJIS_FACIL : EMOJIS_DIFICIL
-    const pares = emojis.flatMap((emoji, index) => [
-        { id: index * 2,     valor: emoji, visible: false, emparejada: false, incorrecta: false },
-        { id: index * 2 + 1, valor: emoji, visible: false, emparejada: false, incorrecta: false }
+    tema.value = elegirTema()
+    const dibujos = elegirDibujos(tema.value, totalParejas / tema.value.grupos.length)
+    dibujosListos = cargarDibujos(dibujos)
+    const pares = dibujos.flatMap((dibujo, index) => [
+        { id: index * 2,     valor: dibujo, visible: false, emparejada: false, incorrecta: false },
+        { id: index * 2 + 1, valor: dibujo, visible: false, emparejada: false, incorrecta: false }
     ])
     cartas.value = barajar(pares)
 }
 
+// Termina cuando se han descargado los dibujos, o a los 5 s si la conexión va muy lenta
+function cargarDibujos(dibujos) {
+    const cargas = dibujos.map(dibujo => new Promise(resolver => {
+        const imagen = new Image()
+        imagen.onload = imagen.onerror = resolver
+        imagen.src = rutaDibujo(dibujo)
+    }))
+    return Promise.race([Promise.all(cargas), new Promise(resolver => setTimeout(resolver, ESPERA_MAXIMA_DIBUJOS))])
+}
+
 function etiquetaCarta(carta, indice) {
     const nombre = `Carta ${indice + 1}`
-    if (carta.emparejada) return `${nombre}: ${NOMBRES_CARTAS[carta.valor]}, pareja encontrada`
-    if (carta.visible) return `${nombre}: ${NOMBRES_CARTAS[carta.valor]}`
+    if (carta.emparejada) return `${nombre}: ${nombreCarta(carta.valor)}, pareja encontrada`
+    if (carta.visible) return `${nombre}: ${nombreCarta(carta.valor)}`
     return `${nombre}, boca abajo`
 }
 
-// Enseña las cartas 3 s y después empieza la partida (y el reloj, en difícil)
-function iniciarVistaPrevia() {
+// Enseña las cartas 3 s y después empieza la partida (y el reloj, en difícil).
+// Antes espera a los dibujos, para que los 3 s sean de verdad
+async function iniciarVistaPrevia() {
+    const intento = ++intentoInicio
+    await dibujosListos
+    // Mientras esperaba se ha salido, se ha pedido otra partida o se ha abierto una ventana
+    if (intento !== intentoInicio || mostrarModalAyuda.value || mostrarModalSalir.value) return
+
     fase.value = 'vistaPrevia'
-    avisar('Las cartas se ven durante 3 segundos.')
+    avisar(`Tema: ${tema.value.nombre}. Las cartas se ven durante 3 segundos.`)
     nextTick(() => zonaCartas.value?.focus({ preventScroll: true }))
     cartas.value.forEach(carta => carta.visible = true)
     timeoutVistaPrevia = setTimeout(() => {
@@ -120,6 +140,7 @@ function reanudarJuego() {
 onMounted(generarCartas)
 
 onUnmounted(() => {
+    intentoInicio++
     detenerTemporizador()
     limpiarTimeouts()
 })
@@ -156,7 +177,7 @@ function voltearCarta(carta) {
 
     carta.visible = true
     cartasVolteadas.value.push(carta)
-    const nombre = NOMBRES_CARTAS[carta.valor]
+    const nombre = nombreCarta(carta.valor)
     if (cartasVolteadas.value.length === 1) avisar(`${nombre}.`)
 
     if (cartasVolteadas.value.length === 2) {
@@ -200,6 +221,7 @@ function jugarOtraVez() {
     cartasVolteadas.value = []
     bloqueado.value = false
     mostrarModalFin.value = false
+    fase.value = 'espera'
     generarCartas()
     iniciarVistaPrevia()
 }
@@ -246,6 +268,7 @@ function jugarOtraVez() {
 
       <!-- TABLERO DE CARTAS -->
       <div class="cartas-card" :class="{ 'cartas-card--dificil': dificultad === 'dificil' }">
+        <p v-if="tema" class="tema">{{ tema.nombre }}</p>
         <div class="tablero-cartas" ref="zonaCartas" role="group" aria-label="Cartas" tabindex="-1">
           <button
             type="button"
@@ -258,7 +281,7 @@ function jugarOtraVez() {
             @click="voltearCarta(carta)"
           >
             <img v-if="!carta.visible && !carta.emparejada" :src="cartaReverso" alt="" class="carta-img" />
-            <span v-else aria-hidden="true">{{ carta.valor }}</span>
+            <img v-else :src="rutaDibujo(carta.valor)" :alt="nombreCarta(carta.valor)" class="carta-dibujo" />
           </button>
         </div>
       </div>
@@ -353,6 +376,18 @@ function jugarOtraVez() {
   justify-content: center;
 }
 
+.tema {
+  margin: 0 0 var(--esp-3);
+  color: var(--color-principal);
+  font-size: var(--texto-base);
+  font-weight: 800;
+  text-align: center;
+}
+
+[data-theme="dark"] .tema {
+  color: var(--color-texto);
+}
+
 .tablero-cartas {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -374,7 +409,6 @@ function jugarOtraVez() {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.5rem;
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s;
 }
@@ -405,6 +439,25 @@ function jugarOtraVez() {
   object-fit: contain;
 }
 
+.carta-dibujo {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
+/* Los dibujos tienen el contorno negro: necesitan una carta clara */
+[data-theme="dark"] .carta.visible {
+  background-color: #f5f0e8;
+}
+
+[data-theme="dark"] .carta.emparejada {
+  background-color: #dcefe0;
+}
+
+[data-theme="dark"] .carta.incorrecta {
+  background-color: #f8dcd9;
+}
+
 /* ── MODO DIFÍCIL: 4×4, cartas llenan la altura disponible ── */
 .cartas-card--dificil {
   flex: 1;
@@ -423,7 +476,6 @@ function jugarOtraVez() {
 .cartas-card--dificil .carta {
   aspect-ratio: unset;
   min-height: 0;
-  font-size: 2rem;
 }
 
 @media (max-width: 768px) {
@@ -466,7 +518,6 @@ function jugarOtraVez() {
 
   .cartas-card--dificil .carta {
     aspect-ratio: 1;
-    font-size: 1.8rem;
   }
 }
 
