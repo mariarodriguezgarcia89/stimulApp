@@ -4,6 +4,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import TarjetaSesion from '@/components/TarjetaSesion.vue'
 import ModalDificultad from '@/components/modals/ModalDificultad.vue'
 import fondoMenu from '@/assets/fondo-menu.png' 
 
@@ -54,6 +55,10 @@ function seleccionarDificultad(nivel) {
         <h1>¡Hola, {{ authStore.nombre }}! 👋</h1>
         <p>¿Qué quieres hacer hoy?</p>
       </div>
+
+      <TarjetaSesion />
+
+      <h2 class="titulo-juegos">O elige un juego</h2>
 
       <div class="ilustracion-wrapper">
         <img 
@@ -132,6 +137,13 @@ function seleccionarDificultad(nivel) {
 .saludo-box p {
   color: var(--color-texto-suave);
   font-size: var(--texto-m);
+}
+
+.titulo-juegos {
+  margin-bottom: var(--esp-4);
+  color: var(--color-texto);
+  font-size: var(--texto-m);
+  text-align: center;
 }
 
 /* Las tres tarjetas a la misma altura (stretch) */

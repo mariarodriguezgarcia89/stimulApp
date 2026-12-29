@@ -11,4 +11,9 @@ function guardarPartida(datos){
 
 }
 
-export default { guardarPartida };
+// Juegos hechos hoy, nivel de cada uno y días seguidos jugando
+function obtenerSesionHoy() {
+    return api.get('/partidas/sesion-hoy').then(res => res.data);
+}
+
+export default { guardarPartida, obtenerSesionHoy };

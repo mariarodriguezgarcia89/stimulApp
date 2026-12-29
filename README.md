@@ -306,6 +306,8 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 
 - **Encuentra el intruso** — Se muestran cuatro imágenes y el usuario debe identificar cuál no pertenece al grupo. En nivel Normal las diferencias son evidentes; en nivel Avanzado son semánticamente más sutiles.
 
+La **sesión de hoy** encadena los tres juegos, una partida de cada uno, con el último nivel que usó la persona. Se puede dejar a medias y seguir más tarde, también en otro dispositivo.
+
 ### 📊 Estadísticas y seguimiento
 - **Panel de estadísticas** con evolución de puntuaciones mediante gráficas (ApexCharts).
 - **Análisis de tendencia**: compara las últimas 5 partidas con las anteriores del mismo nivel y dice si la persona está por encima, en su línea habitual o por debajo.

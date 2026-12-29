@@ -54,6 +54,12 @@ export function encolarPartida(datos) {
     return pendiente
 }
 
+// Juegos con alguna partida sin enviar de la persona que tiene la sesión iniciada
+export function juegosPendientes() {
+    const usuario = usuarioDelToken(useAuthStore().token)
+    return leer().filter(p => p.usuario === usuario).map(p => p.datos.juego_id)
+}
+
 export function quitarPartida(uid) {
     escribir(leer().filter(p => p.uid !== uid))
 }
