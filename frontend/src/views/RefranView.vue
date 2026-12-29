@@ -158,7 +158,11 @@ function avanzar() {
     enfocar(pregunta)
 }
 
-function jugarOtraVez() {
+// Pide otros refranes. Sin conexión se juega con los que ya hay
+async function jugarOtraVez() {
+    const anteriores = refranes.value
+    refranes.value = [] // mientras llegan se ve «Cargando refranes...»
+    fechaInicio.value = null
     indiceActual.value = 0
     puntos.value = 0
     respondido.value = false
@@ -170,9 +174,10 @@ function jugarOtraVez() {
     saltados.value = 0
     tiempoAgotado.value = false
     avisoRespuestaVacia.value = false
-    fechaInicio.value = Date.now()
-    if (dificultad === 'dificil') iniciarTemporizador(onTiempoAgotado)
-    enfocar(pregunta)
+
+    const nuevos = await refranService.obtenerRefranes().catch(() => null)
+    refranes.value = nuevos?.length ? nuevos : anteriores
+    empezarSiListo()
 }
 
 function abrirModalSalir() {
