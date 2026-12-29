@@ -30,6 +30,11 @@ api.interceptors.response.use(
       const motivo = { CUENTA_DESACTIVADA: 'desactivada', CUENTA_EN_BAJA: 'eliminada' }[error.response.data?.codigo] ?? 'caducada'
       router.push({ name: 'Login', query: { sesion: motivo } })
     }
+    // Hay una política de privacidad nueva (o nunca se aceptó): se pide antes de seguir
+    if (error.response?.data?.codigo === 'FALTA_CONSENTIMIENTO') {
+      useAuthStore().marcarConsentimiento(true)
+      router.push({ name: 'Consentimiento' })
+    }
     return Promise.reject(error)
   }
 )

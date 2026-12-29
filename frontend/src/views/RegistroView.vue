@@ -4,6 +4,7 @@ import { ref, computed, watch } from 'vue'
 import authService from '@/services/authService'
 import { useRouter } from 'vue-router'
 import { mensajes, MIN_PASSWORD } from '@/utils/mensajes.js'
+import { VERSION_PRIVACIDAD } from '@/utils/privacidad.js'
 import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFecha } from '@/utils/fechas.js'
 import fondoRegistro from '@/assets/fondo-registro.png'
 
@@ -17,6 +18,8 @@ const password = ref('')
 const confirmarPassword = ref('')
 const nombreCuidador = ref('')
 const emailCuidador = ref('')
+const autorizaCuidador = ref(false)
+const aceptaPrivacidad = ref(false)
 const mostrarPassword = ref(false)
 const mostrarConfirmar = ref(false)
 const errores = ref([])
@@ -93,6 +96,11 @@ function handleRegistro() {
   // Un doble clic en "Crear cuenta" mandaría dos registros
   if (enviando.value) return
   errores.value = []
+  if (nombreCuidador.value.trim() && !emailCuidador.value.trim()) errores.value.push(mensajes.emailCuidadorObligatorio)
+  if (emailCuidador.value.trim() && !autorizaCuidador.value) errores.value.push(mensajes.permisoCuidador)
+  if (!aceptaPrivacidad.value) errores.value.push(mensajes.privacidadObligatoria)
+  if (errores.value.length > 0) return
+
   enviando.value = true
   const fechaFormateada = formatearFecha(dia.value, mes.value, anio.value)
 
@@ -103,7 +111,9 @@ function handleRegistro() {
     password: password.value,
     fecha_nacimiento: fechaFormateada,
     nombre_cuidador: nombreCuidador.value,
-    email_cuidador: emailCuidador.value
+    email_cuidador: emailCuidador.value,
+    autoriza_cuidador: autorizaCuidador.value,
+    privacidad_version: VERSION_PRIVACIDAD
   })
   .then(() => {
     router.push('/login?registro=exitoso')
@@ -270,7 +280,16 @@ function handleRegistro() {
             autocomplete="off" inputmode="email" placeholder="correo@cuidador.com" />
         </div>
 
-        <small class="help-text">📧 Tu cuidador recibirá informes de tu progreso en esta dirección</small>
+        <label v-if="emailCuidador.trim()" class="casilla">
+          <input v-model="autorizaCuidador" type="checkbox" />
+          <span>Permito que StimulApp envíe a mi cuidador un informe mensual y avisos de mis resultados. Antes le preguntaremos si quiere recibirlos.</span>
+        </label>
+
+        <label class="casilla casilla-privacidad">
+          <input v-model="aceptaPrivacidad" type="checkbox" />
+          <!-- En otra pestaña: aquí se perdería lo que ya ha escrito -->
+          <span>He leído la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a> y acepto que StimulApp guarde mis datos y los resultados de mis partidas.</span>
+        </label>
 
         <div v-if="errores.length > 0" class="error error-registro">
           <ul><li v-for="e in errores" :key="e">⚠️ {{ e }}</li></ul>
@@ -433,6 +452,11 @@ select {
 .btn-secundario:hover {
   background: var(--color-principal);
   color: var(--color-sobre-principal);
+}
+
+.casilla-privacidad {
+  border-top: 1px solid var(--color-borde);
+  padding-top: 14px;
 }
 
 /* ─── ERRORES ─── */

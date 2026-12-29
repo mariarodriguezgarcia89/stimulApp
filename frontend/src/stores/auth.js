@@ -6,9 +6,18 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token'))
   const nombre = ref(localStorage.getItem('nombre'))
   const foto_perfil = ref(localStorage.getItem('foto_perfil'))
+  // true si aún no ha aceptado la política de privacidad vigente
+  const faltaConsentimiento = ref(localStorage.getItem('faltaConsentimiento') === 'true')
+
+  function marcarConsentimiento(falta) {
+    faltaConsentimiento.value = falta
+    if (falta) localStorage.setItem('faltaConsentimiento', 'true')
+    else localStorage.removeItem('faltaConsentimiento')
+  }
 
   // Guarda la sesión del usuario tras el login exitoso
-  function login(tokenValue, nombreValue, fotoPerfilValue) {
+  function login(tokenValue, nombreValue, fotoPerfilValue, falta = false) {
+    marcarConsentimiento(falta)
     token.value = tokenValue
     nombre.value = nombreValue
     foto_perfil.value = fotoPerfilValue
@@ -19,6 +28,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Limpia todos los datos de sesión (logout manual o por token expirado)
   function logout() {
+    marcarConsentimiento(false)
     token.value = null
     nombre.value = null
     foto_perfil.value = null
@@ -27,5 +37,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('foto_perfil')
   }
 
-  return { token, nombre, foto_perfil, login, logout }
+  return { token, nombre, foto_perfil, faltaConsentimiento, marcarConsentimiento, login, logout }
 })

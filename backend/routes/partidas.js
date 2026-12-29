@@ -1,8 +1,9 @@
 // Rutas protegidas de partidas: guarda resultados y actualiza estadísticas tras cada sesión
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
+const auth = require('../middleware/auth').conConsentimiento;
 const { sequelize, Partida, Estadistica, Juego, Usuario } = require('../models');
+const { cuidadorRecibe, tokenCuidador } = require('../services/cuidadorService');
 const { enviarCorreoAlCuidador } = require('../services/emailService');
 const { validarPartida } = require('../validaciones/partida');
 const { compararRendimiento, NIVEL, MIN_PARTIDAS_RECIENTES } = require('../services/criterioRendimiento');
@@ -29,7 +30,7 @@ router.get('/mis-partidas', auth, async (req, res) => {
 // Decide si hay que avisar al cuidador tras guardar una partida. Devuelve los datos del aviso o null.
 // Compara solo partidas del mismo nivel: en Memory, 40 puntos es el máximo en fácil y la mitad en difícil
 async function comprobarCaida({ usuario, juegoId, nivel, estadistica, transaction }) {
-    if (!usuario.email_cuidador) return null;
+    if (!cuidadorRecibe(usuario)) return null;
 
     const ultimaAlerta = estadistica.ultima_alerta;
     if (ultimaAlerta && Date.now() - new Date(ultimaAlerta).getTime() < DIAS_ENTRE_ALERTAS * MS_DIA) return null;
@@ -53,6 +54,7 @@ async function comprobarCaida({ usuario, juegoId, nivel, estadistica, transactio
     return {
         emailCuidador: usuario.email_cuidador,
         nombreCuidador: usuario.nombre_cuidador,
+        token: tokenCuidador(usuario),
         nombreUsuario: usuario.nombre,
         nivel: NOMBRE_NIVEL[nivel],
         mediaUltimas: comparacion.actual,
@@ -81,7 +83,7 @@ router.post('/nueva-partida', auth, async (req, res) => {
             // partidas a la vez (dos pestañas, un reintento), se procesan de una en una
             // y no se pierde ninguna suma ni se duplica la fila de estadísticas
             const usuario = await Usuario.findByPk(req.user.id, {
-                attributes: ['id_usuario', 'nombre', 'nombre_cuidador', 'email_cuidador'],
+                attributes: ['id_usuario', 'nombre', 'nombre_cuidador', 'email_cuidador', 'cuidador_autorizado_en', 'cuidador_aceptado_en', 'cuidador_rechazado_en'],
                 transaction: t,
                 lock: t.LOCK.UPDATE
             });

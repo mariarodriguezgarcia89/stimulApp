@@ -3,7 +3,7 @@
 // o caduca la sesión: se reintenta desde el modal de fin o automáticamente más tarde.
 import { ref } from 'vue'
 import estadisticasService from '@/services/estadisticasService'
-import { encolarPartida, enviarPartida, esRechazoDefinitivo } from '@/services/partidasPendientes'
+import { encolarPartida, enviarPartida, esperaALaPersona, esRechazoDefinitivo } from '@/services/partidasPendientes'
 
 export function usePartida() {
     const puntuacionHistorica = ref(null)
@@ -13,7 +13,7 @@ export function usePartida() {
     let finalizando = false
     let pendiente = null
 
-    // Devuelve 'ok', 'sesion' (401: el interceptor ya redirige al login), 'error' o 'rechazada'
+    // Devuelve 'ok', 'sesion' (el interceptor ya lleva al login o a la política de privacidad), 'error' o 'rechazada'
     async function intentarGuardar() {
         estadoGuardado.value = 'guardando'
         try {
@@ -21,7 +21,7 @@ export function usePartida() {
             estadoGuardado.value = 'guardada'
             return 'ok'
         } catch (error) {
-            if (error.response?.status === 401) return 'sesion'
+            if (esperaALaPersona(error)) return 'sesion'
             estadoGuardado.value = esRechazoDefinitivo(error) ? 'rechazada' : 'error'
             return estadoGuardado.value
         }

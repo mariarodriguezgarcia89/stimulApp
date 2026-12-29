@@ -30,7 +30,10 @@
 /* ========================================================
    1. IMPORTACIÓN DE FUENTE
    ======================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+/* Va dentro de la app: pedirla a Google le enviaría la IP de cada persona */
+@import '@fontsource/nunito/latin-400.css';
+@import '@fontsource/nunito/latin-600.css';
+@import '@fontsource/nunito/latin-700.css';
 
 
 /* ========================================================
@@ -250,6 +253,9 @@ label,
   text-decoration: underline;
 }
 
+[data-theme="dark"] .casilla a,
+[data-theme="dark"] .enlace-privacidad a,
+[data-theme="dark"] article a,
 [data-theme="dark"] .registro-link a {
   color: #60a5fa !important;
 }
@@ -372,6 +378,32 @@ select:focus {
 [data-theme="dark"] input::placeholder {
   color: #aaaaaa;
   opacity: 1;
+}
+
+/* Casilla con su texto al lado. !important: hay reglas que dan a todos los input el ancho completo */
+.casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: var(--tactil-min);
+  padding: 8px 0;
+  font-size: var(--texto-base);
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.casilla a {
+  text-decoration: underline;
+}
+
+/* Con [type] gana a la regla de la letra grande en móvil */
+.casilla input[type="checkbox"] {
+  width: 28px !important;
+  height: 28px;
+  min-height: 0 !important;
+  flex-shrink: 0;
+  accent-color: var(--color-principal);
 }
 
 /* ── 9.3 Wrapper contraseña ── */

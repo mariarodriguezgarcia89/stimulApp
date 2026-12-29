@@ -93,7 +93,7 @@ function pedirOtro() {
           aria-describedby="error-restablecer" />
       </div>
 
-      <label class="ver">
+      <label class="casilla">
         <input v-model="mostrar" type="checkbox" />
         Ver lo que escribo
       </label>
@@ -125,22 +125,5 @@ function pedirOtro() {
 .texto {
   margin: 0;
   text-align: center;
-}
-
-.ver {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: var(--tactil-min);
-  cursor: pointer;
-}
-
-.ver input {
-  /* !important: la letra grande en móvil da a todos los input el ancho completo */
-  width: 28px !important;
-  height: 28px;
-  min-height: 0 !important;
-  flex-shrink: 0;
-  accent-color: var(--color-principal);
 }
 </style>
