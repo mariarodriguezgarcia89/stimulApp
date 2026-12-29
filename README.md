@@ -302,7 +302,7 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 
 - **Acaba el refrán** — Se muestra la primera parte de un refrán popular y el usuario debe completarlo. En nivel Normal, elige entre tres opciones; en nivel Avanzado, escribe la respuesta libremente.
 
-- **Memory** — Juego clásico de memoria visual. En nivel Normal se muestran 8 cartas con más tiempo de visualización inicial; en nivel Avanzado, 16 cartas con menos tiempo.
+- **Memory** — Juego clásico de memoria visual. Cada partida tiene un tema distinto (12 en total: frutas, animales, instrumentos...). En nivel Normal hay 8 cartas con dibujos fáciles de distinguir; en nivel Avanzado, 16 cartas con dibujos más parecidos y 60 segundos.
 
 - **Encuentra el intruso** — Se muestran cuatro imágenes y el usuario debe identificar cuál no pertenece al grupo. En nivel Normal las diferencias son evidentes; en nivel Avanzado son semánticamente más sutiles.
 
