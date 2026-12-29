@@ -38,8 +38,9 @@ function resumirSesion(juegos, partidas, ahora = new Date()) {
                 hecho: ultima !== undefined && diaDe(ultima.fecha) === hoy
             };
         }),
+        primeraVez: partidas.length === 0,
         racha: calcularRacha(partidas.map(p => p.fecha), ahora).actual
     };
 }
 
-module.exports = { calcularRacha, resumirSesion };
+module.exports = { diaDe, calcularRacha, resumirSesion };

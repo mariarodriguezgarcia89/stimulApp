@@ -50,8 +50,10 @@ test('la sesión usa el último nivel de cada juego y solo marca lo jugado hoy',
             { juego_id: 2, nivel: 'facil', hecho: false },
             { juego_id: 3, nivel: 'dificil', hecho: false }
         ],
+        primeraVez: false,
         racha: 2
     });
+    assert.equal(resumirSesion(JUEGOS, []).primeraVez, true);
 });
 
 test('GET /partidas/sesion-hoy pide solo los juegos activos y las partidas de quien pregunta', async () => {
