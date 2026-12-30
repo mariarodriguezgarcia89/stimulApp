@@ -72,7 +72,9 @@ Marca `[x]` al completar cada tarea.
 - [ ] Revisión de contraste (WCAG 2.2 AA)
 
 ## Fase 5 · Tests
-- [ ] Jest + Supertest en el backend (auth, partidas, estadísticas, alertas)
+- [x] Tests del backend con `node --test` y Supertest
+- [x] GitHub Actions: pasa los tests y compila el frontend en cada PR (`.github/workflows/comprobaciones.yml`)
+- [ ] Tests del backend para las rutas de estadísticas
 - [ ] Tests unitarios de composables
 - [ ] Playwright: registro, login, partida completa de cada juego y perfil
 - [ ] Pruebas en dispositivos reales (Android, iOS Safari, tablet)
