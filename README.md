@@ -65,6 +65,7 @@ Y el más nuevo, 🛒 **La compra**: pagar justo y dar el cambio con monedas y b
 - **Sonidos suaves** al acertar y al fallar, que se pueden quitar.
 - **Privacidad de verdad**: consentimientos, permiso del cuidador, descarga de los datos y borrado real de la cuenta a los 30 días.
 - **Informes sin terceros**: abrirlos no pide nada a Google ni a otros servidores.
+- **Mantener la sesión iniciada**, para no escribir la contraseña cada vez.
 - **Contraseña olvidada**: se recupera con un enlace por correo.
 
 ---
@@ -73,6 +74,7 @@ Y el más nuevo, 🛒 **La compra**: pagar justo y dar el cambio con monedas y b
 
 ### 👤 Autenticación y perfil
 - **Registro e inicio de sesión** con correo y contraseña, protegido mediante tokens JWT.
+- **Mantener la sesión iniciada** (opcional): el token dura 1 hora y una cookie `httpOnly` permite renovarlo durante 60 días desde el último uso. En la base de datos solo se guarda su huella. Se anula al cerrar sesión, al cambiar la contraseña (en los demás dispositivos) y al eliminar la cuenta.
 - **Recuperación de contraseña**: se envía por correo un enlace que caduca en 1 hora y solo sirve una vez. En la base de datos se guarda únicamente su huella (SHA-256).
 - **Perfil de usuario** editable: nombre, apellidos, fecha de nacimiento y datos del cuidador.
 - **Consentimientos**: para usar la app hay que aceptar la política de privacidad vigente (`/privacidad`); si cambia, se vuelve a pedir al entrar.

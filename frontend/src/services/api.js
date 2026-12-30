@@ -2,10 +2,13 @@
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
 import router from '@/router'
+import { renovarSesion } from './sesionRecordada'
+import { URL_API } from '@/utils/api'
 
-// Instancia con la URL base del backend configurable por variable de entorno
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  baseURL: URL_API,
+  // Envía la cookie de «Mantener la sesión iniciada»
+  withCredentials: true,
   // Sin límite, una conexión mala deja la app esperando para siempre
   timeout: 15000
 })
@@ -19,12 +22,18 @@ api.interceptors.request.use(config => {
   return config
 })
 
-// Cierra sesión y redirige al login si el backend responde con 401 (token expirado o inválido)
+// Si el backend responde con 401 (token expirado o inválido), renueva la sesión y repite la petición.
+// Si no se mantiene iniciada, la cierra y redirige al login
 api.interceptors.response.use(
   response => response,
-  error => {
+  async error => {
     if (error.response?.status === 401 && router.currentRoute.value.name !== 'Login') {
       const authStore = useAuthStore()
+      if (authStore.recordada && !error.config.repetida) {
+        const resultado = await renovarSesion()
+        if (resultado === 'ok') return api({ ...error.config, repetida: true })
+        if (resultado === 'sin-conexion') return Promise.reject(new axios.AxiosError('Sin conexión al renovar la sesión', axios.AxiosError.ERR_NETWORK, error.config))
+      }
       authStore.logout()
       // La cuenta se ha desactivado o eliminado (por ejemplo, desde otro dispositivo): se avisa aparte
       const motivo = { CUENTA_DESACTIVADA: 'desactivada', CUENTA_EN_BAJA: 'eliminada' }[error.response.data?.codigo] ?? 'caducada'

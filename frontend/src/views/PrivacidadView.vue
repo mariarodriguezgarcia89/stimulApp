@@ -56,11 +56,13 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
       <ul>
         <li>Mientras tengas tu cuenta.</li>
         <li>Si la eliminas, la cerramos al momento y borramos todo a los 30 días. En ese plazo puedes recuperarla.</li>
+        <li>Las sesiones que mantienes iniciadas, 60 días desde la última vez que entras.</li>
         <li>Los informes que se abren desde los correos se borran a los 60 días.</li>
       </ul>
 
       <h2>Qué se guarda en tu dispositivo</h2>
-      <p>No usamos cookies ni herramientas de seguimiento. En tu dispositivo se guardan tu sesión, el tamaño de letra, el modo oscuro, si quieres sonidos y las partidas que aún no se han podido enviar.</p>
+      <p>No usamos cookies ni herramientas para seguirte o enseñarte publicidad. En tu dispositivo se guardan tu sesión, el tamaño de letra, el modo oscuro, si quieres sonidos y las partidas que aún no se han podido enviar.</p>
+      <p>Si marcas «Mantener la sesión iniciada», guardamos además una cookie que solo sirve para no pedirte la contraseña. Deja de valer cuando cierras la sesión o si pasas 60 días sin entrar.</p>
 
       <h2>Tus derechos</h2>
       <p>Puedes ver, corregir, descargar y borrar tus datos desde tu perfil. También puedes pedirnos que limitemos su uso u oponerte a él escribiendo a {{ RESPONSABLE.email }}.</p>

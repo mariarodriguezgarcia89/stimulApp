@@ -7,7 +7,7 @@ const request = require('supertest');
 const { Op } = require('sequelize');
 
 const app = require('../app');
-const { sequelize, Usuario, Tokens } = require('../models');
+const { sequelize, Usuario, Tokens, SesionRecordada } = require('../models');
 const { transporter } = require('../services/emailService');
 
 after(() => sequelize.close());
@@ -16,7 +16,7 @@ const HORA = 60 * 60 * 1000;
 const huella = token => crypto.createHash('sha256').update(token).digest('hex');
 
 // Tablas simuladas, con lo justo para estas rutas
-let usuario, tokens, correos;
+let usuario, tokens, correos, olvidados;
 const encaja = (fila, where) =>
     fila.token === where.token && fila.usado === where.usado && fila.expira_en > where.expira_en[Op.gt];
 
@@ -25,6 +25,7 @@ beforeEach(() => {
     usuario = { id_usuario: 7, nombre: '<b>Carmen</b>', email: 'carmen@ejemplo.com', activo: true, password_hash: 'antigua' };
     tokens = [];
     correos = [];
+    olvidados = [];
 
     mock.method(Usuario, 'findOne', async ({ where }) => (where.email === usuario.email ? usuario : null));
     mock.method(Usuario, 'update', async (datos, { where }) => {
@@ -37,6 +38,7 @@ beforeEach(() => {
     mock.method(Tokens, 'create', async datos => tokens.push({ usado: false, createdAt: new Date(), ...datos }));
     mock.method(Tokens, 'findOne', async ({ where }) => tokens.find(t => encaja(t, where)) ?? null);
     mock.method(Tokens, 'update', async datos => tokens.forEach(t => Object.assign(t, datos)));
+    mock.method(SesionRecordada, 'destroy', async ({ where }) => { olvidados.push(where.usuario_id); });
     mock.method(sequelize, 'transaction', async accion => accion({ LOCK: { UPDATE: 'UPDATE' } }));
     mock.method(transporter, 'sendMail', async correo => { correos.push(correo); });
 });
@@ -57,6 +59,9 @@ test('envía un enlace que cambia la contraseña y solo sirve una vez', async ()
 
     assert.equal((await cambiar(token)).status, 200);
     assert.ok(await bcrypt.compare('contraseña-nueva', usuario.password_hash));
+
+    // Los dispositivos con la sesión iniciada tienen que volver a entrar
+    assert.deepEqual(olvidados, [7]);
 
     const otraVez = await cambiar(token, 'otra-contraseña');
     assert.equal(otraVez.status, 400);

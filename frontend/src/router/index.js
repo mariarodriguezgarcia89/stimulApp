@@ -1,6 +1,7 @@
 // Define las rutas de la app; las marcadas con requiresAuth redirigen al login si no hay sesión activa
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { renovarSesion } from '@/services/sesionRecordada'
 import LoginView from '../views/LoginView.vue'
 import RegistroView from '@/views/RegistroView.vue'
 import RecuperarView from '@/views/RecuperarView.vue'
@@ -149,11 +150,15 @@ const router = createRouter({
 
 // Guard global: sin sesión válida, las rutas protegidas llevan al login;
 // con sesión, el login y el registro llevan directamente al menú
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
     const authStore = useAuthStore()
     if (authStore.token && !tokenVigente(authStore.token)) {
-        authStore.logout()
-        if (to.meta.requiresAuth) return { name: 'Login', query: { sesion: 'caducada' } }
+        // Sin conexión se deja pasar: la sesión se renovará con la primera petición que llegue al servidor
+        const resultado = authStore.recordada ? await renovarSesion() : 'caducada'
+        if (resultado === 'caducada') {
+            authStore.logout()
+            if (to.meta.requiresAuth) return { name: 'Login', query: { sesion: 'caducada' } }
+        }
     }
     if (to.meta.requiresAuth && !authStore.token) {
         return { name: 'Login' }

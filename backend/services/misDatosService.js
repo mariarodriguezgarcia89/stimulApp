@@ -1,15 +1,16 @@
 // "Descargar mis datos": reúne todo lo que se guarda de una persona y lo escribe en una página legible
-const { Usuario, Partida, Estadistica, Juego } = require('../models');
+const { Usuario, Partida, Estadistica, Juego, SesionRecordada } = require('../models');
 const { escaparHTML } = require('../utils/escaparHTML');
 
 const NIVELES = { facil: 'Normal', dificil: 'Avanzado' };
 
 async function reunirDatos(id) {
     const juego = { model: Juego, attributes: ['nombre'] };
-    const [usuario, estadisticas, partidas] = await Promise.all([
+    const [usuario, estadisticas, partidas, sesiones] = await Promise.all([
         Usuario.findByPk(id),
         Estadistica.findAll({ where: { usuario_id: id }, include: juego }),
-        Partida.findAll({ where: { usuario_id: id }, include: juego, order: [['fecha', 'DESC']] })
+        Partida.findAll({ where: { usuario_id: id }, include: juego, order: [['fecha', 'DESC']] }),
+        SesionRecordada.findAll({ where: { usuario_id: id }, order: [['updatedAt', 'DESC']] })
     ]);
     const nombreJuego = fila => fila.juego?.nombre ?? '';
 
@@ -37,6 +38,8 @@ async function reunirDatos(id) {
             aceptado_por_el_cuidador: usuario.cuidador_aceptado_en,
             rechazado_por_el_cuidador: usuario.cuidador_rechazado_en
         },
+        // Dispositivos en los que mantiene la sesión iniciada
+        sesiones_recordadas: sesiones.map(s => ({ desde: s.createdAt, ultimo_uso: s.updatedAt })),
         estadisticas: estadisticas.map(e => ({
             juego: nombreJuego(e),
             total_partidas: e.total_partidas,
@@ -74,7 +77,7 @@ ${filas.map(fila => `<tr>${fila.map((celda, i) => `<td data-columna="${columnas[
 }
 
 // Página suelta, sin nada externo: se abre sin conexión y se puede imprimir
-function paginaDatos({ fecha_descarga, perfil, consentimientos, cuidador, estadisticas, partidas }) {
+function paginaDatos({ fecha_descarga, perfil, consentimientos, cuidador, sesiones_recordadas, estadisticas, partidas }) {
     return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -135,6 +138,14 @@ ${ficha([
         ['Informe mensual', consentimientos.recibe_informe_mensual ? 'Sí' : 'No'],
         ['Recordatorio si no juegas', consentimientos.recibe_recordatorio ? 'Sí' : 'No']
     ])}
+</section>
+<section>
+<h2>Dispositivos con la sesión iniciada</h2>
+${tabla(
+        ['Desde', 'Último uso'],
+        sesiones_recordadas.map(s => [diaYHora(s.desde), diaYHora(s.ultimo_uso)]),
+        'No mantienes la sesión iniciada en ningún dispositivo.'
+    )}
 </section>
 <section>
 <h2>Resumen por juego</h2>
