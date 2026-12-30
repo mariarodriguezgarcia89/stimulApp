@@ -1,5 +1,5 @@
 <script setup>
-// Vista principal con los tres juegos disponibles y selector de dificultad
+// Vista principal con los juegos disponibles y selector de dificultad
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -30,6 +30,12 @@ const JUEGOS = {
     titulo: '¿Cómo quieres jugar?',
     descripcionFacil: 'Encuentra cuál de las imágenes no pertenece al grupo.',
     descripcionDificil: 'Las categorías son más parecidas entre sí. ¡Necesitarás pensar bien!'
+  },
+  compra: {
+    icono: '🛒',
+    titulo: '¿Cómo quieres jugar?',
+    descripcionFacil: 'Paga cada compra con el dinero justo. Los precios son sencillos y no hay prisa.',
+    descripcionDificil: 'Precios con céntimos y, a veces, dar el cambio. Tienes un minuto por compra.'
   }
 }
 
@@ -98,6 +104,15 @@ function seleccionarDificultad(nivel) {
             <button class="btn-principal">¡Jugar! <span class="solo-lector">a Encuentra el intruso</span></button>
           </div>
         </div>
+
+        <div class="tarjeta-juego caja" @click="juegoSeleccionado = 'compra'">
+          <img src="@/assets/icono-compra.svg" alt="" class="logo-juego icono-oscuro" />
+          <div class="juego-detalle">
+            <h2>La compra</h2>
+            <p>Paga con monedas y billetes. Ejercita tu cálculo.</p>
+            <button class="btn-principal">¡Jugar! <span class="solo-lector">a La compra</span></button>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -151,22 +166,23 @@ function seleccionarDificultad(nivel) {
   text-align: center;
 }
 
-/* Las tres tarjetas a la misma altura (stretch) */
+/* Dos por fila, con el icono a la izquierda. Las de una misma fila, a la misma altura (stretch) */
 .grid-juegos-principal {
   position: relative;
   z-index: 2;            /* por encima de la ilustración */
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 280px));
+  grid-template-columns: repeat(2, minmax(0, 432px));
   justify-content: center;
   gap: var(--esp-5);
 }
 
 .tarjeta-juego {
   max-width: none;
-  padding: var(--esp-5) var(--esp-4);
-  gap: var(--esp-3);
+  flex-direction: row;
   align-items: center;
-  text-align: center;
+  gap: var(--esp-5);
+  padding: var(--esp-5);
+  text-align: left;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -176,14 +192,14 @@ function seleccionarDificultad(nivel) {
   box-shadow: var(--sombra-l);
 }
 
-.logo-juego { width: 88px; height: 88px; object-fit: contain; }
+.logo-juego { width: 104px; height: 104px; flex-shrink: 0; object-fit: contain; }
 
 /* El texto ocupa el hueco y el botón queda siempre al pie */
 .juego-detalle {
   flex: 1;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
-  width: 100%;
 }
 
 .juego-detalle h2 {
@@ -221,7 +237,7 @@ function seleccionarDificultad(nivel) {
   .ilustracion-wrapper { display: none; }
 }
 
-/* Móvil: tarjetas en horizontal (icono a la izquierda) para que quepan las tres */
+/* Móvil: una tarjeta por fila */
 @media (max-width: 768px) {
   .main-content-menu {
     padding: var(--esp-5) var(--esp-3) var(--esp-6);
@@ -235,9 +251,6 @@ function seleccionarDificultad(nivel) {
   }
 
   .tarjeta-juego {
-    flex-direction: row;
-    align-items: center;
-    text-align: left;
     padding: var(--esp-4);
     gap: var(--esp-4);
   }
@@ -245,7 +258,6 @@ function seleccionarDificultad(nivel) {
   .logo-juego {
     width: 64px;
     height: 64px;
-    flex-shrink: 0;
   }
 
   .juego-detalle h2 {

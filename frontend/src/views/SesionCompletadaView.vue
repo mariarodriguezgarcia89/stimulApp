@@ -32,7 +32,7 @@ onMounted(async () => {
       <div class="caja">
         <p class="icono" aria-hidden="true">🎉</p>
         <h1 ref="titulo" tabindex="-1">¡Sesión completada!</h1>
-        <p class="texto">Muy bien, {{ authStore.nombre }}. Hoy has jugado a los {{ sesion.juegos.length }} juegos.</p>
+        <p class="texto">Muy bien, {{ authStore.nombre }}. Hoy has hecho los {{ sesion.juegos.length }} juegos de tu sesión.</p>
 
         <ul>
           <li v-for="juego in sesion.juegos" :key="juego.id"><span aria-hidden="true">✓</span> {{ juego.nombre }}</li>

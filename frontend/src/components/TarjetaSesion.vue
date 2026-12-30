@@ -41,7 +41,7 @@ const textoBoton = computed(() => {
     <template v-else>
       <h2 id="titulo-sesion">Tu sesión de hoy</h2>
       <p v-if="sesion.hechos > 0">Llevas {{ sesion.hechos }} de {{ sesion.juegos.length }} juegos.</p>
-      <p v-else>Una partida de cada juego, una detrás de otra.</p>
+      <p v-else>Tres juegos cortos, uno detrás de otro.</p>
 
       <ul class="pasos">
         <li v-for="juego in sesion.juegos" :key="juego.id" :class="{ hecho: juego.hecho }">
@@ -59,7 +59,7 @@ const textoBoton = computed(() => {
 .sesion {
   position: relative;
   z-index: 2; /* por encima de la ilustración */
-  max-width: 888px; /* lo mismo que las tres tarjetas de los juegos */
+  max-width: 888px; /* lo mismo que las tarjetas de los juegos */
   margin: 0 auto var(--esp-6);
   padding: var(--esp-5);
   background-color: var(--color-caja);

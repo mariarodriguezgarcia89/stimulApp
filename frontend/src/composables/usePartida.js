@@ -1,4 +1,4 @@
-// Composable compartido por los tres juegos: guarda la partida y recupera la media histórica.
+// Composable compartido por todos los juegos: guarda la partida y recupera la media histórica.
 // La partida se encola en localStorage antes de enviarla, así no se pierde si falla la red
 // o caduca la sesión: se reintenta desde el modal de fin o automáticamente más tarde.
 import { ref } from 'vue'

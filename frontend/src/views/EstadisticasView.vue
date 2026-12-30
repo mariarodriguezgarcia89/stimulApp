@@ -6,6 +6,7 @@ import estadisticasService from '@/services/estadisticasService'
 import iconoRefran from '@/assets/icono-refran.png'
 import iconoMemory from '@/assets/icono-memory.png'
 import iconoIntruso from '@/assets/icono-intruso.png'
+import iconoCompra from '@/assets/icono-compra.svg'
 import { mensajesTendencia, mensajesStats, mensajesGrafico, mensajesComparar } from '@/utils/mensajes'
 import fondoEstadisticas from '@/assets/fondo-estadisticas.png'
 import es from 'apexcharts/dist/locales/es.json'
@@ -13,7 +14,8 @@ import es from 'apexcharts/dist/locales/es.json'
 const juegos = [
   { id: 1, nombre: 'Acaba el refrán', icono: iconoRefran },
   { id: 2, nombre: 'Encuentra el intruso', icono: iconoIntruso },
-  { id: 3, nombre: 'Memory', icono: iconoMemory }
+  { id: 3, nombre: 'Memory', icono: iconoMemory },
+  { id: 4, nombre: 'La compra', icono: iconoCompra }
 ]
 
 const juegoSeleccionado = ref(null)
@@ -128,7 +130,7 @@ const opcionesGrafico = computed(() => ({
   grid: { borderColor: '#ccbbaa', strokeDashArray: 4 }
 }))
 
-// Computed: clasifica los 3 juegos en mejor/estable/peor según su tendencia
+// Computed: clasifica los juegos en mejor/estable/peor según su tendencia
 const comparativaJuegos = computed(() => {
   if (!dashboard.value || !dashboard.value.tendencias) return null
 
@@ -440,7 +442,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 /* ── SELECTOR DE JUEGO ── */
 .selector-juegos {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -813,6 +815,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
   }
 
   .selector-juegos {
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
     margin-bottom: 14px;
   }

@@ -37,7 +37,7 @@ async function irA(nuevo) {
       <template v-if="paso === 1">
         <p class="icono" aria-hidden="true">👋</p>
         <h2 id="titulo-ventana" ref="titulo" tabindex="-1">Te damos la bienvenida, {{ authStore.nombre }}</h2>
-        <p class="texto">StimulApp tiene tres juegos cortos para ejercitar la memoria, la atención y el lenguaje.</p>
+        <p class="texto">StimulApp tiene juegos cortos para ejercitar la memoria, la atención, el lenguaje y el cálculo.</p>
         <p class="texto">No es un examen: juega a tu ritmo y disfruta.</p>
       </template>
 
@@ -45,7 +45,7 @@ async function irA(nuevo) {
         <p class="icono" aria-hidden="true">🧩</p>
         <h2 id="titulo-ventana" ref="titulo" tabindex="-1">Cómo se juega</h2>
         <ul>
-          <li>Pulsa <strong>«Empezar la sesión de hoy»</strong> y harás los tres juegos, uno detrás de otro.</li>
+          <li>Pulsa <strong>«Empezar la sesión de hoy»</strong> y harás tres juegos, uno detrás de otro.</li>
           <li>También puedes elegir un solo juego. <strong>Normal</strong> es más tranquilo; <strong>Avanzado</strong>, más difícil y con tiempo.</li>
           <li>Antes de cada juego te explicamos qué hay que hacer.</li>
         </ul>
