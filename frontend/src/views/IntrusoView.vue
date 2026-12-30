@@ -10,6 +10,7 @@ import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import BotonEscuchar from '@/components/BotonEscuchar.vue'
 import EstadoCarga from '@/components/EstadoCarga.vue'
 import fondoIntruso from '@/assets/fondo-intruso.png'
 import { barajar } from '@/utils/barajar.js'
@@ -54,6 +55,11 @@ function etiquetaImagen(imagen, indice) {
     if (imagen === ronda.value.imagen_intrusa) return `${nombre}, el intruso`
     return imagen === opcionElegida.value ? `${nombre}, tu respuesta` : nombre
 }
+
+// Lo que lee el botón «Escuchar»: los cuatro dibujos o, al responder, la explicación
+const textosLectura = computed(() => respondido.value
+    ? [esCorrecta.value ? '¡Correcto!' : 'No era ese.', ronda.value.explicacion]
+    : ['¿Cuál es el intruso?', ...imagenes.value.map(etiquetaImagen)])
 
 // Lleva el foco a lo que hay que leer ahora: la pregunta o el resultado
 const enfocar = (elemento) => nextTick(() => elemento.value?.focus())
@@ -205,7 +211,10 @@ async function jugarOtraVez() {
         </div>
 
         <div class="intruso-card">
-          <p class="etiqueta" ref="pregunta" tabindex="-1"><span class="solo-lector">Ronda {{ indiceActual + 1 }} de {{ intrusos.length }}.</span> ¿Cuál es el intruso?</p>
+          <div class="cabecera">
+            <p class="etiqueta" ref="pregunta" tabindex="-1"><span class="solo-lector">Ronda {{ indiceActual + 1 }} de {{ intrusos.length }}.</span> ¿Cuál es el intruso?</p>
+            <BotonEscuchar :textos="textosLectura" />
+          </div>
 
           <div class="imagenes-grid">
             <button
@@ -286,7 +295,7 @@ async function jugarOtraVez() {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  overflow: hidden;
+  overflow: hidden auto; /* si la ventana es baja, se desplaza en vez de encoger los dibujos */
 }
 
 /* Una sola columna con el marcador arriba, igual que Refrán y Memory */
@@ -367,7 +376,15 @@ async function jugarOtraVez() {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 800;
-  margin-bottom: 6px;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2) var(--esp-4);
+  margin-bottom: var(--esp-3);
 }
 
 /* ── GRID DE IMÁGENES ── */
@@ -495,6 +512,31 @@ async function jugarOtraVez() {
 }
 
 /* ── RESPONSIVE ── */
+/* En pantallas anchas los dibujos llenan el alto libre, pero nunca bajan de un tamaño que se vea bien */
+@media (min-width: 769px) {
+  .intruso-container,
+  .zona-juego,
+  .intruso-card {
+    min-height: auto;
+    flex-shrink: 0;
+  }
+
+  .imagenes-grid {
+    grid-template-rows: repeat(2, minmax(130px, 1fr));
+  }
+
+  .imagen-card {
+    position: relative;
+  }
+
+  .imagen-card img {
+    position: absolute;
+    inset: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+  }
+}
+
 @media (max-width: 768px) {
   .ilustracion-wrapper {
     display: none !important;

@@ -2,6 +2,7 @@
 // Bienvenida en tres pasos cortos: qué es StimulApp, cómo se juega y cómo verlo a gusto.
 // Sale sola la primera vez y se puede volver a ver desde el perfil
 import { ref, nextTick } from 'vue'
+import BotonEscuchar from '@/components/BotonEscuchar.vue'
 import { useVentana } from '@/composables/useVentana'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -15,6 +16,9 @@ const { ventana } = useVentana(() => emit('cerrar'))
 const TOTAL_PASOS = 3
 const paso = ref(1)
 const titulo = ref(null)
+
+// Lee lo que se ve en el paso actual
+const textosPaso = () => [...ventana.value.querySelectorAll('h2, .texto, li')].map(e => e.textContent)
 
 // El foco va al título para que el lector de pantalla lea el paso nuevo desde el principio
 async function irA(nuevo) {
@@ -33,8 +37,8 @@ async function irA(nuevo) {
       <template v-if="paso === 1">
         <p class="icono" aria-hidden="true">👋</p>
         <h2 id="titulo-ventana" ref="titulo" tabindex="-1">Te damos la bienvenida, {{ authStore.nombre }}</h2>
-        <p>StimulApp tiene tres juegos cortos para ejercitar la memoria, la atención y el lenguaje.</p>
-        <p>No es un examen: juega a tu ritmo y disfruta.</p>
+        <p class="texto">StimulApp tiene tres juegos cortos para ejercitar la memoria, la atención y el lenguaje.</p>
+        <p class="texto">No es un examen: juega a tu ritmo y disfruta.</p>
       </template>
 
       <template v-else-if="paso === 2">
@@ -50,7 +54,7 @@ async function irA(nuevo) {
       <template v-else>
         <p class="icono" aria-hidden="true">👓</p>
         <h2 id="titulo-ventana" ref="titulo" tabindex="-1">Ponlo a tu gusto</h2>
-        <p>Pruébalo aquí mismo:</p>
+        <p class="texto">Pruébalo aquí mismo:</p>
         <div class="ajustes">
           <button class="ajuste" :aria-pressed="uiStore.large" @click="uiStore.toggleLarge()">
             <span aria-hidden="true">Aa</span> Letra más grande
@@ -59,8 +63,11 @@ async function irA(nuevo) {
             <span aria-hidden="true">🌙</span> Fondo oscuro
           </button>
         </div>
-        <p>Puedes cambiarlo cuando quieras con los botones de arriba a la derecha.</p>
+        <p class="texto">Puedes cambiarlo cuando quieras con los botones de arriba a la derecha.</p>
       </template>
+
+      <!-- La clave corta la lectura al cambiar de paso -->
+      <BotonEscuchar :key="paso" :textos="textosPaso" />
 
       <div class="acciones">
         <button class="btn-principal" @click="paso < TOTAL_PASOS ? irA(paso + 1) : $emit('cerrar')">
