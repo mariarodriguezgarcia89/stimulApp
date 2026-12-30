@@ -38,9 +38,10 @@ function elegirJuegos(activos, diasJugados) {
     return Array.from({ length: JUEGOS_POR_SESION }, (_, i) => orden[(inicio + i) % orden.length]);
 }
 
-// Qué juegos tocan hoy, cuáles se han hecho y con qué nivel toca cada uno: el último que usó la persona.
+// Qué juegos tocan hoy, cuáles se han hecho y con qué nivel toca cada uno: el que haya elegido para la
+// próxima vez o, si no, el último que usó.
 // `partidas` va de la más reciente a la más antigua
-function resumirSesion(juegos, partidas, ahora = new Date()) {
+function resumirSesion(juegos, partidas, { ahora = new Date(), nivelesElegidos = {} } = {}) {
     const hoy = diaDe(ahora);
     // Sin contar hoy: la sesión no cambia mientras se juega
     const diasJugados = new Set(partidas.map(p => diaDe(p.fecha)).filter(dia => dia !== hoy)).size;
@@ -49,7 +50,7 @@ function resumirSesion(juegos, partidas, ahora = new Date()) {
             const ultima = partidas.find(p => p.juego_id === id_juego);
             return {
                 juego_id: id_juego,
-                nivel: ultima?.nivel ?? 'facil',
+                nivel: nivelesElegidos[id_juego] ?? ultima?.nivel ?? 'facil',
                 hecho: ultima !== undefined && diaDe(ultima.fecha) === hoy
             };
         }),

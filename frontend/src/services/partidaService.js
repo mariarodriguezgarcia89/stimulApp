@@ -16,4 +16,9 @@ function obtenerSesionHoy() {
     return api.get('/partidas/sesion-hoy').then(res => res.data);
 }
 
-export default { guardarPartida, obtenerSesionHoy };
+// Nivel que la persona quiere probar la próxima vez en ese juego
+function elegirNivel(juego_id, nivel) {
+    return api.put('/partidas/nivel', { juego_id, nivel });
+}
+
+export default { guardarPartida, obtenerSesionHoy, elegirNivel };

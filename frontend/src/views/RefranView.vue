@@ -25,7 +25,7 @@ const instruccionesRefran = dificultad === 'facil' ? instruccionesRefranFacil : 
 const mostrarModalAyuda = ref(true)
 const avisoRespuestaVacia = ref(false)
 const elementosTablero = elementosTableroRefran(dificultad)
-const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado, sugerencia } = usePartida()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
 const { aviso } = useAvisos(tiempoRestante)
 const { sonarAcierto, sonarFallo } = useSonidos()
@@ -350,6 +350,7 @@ function reanudarTemporizador() {
       :saltados="saltados"
       :tiempo="duracionPartida"
       :estadoGuardado="estadoGuardado"
+      :sugerencia="sugerencia"
       @reintentar="reintentarGuardado"
       @jugarOtraVez="jugarOtraVez"
       @cerrar="router.push('/menu')"

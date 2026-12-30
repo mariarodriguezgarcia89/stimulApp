@@ -9,6 +9,8 @@ export function usePartida() {
     const puntuacionHistorica = ref(null)
     // null | 'guardando' | 'guardada' | 'error' (reintentable) | 'rechazada' (el servidor no la acepta)
     const estadoGuardado = ref(null)
+    // { juegoId, nivel } si el servidor propone cambiar de nivel
+    const sugerencia = ref(null)
 
     let finalizando = false
     let pendiente = null
@@ -17,7 +19,8 @@ export function usePartida() {
     async function intentarGuardar() {
         estadoGuardado.value = 'guardando'
         try {
-            await enviarPartida(pendiente)
+            const guardada = await enviarPartida(pendiente)
+            if (guardada?.sugerencia) sugerencia.value = { juegoId: pendiente.datos.juego_id, nivel: guardada.sugerencia }
             estadoGuardado.value = 'guardada'
             return 'ok'
         } catch (error) {
@@ -44,6 +47,7 @@ export function usePartida() {
     async function finalizarPartida(juego_id, puntuacion, duracion_segundos, nivel, mostrarModalFin) {
         if (finalizando || mostrarModalFin.value) return
         finalizando = true
+        sugerencia.value = null
 
         pendiente = encolarPartida({ juego_id, puntuacion, duracion_segundos, nivel, completada: true })
         const resultado = await intentarGuardar()
@@ -67,5 +71,5 @@ export function usePartida() {
         if (resultado === 'ok') await cargarMediaHistorica(pendiente.datos.juego_id)
     }
 
-    return { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado }
+    return { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado, sugerencia }
 }
