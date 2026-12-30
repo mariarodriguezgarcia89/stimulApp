@@ -1,4 +1,4 @@
-// Utilidades para los selectores de fecha de nacimiento (registro y perfil)
+// Utilidades de fechas: selectores de la fecha de nacimiento (registro y perfil) y cuándo se jugó
 
 export const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -25,4 +25,16 @@ export function fechaNacimientoValida(dia, mes, anio) {
 // Formato AAAA-MM-DD que espera el backend
 export function formatearFecha(dia, mes, anio) {
   return `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`
+}
+
+// «hoy», «ayer», «hace 3 días» y, a partir de una semana, «el 3 de diciembre»
+export function haceCuanto(fecha, ahora = new Date()) {
+  const cuando = new Date(fecha)
+  const medianoche = f => Date.UTC(f.getFullYear(), f.getMonth(), f.getDate())
+  const dias = Math.round((medianoche(ahora) - medianoche(cuando)) / 86400000)
+  if (dias <= 0) return 'hoy'
+  if (dias === 1) return 'ayer'
+  if (dias < 7) return `hace ${dias} días`
+  const otroAnio = cuando.getFullYear() !== ahora.getFullYear()
+  return `el ${cuando.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', ...(otroAnio && { year: 'numeric' }) })}`
 }

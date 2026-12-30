@@ -53,12 +53,17 @@ async function responder(acepta) {
 
         <template v-if="aceptado">
           <p>Usted recibe un informe al mes de <strong>{{ datos.persona }}</strong>, y un aviso si sus resultados bajan bastante.</p>
+          <template v-if="datos.panel">
+            <p>También le deja ver sus resultados cuando quiera.</p>
+            <RouterLink to="/cuidador/personas" class="btn-principal enlace-boton">Ver sus resultados</RouterLink>
+            <p>Si deja de recibir los correos, tampoco podrá verlos.</p>
+          </template>
           <button class="btn-volver" :disabled="enviando" @click="responder(false)">Dejar de recibirlos</button>
         </template>
 
         <template v-else>
           <p v-if="!respondido"><strong>{{ datos.persona }}</strong> usa StimulApp, una aplicación de juegos para ejercitar la memoria y la atención, y quiere compartir con usted cómo le va.</p>
-          <p>Si acepta, recibirá un informe al mes y un aviso si sus resultados bajan bastante. Los datos son orientativos, no un diagnóstico.</p>
+          <p>Si acepta, recibirá un informe al mes y un aviso si sus resultados bajan bastante.<template v-if="datos.panel"> También podrá verlos en StimulApp cuando quiera.</template> Los datos son orientativos, no un diagnóstico.</p>
           <button class="btn-principal" :disabled="enviando" @click="responder(true)">Sí, quiero recibirlos</button>
           <button v-if="!respondido && datos.estado !== 'rechazado'" class="btn-volver" :disabled="enviando" @click="responder(false)">No, gracias</button>
         </template>
@@ -89,6 +94,11 @@ async function responder(acepta) {
 
 .caja p {
   margin: 0;
+}
+
+.enlace-boton {
+  text-align: center;
+  text-decoration: none;
 }
 
 .caja .exito {

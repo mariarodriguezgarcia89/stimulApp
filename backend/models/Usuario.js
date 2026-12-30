@@ -63,6 +63,8 @@ const Usuario = sequelize.define('usuarios', {
     cuidador_invitado_en: { type: DataTypes.DATE, allowNull: true },
     cuidador_aceptado_en: { type: DataTypes.DATE, allowNull: true },
     cuidador_rechazado_en: { type: DataTypes.DATE, allowNull: true },
+    // Desde cuándo le deja ver sus resultados en la aplicación (null si no le deja). Es un permiso aparte
+    cuidador_panel_desde: { type: DataTypes.DATE, allowNull: true },
 
     // Correos que quiere recibir la propia persona
     recibe_informe: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },

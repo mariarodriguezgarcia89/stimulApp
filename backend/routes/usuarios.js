@@ -15,7 +15,8 @@ const { reunirDatos, paginaDatos } = require('../services/misDatosService');
 // Lo que el perfil necesita saber del cuidador
 const resumenCuidador = usuario => ({
     cuidador_estado: cuidadorService.estadoCuidador(usuario),
-    cuidador_puede_reenviar: cuidadorService.puedeReenviar(usuario)
+    cuidador_puede_reenviar: cuidadorService.puedeReenviar(usuario),
+    cuidador_permite_panel: Boolean(usuario.cuidador_panel_desde)
 });
 
 // GET /usuarios/me
@@ -104,7 +105,8 @@ router.put('/me', auth, limiteCambioPassword, async (req, res) => {
 });
 
 // PUT /usuarios/me/cuidador
-// Cambia o quita al cuidador. Si es nuevo, exige el permiso de la persona y le envía la invitación
+// Cambia o quita al cuidador. Si es nuevo, exige el permiso de la persona y le envía la invitación.
+// Con permite_panel da o quita el permiso para ver los resultados en la aplicación
 router.put('/me/cuidador', auth, limiteInvitaciones, async (req, res) => {
     const { error, datos } = validarCuidador(req.body);
     if (error) return res.status(400).json({ error });

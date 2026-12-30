@@ -20,7 +20,7 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
       <ul>
         <li>Guardamos tu perfil y los resultados de tus partidas para mostrarte cómo vas.</li>
         <li>No vendemos tus datos ni los usamos para publicidad.</li>
-        <li>Tu cuidador solo recibe tus resultados si tú lo permites y él acepta.</li>
+        <li>Tu cuidador solo recibe o ve tus resultados si tú lo permites y él acepta.</li>
         <li>Puedes descargar o borrar tus datos cuando quieras.</li>
         <li>Los resultados son orientativos. No son un diagnóstico.</li>
       </ul>
@@ -33,7 +33,7 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
         <li><strong>Tu perfil:</strong> nombre, apellidos, correo, fecha de nacimiento y foto, si la hay. Tu contraseña se guarda de forma que nadie puede leerla.</li>
         <li><strong>Tus partidas:</strong> juego, nivel, puntos, duración y fecha, y las estadísticas que salen de ellas.</li>
         <li><strong>Tu cuidador, si lo añades:</strong> su nombre, su correo y si ha aceptado recibir los correos.</li>
-        <li><strong>Tus permisos:</strong> cuándo aceptaste esta política y qué correos quieres recibir.</li>
+        <li><strong>Tus permisos:</strong> cuándo aceptaste esta política, qué correos quieres recibir y si tu cuidador puede ver tus resultados.</li>
       </ul>
       <p>Los resultados de los juegos pueden dar pistas sobre tu memoria o tu atención. Por eso los tratamos con el cuidado que piden los datos de salud.</p>
 
@@ -42,8 +42,9 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
         <li>Para que puedas entrar, jugar y ver tu evolución.</li>
         <li>Para enviarte un informe al mes y un recordatorio si llevas una semana sin jugar. Puedes quitar los dos en tu perfil.</li>
         <li>Para enviar a tu cuidador un informe al mes y un aviso si tus resultados bajan bastante.</li>
+        <li>Para que tu cuidador vea en StimulApp cuándo juegas y cómo te va. Es un permiso aparte: solo si lo marcas en tu perfil.</li>
       </ul>
-      <p>Lo hacemos porque nos das tu permiso. Puedes retirarlo cuando quieras: quita a tu cuidador, desactiva los correos o elimina tu cuenta. Lo que se hizo antes de retirarlo sigue siendo válido.</p>
+      <p>Lo hacemos porque nos das tu permiso. Puedes retirarlo cuando quieras: quita a tu cuidador, desmarca que vea tus resultados, desactiva los correos o elimina tu cuenta. Lo que se hizo antes de retirarlo sigue siendo válido.</p>
 
       <h2>Quién más puede verlos</h2>
       <ul>
@@ -57,19 +58,21 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
         <li>Mientras tengas tu cuenta.</li>
         <li>Si la eliminas, la cerramos al momento y borramos todo a los 30 días. En ese plazo puedes recuperarla.</li>
         <li>Las sesiones que mantienes iniciadas, 60 días desde la última vez que entras.</li>
+        <li>Las sesiones de los cuidadores, 30 días desde la última vez que entran.</li>
         <li>Los informes que se abren desde los correos se borran a los 60 días.</li>
       </ul>
 
       <h2>Qué se guarda en tu dispositivo</h2>
       <p>No usamos cookies ni herramientas para seguirte o enseñarte publicidad. En tu dispositivo se guardan tu sesión, el tamaño de letra, el modo oscuro, si quieres sonidos y las partidas que aún no se han podido enviar.</p>
       <p>Si marcas «Mantener la sesión iniciada», guardamos además una cookie que solo sirve para no pedirte la contraseña. Deja de valer cuando cierras la sesión o si pasas 60 días sin entrar.</p>
+      <p>Si entras como cuidador, guardamos una cookie que solo sirve para no pedirte que entres cada vez. Deja de valer cuando pulsas «Salir» o si pasas 30 días sin entrar.</p>
 
       <h2>Tus derechos</h2>
       <p>Puedes ver, corregir, descargar y borrar tus datos desde tu perfil. También puedes pedirnos que limitemos su uso u oponerte a él escribiendo a {{ RESPONSABLE.email }}.</p>
       <p>Si crees que no lo hemos hecho bien, puedes reclamar ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
 
       <h2>Si eres cuidador</h2>
-      <p>La persona a la que cuidas nos dio tu nombre y tu correo. Los usamos solo para preguntarte si quieres recibir sus informes y, si aceptas, para enviártelos. Todos los correos llevan un enlace para dejar de recibirlos. Borramos tus datos cuando esa persona te quita de su perfil o elimina su cuenta, y también puedes pedírnoslo tú.</p>
+      <p>La persona a la que cuidas nos dio tu nombre y tu correo. Los usamos solo para preguntarte si quieres recibir sus informes y, si aceptas, para enviártelos. Si esa persona te deja ver sus resultados, los usamos también para enviarte el enlace con el que entras y, si creas una contraseña, la guardamos de forma que nadie puede leerla. Todos los correos llevan un enlace para dejar de recibirlos. Borramos tus datos cuando esa persona te quita de su perfil o elimina su cuenta, y también puedes pedírnoslo tú.</p>
 
       <h2>Si cambiamos esta política</h2>
       <p>Te lo diremos al entrar en StimulApp y te pediremos que la aceptes de nuevo.</p>

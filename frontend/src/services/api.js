@@ -23,11 +23,12 @@ api.interceptors.request.use(config => {
 })
 
 // Si el backend responde con 401 (token expirado o inválido), renueva la sesión y repite la petición.
-// Si no se mantiene iniciada, la cierra y redirige al login
+// Si no se mantiene iniciada, la cierra y redirige al login. `sinCuenta` marca las peticiones del cuidador,
+// que tiene su propia sesión: puede compartir el dispositivo con la persona y no debe cerrar la suya
 api.interceptors.response.use(
   response => response,
   async error => {
-    if (error.response?.status === 401 && router.currentRoute.value.name !== 'Login') {
+    if (error.response?.status === 401 && !error.config.sinCuenta && router.currentRoute.value.name !== 'Login') {
       const authStore = useAuthStore()
       if (authStore.recordada && !error.config.repetida) {
         const resultado = await renovarSesion()

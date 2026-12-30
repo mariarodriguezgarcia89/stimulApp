@@ -1,5 +1,9 @@
-// Servicio de la página del cuidador: usa el enlace firmado de sus correos, sin sesión
+// Servicio de las páginas del cuidador
 import api from './api'
+
+const SIN_CUENTA = { sinCuenta: true }
+
+// Aceptar los correos o darse de baja, con el enlace firmado que llevan
 
 function consultar(token) {
   return api.post('/cuidador/consultar', { token }).then(res => res.data)
@@ -9,4 +13,26 @@ function responder(token, acepta) {
   return api.post('/cuidador/responder', { token, acepta }).then(res => res.data)
 }
 
-export default { consultar, responder }
+// Entrar a ver los resultados, con el enlace del correo o con contraseña. La sesión es una cookie
+function pedirEnlace(email) {
+  return api.post('/cuidador/acceso', { email }, SIN_CUENTA)
+}
+
+// Con `password`, además la crea o la cambia
+function entrar(token, password) {
+  return api.post('/cuidador/entrar', { token, password }, SIN_CUENTA)
+}
+
+function entrarConPassword(email, password) {
+  return api.post('/cuidador/login', { email, password }, SIN_CUENTA)
+}
+
+function salir() {
+  return api.post('/cuidador/salir', null, SIN_CUENTA)
+}
+
+function obtenerPersonas() {
+  return api.get('/cuidador/personas', SIN_CUENTA).then(res => res.data)
+}
+
+export default { consultar, responder, pedirEnlace, entrar, entrarConPassword, salir, obtenerPersonas }

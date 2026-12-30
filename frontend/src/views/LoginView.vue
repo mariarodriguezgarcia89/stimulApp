@@ -154,6 +154,8 @@ function handleLogin(reactivar = false) {
         <RouterLink to="/registro">Regístrate aquí</RouterLink>
       </p>
 
+      <p class="registro-link"><RouterLink to="/cuidador/personas">Soy cuidador</RouterLink></p>
+
       <p class="registro-link"><RouterLink to="/privacidad">Política de privacidad</RouterLink></p>
     </div>
   </div>

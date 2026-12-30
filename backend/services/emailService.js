@@ -108,6 +108,49 @@ async function enviarInvitacionCuidador({ usuario, token }) {
     });
 }
 
+// Cuenta al cuidador que la persona le deja ver sus resultados en la aplicación
+async function enviarAvisoPanel({ usuario }) {
+    const persona = escaparHTML(`${usuario.nombre} ${usuario.apellidos}`);
+    const cuidador = escaparHTML(usuario.nombre_cuidador || '');
+
+    const html = generarHTMLEmail({
+        saludo: cuidador ? `Hola, ${cuidador}:` : 'Hola:',
+        icono:  '👀',
+        titulo: `Ya puede ver cómo le va a ${persona}`,
+        cuerpo: `<p>${persona} le da permiso para ver sus resultados en StimulApp cuando quiera.</p>
+                 <p>No tiene que registrarse: escriba este mismo correo y le enviaremos un enlace para entrar.</p>`,
+        boton:  botonEmail(`${urlWeb()}/cuidador/personas`, 'Ver sus resultados')
+    });
+
+    await transporter.sendMail({
+        from:    process.env.EMAIL_USER,
+        to:      usuario.email_cuidador,
+        subject: `Ya puede ver los resultados de ${usuario.nombre} — StimulApp`,
+        html
+    });
+}
+
+// Envía al cuidador el enlace con el que entra o pone su contraseña
+async function enviarEnlaceCuidador({ email, token }) {
+    const html = generarHTMLEmail({
+        saludo: 'Hola:',
+        icono:  '🔑',
+        titulo: 'Entre en StimulApp',
+        cuerpo: `<p>Pulse el botón para ver los resultados de las personas a las que cuida.</p>
+                 <p>Si va a entrar a menudo, también puede crear una contraseña.</p>
+                 <p>El enlace funciona durante <strong>15 minutos</strong> y solo se puede usar una vez.</p>
+                 <p>No reenvíe este correo: quien abra el enlace podría entrar por usted. Si no lo ha pedido, no tiene que hacer nada.</p>`,
+        boton:  botonEmail(`${urlWeb()}/cuidador/entrar#${token}`, 'Entrar')
+    });
+
+    await transporter.sendMail({
+        from:    process.env.EMAIL_USER,
+        to:      email,
+        subject: 'Su enlace para entrar — StimulApp',
+        html
+    });
+}
+
 // Dirección de la aplicación (la primera de FRONTEND_URL)
 const urlWeb = () => (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
 
@@ -151,6 +194,8 @@ module.exports = {
     enviarCorreoAlCuidador,
     enviarCorreoRecuperacion,
     enviarInvitacionCuidador,
+    enviarAvisoPanel,
+    enviarEnlaceCuidador,
     notaBajaCuidador,
     NOTA_PREFERENCIAS,
     urlWeb,

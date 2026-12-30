@@ -27,6 +27,9 @@ const cuidadorGuardado = ref({ nombre: '', email: '' })
 const cuidadorEstado = ref('sin_cuidador')
 const puedeReenviar = ref(false)
 const autorizaCuidador = ref(false)
+// Permiso aparte para que vea los resultados en la aplicación
+const permitePanel = ref(false)
+const panelGuardado = ref(false)
 const recibeInforme = ref(true)
 const recibeRecordatorio = ref(true)
 const passwordActual = ref('')
@@ -86,15 +89,18 @@ const ESTADOS_CUIDADOR = {
   rechazado: 'Tu cuidador ha preferido no recibir correos.'
 }
 
-function actualizarCuidador({ cuidador_estado, cuidador_puede_reenviar }) {
+function actualizarCuidador({ cuidador_estado, cuidador_puede_reenviar, cuidador_permite_panel }) {
   cuidadorGuardado.value = { nombre: nombreCuidador.value.trim(), email: emailCuidador.value.trim() }
   cuidadorEstado.value = cuidador_estado
   puedeReenviar.value = cuidador_puede_reenviar
+  permitePanel.value = panelGuardado.value = cuidador_permite_panel
   autorizaCuidador.value = false
 }
 
 const emailCuidadorCambiado = computed(() =>
   emailCuidador.value.trim().toLowerCase() !== cuidadorGuardado.value.email.toLowerCase())
+// El permiso para ver los resultados es de un cuidador concreto: con otro correo hay que darlo de nuevo
+watch(emailCuidadorCambiado, cambiado => { permitePanel.value = !cambiado && panelGuardado.value })
 // Hace falta permiso para escribir a un cuidador nuevo o a uno anterior a los consentimientos
 const pidePermiso = computed(() => Boolean(emailCuidador.value.trim())
   && (emailCuidadorCambiado.value || cuidadorEstado.value === 'sin_autorizar'))
@@ -162,12 +168,14 @@ async function handleGuardar() {
     confirmarPassword.value = ''
 
     const cuidadorCambiado = emailCuidadorCambiado.value || autorizaCuidador.value
+      || permitePanel.value !== panelGuardado.value
       || nombreCuidador.value.trim() !== cuidadorGuardado.value.nombre
     if (cuidadorCambiado && !(cuidadorEstado.value === 'sin_autorizar' && pidePermiso.value && !autorizaCuidador.value)) {
       actualizarCuidador(await usuarioService.guardarCuidador({
         nombre: nombreCuidador.value,
         email: emailCuidador.value,
-        autoriza: autorizaCuidador.value
+        autoriza: autorizaCuidador.value,
+        permite_panel: permitePanel.value
       }))
     }
     exito.value = mensajes.exitoActualizarPerfil
@@ -352,6 +360,10 @@ function handleEliminarCuenta() {
             <label v-if="pidePermiso" class="casilla">
               <input v-model="autorizaCuidador" type="checkbox" />
               <span>Permito que StimulApp envíe a mi cuidador un informe mensual y avisos de mis resultados. Antes le preguntaremos si quiere recibirlos.</span>
+            </label>
+            <label v-if="emailCuidador.trim() && (!pidePermiso || autorizaCuidador)" class="casilla">
+              <input v-model="permitePanel" type="checkbox" />
+              <span>Permito también que mi cuidador vea en StimulApp cómo voy en los juegos, cuando quiera. Podrá verlo cuando acepte los correos, y no podrá cambiar nada. <em>(Opcional)</em></span>
             </label>
             <div v-if="!emailCuidadorCambiado && cuidadorGuardado.email" class="acciones-cuidador">
               <button v-if="puedeReenviar" type="button" class="btn-descargar" @click="reenviarInvitacion">Volver a escribirle</button>

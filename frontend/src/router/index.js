@@ -9,6 +9,8 @@ import RestablecerView from '@/views/RestablecerView.vue'
 import PrivacidadView from '@/views/PrivacidadView.vue'
 import ConsentimientoView from '@/views/ConsentimientoView.vue'
 import CuidadorView from '@/views/CuidadorView.vue'
+import EntrarCuidadorView from '@/views/EntrarCuidadorView.vue'
+import PersonasCuidadorView from '@/views/PersonasCuidadorView.vue'
 import PerfilView from '@/views/PerfilView.vue'
 import MenuView from '@/views/MenuView.vue'
 import RefranView from '@/views/RefranView.vue'
@@ -87,6 +89,17 @@ const router = createRouter({
       path: '/cuidador',
       name: 'Cuidador',
       component: CuidadorView
+    },
+    {
+      path: '/cuidador/entrar',
+      name: 'EntrarCuidador',
+      component: EntrarCuidadorView
+    },
+    {
+      // Tiene su propia sesión, que comprueba el servidor
+      path: '/cuidador/personas',
+      name: 'PersonasCuidador',
+      component: PersonasCuidadorView
     },
     {
       path: '/perfil',
