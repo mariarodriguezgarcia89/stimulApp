@@ -6,6 +6,7 @@
   <img alt="Express" src="https://img.shields.io/badge/Express-7b1f2e?logo=express&logoColor=white">
   <img alt="MariaDB" src="https://img.shields.io/badge/MariaDB-7b1f2e?logo=mariadb&logoColor=white">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-7b1f2e?logo=pwa&logoColor=white">
+  <a href="https://github.com/mariarodriguezgarcia89/stimulapp/actions/workflows/comprobaciones.yml"><img alt="Comprobaciones" src="https://github.com/mariarodriguezgarcia89/stimulapp/actions/workflows/comprobaciones.yml/badge.svg?branch=master"></a>
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-c98a3c">
 </p>
 
@@ -442,6 +443,8 @@ npm test
 ```
 
 Usan el runner de tests que trae Node (`node:test`) y `supertest`, que hace peticiones a la aplicación sin abrir ningún puerto ni enviar correos.
+
+En cada PR, GitHub Actions pasa estos tests y compila el frontend (`.github/workflows/comprobaciones.yml`).
 
 ---
 
