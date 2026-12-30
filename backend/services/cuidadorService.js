@@ -2,7 +2,7 @@
 // se le envían informes y avisos. El mismo enlace le sirve después para darse de baja
 const crypto = require('crypto');
 const { Usuario } = require('../models');
-const { enviarInvitacionCuidador } = require('./emailService');
+const { enviarInvitacionCuidador, enviarAvisoPanel } = require('./emailService');
 
 const MS_ENTRE_INVITACIONES = 24 * 60 * 60 * 1000;
 
@@ -21,11 +21,15 @@ function estadoCuidador(usuario) {
 // Única condición para enviarle resultados de la persona
 const cuidadorRecibe = usuario => estadoCuidador(usuario) === 'aceptado';
 
+// Ver los resultados en la aplicación es un permiso aparte, que la persona da en su perfil
+const cuidadorPuedeVer = usuario => cuidadorRecibe(usuario) && Boolean(usuario.cuidador_panel_desde);
+
 // Se puede repetir la invitación si aún no ha respondido y ha pasado un día (o si falló el envío)
 const puedeReenviar = usuario => estadoCuidador(usuario) === 'pendiente'
     && (!usuario.cuidador_invitado_en || Date.now() - new Date(usuario.cuidador_invitado_en) >= MS_ENTRE_INVITACIONES);
 
 const SIN_RESPUESTA = { cuidador_invitado_en: null, cuidador_aceptado_en: null, cuidador_rechazado_en: null };
+const SIN_PANEL = { cuidador_panel_desde: null };
 
 const datosAutorizacion = () => ({ ...SIN_RESPUESTA, cuidador_autorizado_en: new Date() });
 
@@ -38,19 +42,32 @@ async function invitarCuidador(usuario) {
     });
 }
 
-// Guarda, cambia o quita (email null) al cuidador. Devuelve false si falta el permiso de la persona
-async function guardarCuidador(usuario, { nombre, email, autoriza }) {
+// Da o quita el permiso para ver los resultados. Si el cuidador ya había aceptado, se le cuenta por correo
+async function permitirPanel(usuario, permite) {
+    if (permite === undefined || permite === Boolean(usuario.cuidador_panel_desde)) return;
+    await usuario.update({ cuidador_panel_desde: permite ? new Date() : null });
+    if (cuidadorPuedeVer(usuario)) {
+        enviarAvisoPanel({ usuario })
+            .catch(err => console.error(`Aviso del panel no enviado (usuario ${usuario.id_usuario}):`, err.message));
+    }
+}
+
+// Guarda, cambia o quita (email null) al cuidador. Devuelve false si falta el permiso de la persona.
+// El permiso para ver los resultados es de un cuidador concreto: al cambiarlo hay que darlo de nuevo
+async function guardarCuidador(usuario, { nombre, email, autoriza, permitePanel }) {
     if (!email) {
-        await usuario.update({ ...SIN_RESPUESTA, nombre_cuidador: null, email_cuidador: null, cuidador_autorizado_en: null });
+        await usuario.update({ ...SIN_RESPUESTA, ...SIN_PANEL, nombre_cuidador: null, email_cuidador: null, cuidador_autorizado_en: null });
         return true;
     }
     const esElMismo = email === usuario.email_cuidador?.toLowerCase() && usuario.cuidador_autorizado_en;
     if (esElMismo) {
         await usuario.update({ nombre_cuidador: nombre });
+        await permitirPanel(usuario, permitePanel);
         return true;
     }
     if (!autoriza) return false;
-    await usuario.update({ ...datosAutorizacion(), nombre_cuidador: nombre, email_cuidador: email });
+    await usuario.update({ ...datosAutorizacion(), ...SIN_PANEL, nombre_cuidador: nombre, email_cuidador: email });
+    await permitirPanel(usuario, permitePanel);
     await invitarCuidador(usuario);
     return true;
 }
@@ -73,6 +90,6 @@ async function responderCuidador(usuario, acepta) {
 }
 
 module.exports = {
-    estadoCuidador, cuidadorRecibe, puedeReenviar, datosAutorizacion, invitarCuidador,
+    estadoCuidador, cuidadorRecibe, cuidadorPuedeVer, puedeReenviar, datosAutorizacion, invitarCuidador,
     guardarCuidador, buscarPorToken, responderCuidador, tokenCuidador
 };

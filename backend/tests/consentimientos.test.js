@@ -98,7 +98,7 @@ test('el cuidador recibe resultados solo mientras acepte', async () => {
 
     // Abrir el enlace no acepta nada
     const consulta = await request(app).post('/cuidador/consultar').send({ token });
-    assert.deepEqual(consulta.body, { persona: 'Carmen Prueba', cuidador: 'Luis', estado: 'pendiente' });
+    assert.deepEqual(consulta.body, { persona: 'Carmen Prueba', cuidador: 'Luis', estado: 'pendiente', panel: false });
     assert.equal(cuidadorRecibe(usuario), false);
 
     assert.equal((await responder('sí')).status, 400);

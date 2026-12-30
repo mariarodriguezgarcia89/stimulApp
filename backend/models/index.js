@@ -6,6 +6,8 @@ const Usuario = require('./Usuario');
 const Juego = require('./Juego');
 const Tokens = require('./Tokens');
 const SesionRecordada = require('./SesionRecordada');
+const AccesoCuidador = require('./AccesoCuidador');
+const Cuidador = require('./Cuidador');
 const Partida = require('./Partida');
 const Estadistica = require('./Estadistica');
 const Refran = require('./Refran');
@@ -43,6 +45,8 @@ module.exports = {
     Juego,
     Tokens,
     SesionRecordada,
+    AccesoCuidador,
+    Cuidador,
     Partida,
     Estadistica,
     Refran, 

@@ -36,7 +36,8 @@ async function reunirDatos(id) {
             permiso_dado: usuario.cuidador_autorizado_en,
             invitacion_enviada: usuario.cuidador_invitado_en,
             aceptado_por_el_cuidador: usuario.cuidador_aceptado_en,
-            rechazado_por_el_cuidador: usuario.cuidador_rechazado_en
+            rechazado_por_el_cuidador: usuario.cuidador_rechazado_en,
+            puede_ver_los_resultados_desde: usuario.cuidador_panel_desde
         },
         // Dispositivos en los que mantiene la sesión iniciada
         sesiones_recordadas: sesiones.map(s => ({ desde: s.createdAt, ultimo_uso: s.updatedAt })),
@@ -129,7 +130,8 @@ ${ficha([
         ['Le diste permiso', dia(cuidador.permiso_dado)],
         ['Le escribimos', dia(cuidador.invitacion_enviada)],
         ['Aceptó', dia(cuidador.aceptado_por_el_cuidador)],
-        ['Lo rechazó', dia(cuidador.rechazado_por_el_cuidador)]
+        ['Lo rechazó', dia(cuidador.rechazado_por_el_cuidador)],
+        ['Puede ver tus resultados desde', dia(cuidador.puede_ver_los_resultados_desde)]
     ])}
 </section>
 <section>

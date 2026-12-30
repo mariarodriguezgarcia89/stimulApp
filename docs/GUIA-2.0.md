@@ -92,8 +92,13 @@ Marca `[x]` al completar cada tarea.
 - [ ] RGPD: plazo de conservación de datos (cuentas sin uso y las desactivadas antes de tener fecha de baja)
 
 ## Fase 7 · Panel del cuidador y roles
-- [ ] Roles (usuario, cuidador; más adelante, residencia)
-- [ ] Cuidador: reactivar cuentas, consultar el historial y gestionar el perfil
+- [x] Permiso aparte para que el cuidador vea los resultados, desactivado por defecto (Perfil → Cuidador)
+- [x] Entrada del cuidador con un enlace por correo de un solo uso y, si la crea, con contraseña (`backend/services/accesoCuidadorService.js`). Necesita `npm run db:migrar`
+- [ ] Panel: días jugados, cómo va en cada juego y evolución
+- [ ] Cuidador que lleva la aplicación de otra persona: añadirla sin que necesite correo ni contraseña, «Jugar con…» y gestionar su perfil. Antes de publicar, consultar con un profesional quién puede dar el consentimiento
+- [ ] Más adelante, residencias
+
+Si la persona lleva su propia cuenta, el cuidador solo mira: no reactiva la cuenta ni cambia el perfil.
 
 ## Fase 8 · Contenido
 - [x] Banco de más de 200 refranes, sin repetir por usuario hasta recorrerlo entero (`npm run db:refranes`)

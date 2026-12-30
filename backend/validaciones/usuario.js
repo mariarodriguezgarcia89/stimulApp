@@ -50,7 +50,9 @@ function validarCuidador(body) {
     if (nombre && nombre.length > MAX_TEXTO) return { error: `El nombre no puede superar los ${MAX_TEXTO} caracteres.` };
     if (email && !validarEmail(email)) return { error: 'El formato del correo del cuidador no es válido.' };
     if (nombre && !email) return { error: 'Escriba también el correo del cuidador.' };
-    return { datos: { nombre, email, autoriza: body?.autoriza === true } };
+    const permitePanel = body?.permite_panel;
+    if (permitePanel !== undefined && typeof permitePanel !== 'boolean') return { error: 'El permiso para ver los resultados no es válido.' };
+    return { datos: { nombre, email, autoriza: body?.autoriza === true, permitePanel } };
 }
 
 // Devuelve { error } o { datos } con los campos ya limpios y normalizados
