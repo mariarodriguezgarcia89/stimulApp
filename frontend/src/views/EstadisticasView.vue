@@ -189,7 +189,7 @@ function formatearFecha(fechaISO) {
 
 function formatearMedia(media) {
   if (media === null || media === undefined) return '—'
-  return parseFloat(media).toFixed(1)
+  return parseFloat(media).toFixed(1).replace('.', ',')
 }
 
 function seleccionarJuego(juegoId) {

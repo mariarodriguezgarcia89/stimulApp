@@ -7,12 +7,15 @@ import { enviarPendientes } from '@/services/partidasPendientes'
 import { useRouter, useRoute } from 'vue-router'
 import fondoLogin from '@/assets/fondo-login.png'
 import { mensajes } from '@/utils/mensajes.js'
+import { useErroresCampo } from '@/composables/useErroresCampo'
+import ErrorCampo from '@/components/ErrorCampo.vue'
 
 const email = ref('')
 const password = ref('')
 const mostrarPassword = ref(false)
 const recordar = ref(false)
 const error = ref('')
+const { errores, comprobar, corregir, atributos } = useErroresCampo()
 
 const route = useRoute()
 const exito = ref(
@@ -39,6 +42,10 @@ function handleLogin(reactivar = false) {
   // Enter y clic a la vez, o un doble clic, harían dos peticiones
   if (enviando.value) return
   error.value = ''
+  if (!comprobar({
+    email: !email.value.trim() && mensajes.emailEntrarObligatorio,
+    password: !password.value && mensajes.passwordEntrarObligatoria
+  })) return
   enviando.value = true
   authService.login(email.value, password.value, { reactivar, recordar: recordar.value })
     .then(datos => {
@@ -88,7 +95,7 @@ function handleLogin(reactivar = false) {
       <button class="btn-volver" :disabled="enviando" @click="fechaBorrado = ''; error = ''">No, volver</button>
     </div>
 
-    <div v-else class="caja">
+    <div v-else class="caja" @input="corregir">
       <h1>Iniciar sesión</h1>
       <p class="bienvenida">Bienvenido/a a StimulApp</p>
 
@@ -98,13 +105,14 @@ function handleLogin(reactivar = false) {
       <div class="campo">
         <label for="email">Correo electrónico</label>
         <input
-          :class="{ 'input-error': error }"
           id="email"
+          v-bind="atributos('email')"
           v-model="email"
           type="email"
           autocomplete="username"
           inputmode="email"
           placeholder="ejemplo@correo.com" />
+        <ErrorCampo campo="email" :texto="errores.email" />
       </div>
 
       <div class="campo">
@@ -112,6 +120,7 @@ function handleLogin(reactivar = false) {
         <div class="password-wrapper">
           <input
             id="password"
+            v-bind="atributos('password')"
             v-model="password"
             :type="mostrarPassword ? 'text' : 'password'"
             autocomplete="current-password"
@@ -125,6 +134,7 @@ function handleLogin(reactivar = false) {
             {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
           </button>
         </div>
+        <ErrorCampo campo="password" :texto="errores.password" />
         <small class="help-text">
           👆 Pulsa <strong>{{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}</strong>
           para {{ mostrarPassword ? 'ocultar' : 'ver' }} lo que estás escribiendo
@@ -136,7 +146,7 @@ function handleLogin(reactivar = false) {
         <span><strong>Mantener la sesión iniciada</strong><br>No la marques si el dispositivo lo usa más gente.</span>
       </label>
 
-      <div v-if="error" class="error">
+      <div v-if="error" class="error" role="alert">
         <span>⚠️ {{ error }}</span>
         <button class="error-cerrar" @click="error = ''" aria-label="Cerrar mensaje de error">✕</button>
       </div>
@@ -227,10 +237,6 @@ function handleLogin(reactivar = false) {
   padding: 10px;
   width: 100%;
   text-align: center;
-}
-
-.input-error {
-  border-color: var(--color-error) !important;
 }
 
 .error {

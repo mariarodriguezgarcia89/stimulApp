@@ -9,8 +9,10 @@ export const mensajes = {
   apellidosObligatorios: 'Por favor, escribe tus apellidos para completar tu perfil.',
   emailObligatorio: 'Necesitamos tu correo electrónico para crear tu cuenta.',
   emailInvalido: 'El correo no parece estar bien escrito. Asegúrate de que incluye una "@" (arroba) y termina en algo como .com o .es.',
+  emailRegistrado: 'Este correo ya tiene una cuenta. Para entrar con él, pulsa «Inicia sesión aquí», más abajo.',
   passwordObligatoria: 'Es necesario que elijas una contraseña para proteger tu cuenta.',
   passwordMinima: `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`,
+  passwordActualIncorrecta: 'La contraseña actual no es correcta. Revísala y vuelve a escribirla.',
   passwordActualObligatoria: 'Para cambiar la contraseña, escribe primero tu contraseña actual.',
   fechaNacimientoObligatoria: 'Por favor, indica tu día, mes y año de nacimiento en los selectores.',
   fechaNacimientoInvalida: 'La fecha de nacimiento no es correcta. Revisa el día, el mes y el año.',
@@ -19,12 +21,15 @@ export const mensajes = {
   errorRegistro: 'No hemos podido crear tu cuenta en este momento. Por favor, revisa los datos e inténtalo de nuevo.',
 
   // Mensajes de error del login
+  emailEntrarObligatorio: 'Escribe tu correo electrónico.',
+  passwordEntrarObligatoria: 'Escribe tu contraseña.',
   emailOPasswordIncorrectos: 'El correo o la contraseña no son correctos. Por favor, revísalos y vuelve a intentarlo.',
   errorLogin: 'Ha ocurrido un problema al entrar en tu cuenta. Por favor, inténtalo de nuevo en unos instantes.',
 
   // Mensajes de los consentimientos
   privacidadObligatoria: 'Para continuar, marca la casilla de la política de privacidad.',
   permisoCuidador: 'Para añadir a tu cuidador, marca la casilla que nos permite escribirle. Si prefieres no hacerlo, borra su correo.',
+  emailCuidadorInvalido: 'El correo de tu cuidador no parece estar bien escrito. Revisa que tenga una "@" (arroba) y termine en algo como .com o .es.',
   emailCuidadorObligatorio: 'Escribe también el correo de tu cuidador, o borra su nombre.',
 
   // Mensajes de la recuperación de contraseña
@@ -54,7 +59,7 @@ export const instruccionesRefranFacil = [
 
 export const instruccionesRefranDificil = [
   '📖 Verás la primera parte de un refrán popular español. ¡A ver si lo recuerdas!',
-  '✍️ Escribe tú mismo en el cuadro de texto cómo termina el refrán.',
+  '✍️ Escribe en el cuadro de texto cómo termina el refrán. Si te equivocas en alguna letra, no pasa nada.',
   '⏱ Tienes 30 segundos para escribir tu respuesta. ¡Tómate tu tiempo pero no te despistes!',
   '✅ Si aciertas, ¡estupendo! Ganas 10 puntos y sigues adelante.',
   '❌ Si se acaba el tiempo o te equivocas, te mostraremos la respuesta correcta.',

@@ -15,6 +15,7 @@ import { useSonidos } from '@/composables/useSonidos'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import fondoRefran from '@/assets/fondo-refran.png'
 import { barajar } from '@/utils/barajar.js'
+import { corregirRefran } from '@/utils/respuestaRefran.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesRefranFacil, instruccionesRefranDificil, elementosTableroRefran } from '@/utils/mensajes.js'
 
@@ -40,6 +41,7 @@ const respondido = ref(false)
 const opcionElegida = ref(null)
 const ultimaRespuestaCorrecta = ref(false)
 const respuestaTexto = ref('')
+const conErrata = ref(false) // acierto con alguna letra mal: se enseña cómo se escribe
 const mostrarModalSalir = ref(false)
 const mostrarModalFin = ref(false)
 const acertados = ref(0)
@@ -123,15 +125,6 @@ function puntuar(acierto) {
     enfocar(resultado)
 }
 
-function normalizarTexto(texto) {
-  return texto
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9\s]/g, '')
-    .replace(/\s+/g, ' ')
-}
 function responderTexto() {
     if (respondido.value) return // Enter + clic en el botón contarían dos veces
     if (!respuestaTexto.value.trim()) {
@@ -141,9 +134,9 @@ function responderTexto() {
     avisoRespuestaVacia.value = false
     detenerTemporizador()
     respondido.value = true
-    const respuestaLimpia = normalizarTexto(respuestaTexto.value)
-    const correctaLimpia = normalizarTexto(refranActual.value.opcion_correcta)
-    puntuar(respuestaLimpia === correctaLimpia)
+    const correccion = corregirRefran(respuestaTexto.value, refranActual.value)
+    conErrata.value = correccion === 'errata'
+    puntuar(correccion !== 'incorrecta')
 }
 
 function siguiente() {
@@ -166,6 +159,7 @@ function avanzar() {
     }
     indiceActual.value++
     respondido.value = false
+    conErrata.value = false
     opcionElegida.value = null
     ultimaRespuestaCorrecta.value = false
     respuestaTexto.value = ''
@@ -183,6 +177,7 @@ async function jugarOtraVez() {
     indiceActual.value = 0
     puntos.value = 0
     respondido.value = false
+    conErrata.value = false
     opcionElegida.value = null
     ultimaRespuestaCorrecta.value = false
     respuestaTexto.value = ''
@@ -317,7 +312,7 @@ function reanudarTemporizador() {
         </div>
 
         <div class="feedback correcto" v-if="respondido && ultimaRespuestaCorrecta" ref="resultado" tabindex="-1">
-          ✅ ¡Correcto!
+          ✅ ¡Correcto!<template v-if="conErrata"> Se escribe así: <strong>{{ refranActual.opcion_correcta }}</strong></template>
         </div>
         <div class="feedback incorrecto" v-else-if="respondido" ref="resultado" tabindex="-1">
           {{ tiempoAgotado ? '⏱ Se acabó el tiempo.' : '❌' }} La respuesta correcta era: <strong>{{ refranActual.opcion_correcta }}</strong>
