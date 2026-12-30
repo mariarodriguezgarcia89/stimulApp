@@ -66,10 +66,16 @@ const Usuario = sequelize.define('usuarios', {
     // Desde cuándo le deja ver sus resultados en la aplicación (null si no le deja). Es un permiso aparte
     cuidador_panel_desde: { type: DataTypes.DATE, allowNull: true },
 
+    // Correo del cuidador que le lleva la aplicación. Entonces la persona no tiene correo ni contraseña
+    gestor_email: { type: DataTypes.STRING, allowNull: true },
+    // Quién dio el permiso para guardar sus datos: 'persona' (está de acuerdo) o 'representante'
+    permiso_de: { type: DataTypes.STRING(20), allowNull: true },
+    anio_nacimiento: { type: DataTypes.SMALLINT, allowNull: true },
+
     // Correos que quiere recibir la propia persona
     recibe_informe: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
-    recibe_recordatorio: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    recibe_recordatorio: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true }
 
-});
+}, { indexes: [{ fields: ['gestor_email'], name: 'ix_usuarios_gestor_email' }] });
 
 module.exports = Usuario;

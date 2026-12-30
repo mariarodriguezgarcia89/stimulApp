@@ -1,10 +1,12 @@
-// Entrada del cuidador para ver resultados: con un enlace que le llega por correo o, si la ha creado, con su
+// Entrada del cuidador: con un enlace que le llega por correo o, si la ha creado, con su
 // contraseña. El enlace demuestra que el correo es suyo: por eso solo desde él se crea o se cambia. Lo que ve depende siempre del permiso que tenga cada persona en ese momento
 const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
 const { sequelize, Usuario, Partida, Juego, AccesoCuidador, Cuidador } = require('../models');
 const { nuevoSecreto, esSecreto, calcularHuella, leerCookie, guardarCookie, borrarCookie } = require('../utils/cookieSecreta');
 const { resumirResultados } = require('./panelCuidadorService');
+const { estaRegistrado, aceptacion } = require('./personasGestionadasService');
+const { fechaBorrado } = require('./bajaService');
 
 const COOKIE = 'stimulapp_cuidador';
 const MS_MINUTO = 60 * 1000;
@@ -27,6 +29,11 @@ const quePermiten = email => ({
     cuidador_panel_desde: { [Op.ne]: null }
 });
 
+// Personas cuyos resultados puede ver: las que le dejan y las que lleva él
+const quePuedeVer = email => ({ [Op.or]: [quePermiten(email), { gestor_email: email, activo: true }] });
+
+const nombreDe = persona => `${persona.nombre} ${persona.apellidos ?? ''}`.trim();
+
 async function crearAcceso(email, tipo, ms, ahora) {
     const valor = nuevoSecreto();
     await AccesoCuidador.create({ email, tipo, huella: calcularHuella(valor), expira_en: new Date(ahora.getTime() + ms) });
@@ -35,13 +42,23 @@ async function crearAcceso(email, tipo, ms, ahora) {
 
 const vigente = (tipo, valor, ahora) => ({ tipo, huella: calcularHuella(valor), expira_en: { [Op.gt]: ahora } });
 
-// Devuelve el token del enlace, o null si nadie le ha dado permiso o ha pedido demasiados
+const TIPOS_ENLACE = ['enlace', 'registro'];
+
+// Devuelve el token del enlace, o null si nadie le ha dado permiso ni se ha registrado, o si ha pedido demasiados
 async function crearEnlace(email, ahora = new Date()) {
-    if (!(await Usuario.count({ where: quePermiten(email) }))) return null;
+    const conoce = await Usuario.count({ where: quePermiten(email) })
+        || await Cuidador.count({ where: { email, privacidad_version: { [Op.ne]: null } } });
+    return conoce ? crearDeUnSoloUso(email, 'enlace', ahora) : null;
+}
+
+// Enlace que confirma el correo de un cuidador nuevo: queda registrado al usarlo, no al pedirlo
+const crearEnlaceRegistro = (email, ahora = new Date()) => crearDeUnSoloUso(email, 'registro', ahora);
+
+async function crearDeUnSoloUso(email, tipo, ahora) {
     const recientes = await AccesoCuidador.count({
-        where: { email, tipo: 'enlace', createdAt: { [Op.gt]: new Date(ahora.getTime() - MS_HORA) } }
+        where: { email, tipo: { [Op.in]: TIPOS_ENLACE }, createdAt: { [Op.gt]: new Date(ahora.getTime() - MS_HORA) } }
     });
-    return recientes >= MAX_POR_HORA ? null : crearAcceso(email, 'enlace', MINUTOS_ENLACE * MS_MINUTO, ahora);
+    return recientes >= MAX_POR_HORA ? null : crearAcceso(email, tipo, MINUTOS_ENLACE * MS_MINUTO, ahora);
 }
 
 async function iniciarSesion(req, res, email, ahora = new Date()) {
@@ -53,12 +70,16 @@ async function iniciarSesion(req, res, email, ahora = new Date()) {
 // Devuelve false si el enlace no existe, ha caducado o ya se usó
 async function entrarConEnlace(req, res, { token, password }, ahora = new Date()) {
     if (!esSecreto(token)) return false;
-    const enlace = await AccesoCuidador.findOne({ where: vigente('enlace', token, ahora) });
+    const enlace = await AccesoCuidador.findOne({ where: vigente({ [Op.in]: TIPOS_ENLACE }, token, ahora) });
     // Con dos peticiones a la vez, solo una llega a borrarlo
     if (!enlace || !(await AccesoCuidador.destroy({ where: { id_acceso: enlace.id_acceso } }))) return false;
 
+    const datos = {
+        ...(enlace.tipo === 'registro' && aceptacion()),
+        ...(password !== undefined && { password_hash: await bcrypt.hash(password, 10) })
+    };
+    if (Object.keys(datos).length) await Cuidador.upsert({ email: enlace.email, ...datos });
     if (password !== undefined) {
-        await Cuidador.upsert({ email: enlace.email, password_hash: await bcrypt.hash(password, 10) });
         // Si la cambia porque alguien más la sabía, esa persona también queda fuera
         await AccesoCuidador.destroy({ where: { email: enlace.email, tipo: 'sesion' } });
     }
@@ -69,7 +90,7 @@ async function entrarConEnlace(req, res, { token, password }, ahora = new Date()
 // Devuelve false si el correo o la contraseña no son correctos
 async function entrarConPassword(req, res, { email, password }, ahora = new Date()) {
     const cuidador = await Cuidador.findOne({ where: { email } });
-    if (!cuidador || !(await bcrypt.compare(password, cuidador.password_hash))) return false;
+    if (!cuidador?.password_hash || !(await bcrypt.compare(password, cuidador.password_hash))) return false;
     await iniciarSesion(req, res, email, ahora);
     return true;
 }
@@ -91,41 +112,51 @@ async function salir(req, res) {
     borrarCookie(res, COOKIE);
 }
 
-// Personas a las que cuida y cuándo jugó cada una por última vez (null si aún no ha jugado)
+// A quien solo mira los resultados de una persona se le enseñan directamente, sin pasar por la lista
+const necesitaLista = (registrado, personas) => registrado || personas.length > 1 || personas.some(p => p.gestor_email);
+
+// Personas a las que cuida y cuándo jugó cada una por última vez (null si aún no ha jugado). Las que
+// lleva él siguen en la lista hasta que se borran de verdad, para que pueda recuperarlas
 async function personasDe(email) {
+    const registrado = await estaRegistrado(email);
     const personas = await Usuario.findAll({
-        where: quePermiten(email),
-        attributes: ['id_usuario', 'nombre', 'apellidos'],
+        where: { [Op.or]: [quePermiten(email), { gestor_email: email }] },
+        attributes: ['id_usuario', 'nombre', 'apellidos', 'gestor_email', 'anio_nacimiento', 'activo', 'fecha_baja'],
         order: [['nombre', 'ASC'], ['apellidos', 'ASC']],
         raw: true
     });
-    if (!personas.length) return [];
-
-    const ultimas = await Partida.findAll({
+    const ultimas = !personas.length ? [] : await Partida.findAll({
         where: { usuario_id: personas.map(p => p.id_usuario) },
         attributes: ['usuario_id', [sequelize.fn('MAX', sequelize.col('fecha')), 'ultima']],
         group: ['usuario_id'],
         raw: true
     });
     const ultimaDe = new Map(ultimas.map(u => [u.usuario_id, u.ultima]));
-    return personas.map(p => ({
-        id: p.id_usuario,
-        nombre: `${p.nombre} ${p.apellidos}`,
-        ultima_partida: ultimaDe.get(p.id_usuario) ?? null
-    }));
+    return {
+        registrado,
+        con_lista: necesitaLista(registrado, personas),
+        personas: personas.map(p => ({
+            id: p.id_usuario,
+            nombre: nombreDe(p),
+            ultima_partida: ultimaDe.get(p.id_usuario) ?? null,
+            gestionada: Boolean(p.gestor_email),
+            ...(p.gestor_email && { anio: p.anio_nacimiento, borrado_el: p.activo ? null : fechaBorrado(p.fecha_baja) })
+        }))
+    };
 }
 
 // Resultados de una de esas personas, o null si no le deja verlos
 async function resultadosDe(email, id) {
     const permitidas = await Usuario.findAll({
-        where: quePermiten(email),
-        attributes: ['id_usuario', 'nombre', 'apellidos'],
+        where: quePuedeVer(email),
+        attributes: ['id_usuario', 'nombre', 'apellidos', 'gestor_email'],
         raw: true
     });
     const persona = permitidas.find(p => p.id_usuario === id);
     if (!persona) return null;
 
-    const [juegos, partidas] = await Promise.all([
+    const [registrado, juegos, partidas] = await Promise.all([
+        estaRegistrado(email),
         Juego.findAll({ where: { activo: true }, attributes: ['id_juego', 'nombre'], order: [['id_juego', 'ASC']], raw: true }),
         Partida.findAll({
             where: { usuario_id: id },
@@ -135,19 +166,25 @@ async function resultadosDe(email, id) {
         })
     ]);
     return {
-        nombre: `${persona.nombre} ${persona.apellidos}`,
-        cuida_a_varias: permitidas.length > 1,
+        nombre: nombreDe(persona),
+        con_lista: necesitaLista(registrado, permitidas),
         ...resumirResultados(juegos, partidas)
     };
 }
 
-// Limpieza diaria: lo caducado (los enlaces cuentan una hora para el límite) y lo de quien ya no cuida a nadie
+const emailFueraDe = consulta => ({ email: { [Op.notIn]: sequelize.literal(`(${consulta})`) } });
+
+// Limpieza diaria: lo caducado (los enlaces cuentan una hora para el límite) y lo de quien ya no cuida a nadie.
+// Quien se registra pero aún no ha añadido a nadie se conserva mientras tenga una sesión
 async function borrarAccesosSinUso(ahora = new Date()) {
-    const sinPersonas = { email: { [Op.notIn]: sequelize.literal('(SELECT email_cuidador FROM usuarios WHERE email_cuidador IS NOT NULL)') } };
-    await Cuidador.destroy({ where: sinPersonas });
+    const sinPersonas = emailFueraDe(`SELECT email_cuidador FROM usuarios WHERE email_cuidador IS NOT NULL
+        UNION SELECT gestor_email FROM usuarios WHERE gestor_email IS NOT NULL`);
+    const sinRegistrar = emailFueraDe('SELECT email FROM cuidadores WHERE privacidad_version IS NOT NULL');
     await AccesoCuidador.destroy({
-        where: { [Op.or]: [{ expira_en: { [Op.lte]: new Date(ahora.getTime() - MS_HORA) } }, sinPersonas] }
+        where: { [Op.or]: [{ expira_en: { [Op.lte]: new Date(ahora.getTime() - MS_HORA) } },
+            { tipo: { [Op.ne]: 'registro' }, [Op.and]: [sinPersonas, sinRegistrar] }] }
     });
+    await Cuidador.destroy({ where: { [Op.and]: [sinPersonas, emailFueraDe('SELECT email FROM accesos_cuidador')] } });
 }
 
-module.exports = { crearEnlace, iniciarSesion, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe, resultadosDe, borrarAccesosSinUso };
+module.exports = { crearEnlace, crearEnlaceRegistro, iniciarSesion, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe, resultadosDe, borrarAccesosSinUso };

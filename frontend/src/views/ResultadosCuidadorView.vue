@@ -83,7 +83,7 @@ const opciones = computed(() => ({
   <main class="panel">
     <template v-if="datos">
       <header>
-        <p v-if="datos.cuida_a_varias" class="volver"><RouterLink to="/cuidador/personas">← Personas a las que cuida</RouterLink></p>
+        <p v-if="datos.con_lista" class="volver"><RouterLink to="/cuidador/personas">← Personas a las que cuida</RouterLink></p>
         <h1>{{ datos.nombre }}</h1>
         <p>{{ datos.ultima_partida ? `Jugó por última vez ${haceCuanto(datos.ultima_partida)}.` : 'Todavía no ha jugado.' }}</p>
       </header>

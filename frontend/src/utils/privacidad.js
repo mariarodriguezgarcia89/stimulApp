@@ -1,6 +1,6 @@
 // Datos de la política de privacidad. Al cambiar el texto hay que cambiar también la versión,
 // aquí y en backend/config/privacidad.js: todas las personas tendrán que aceptarla de nuevo
-export const VERSION_PRIVACIDAD = '2026-12-31'
+export const VERSION_PRIVACIDAD = '2027-01-01'
 
 // PENDIENTE antes de publicar: rellenar los datos y revisar el texto con un profesional.
 // Mientras sea un borrador, la página lo avisa

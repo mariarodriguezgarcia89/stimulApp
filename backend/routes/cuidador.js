@@ -1,15 +1,18 @@
-// Rutas del cuidador. No tiene que registrarse: acepta los correos o se da de baja con el enlace firmado que
+// Rutas del cuidador. Para ver resultados no tiene que registrarse: acepta los correos o se da de baja con el enlace firmado que
 // llevan. Ese enlace no caduca, así que solo abre los resultados la primera vez, al aceptar. Después
 // pide otro, de un solo uso, o entra con su contraseña si la ha creado.
+// Si se registra, puede además añadir a personas sin correo ni contraseña y llevarles la aplicación.
 // El enlace solo abre la página: aceptar exige pulsar un botón, para que no lo haga
 // por su cuenta un antivirus o un filtro de correo que visite los enlaces
 const express = require('express');
 const router = express.Router();
-const { limiteCuidador, limiteLogin } = require('../middleware/limitesPeticiones');
+const { limiteCuidador, limiteLogin, limiteRegistro } = require('../middleware/limitesPeticiones');
 const { buscarPorToken, estadoCuidador, cuidadorPuedeVer, responderCuidador } = require('../services/cuidadorService');
-const { crearEnlace, iniciarSesion, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe, resultadosDe } = require('../services/accesoCuidadorService');
-const { enviarEnlaceCuidador } = require('../services/emailService');
-const { validarEmail, validarLogin, validarPassword } = require('../validaciones/usuario');
+const { crearEnlace, crearEnlaceRegistro, iniciarSesion, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe, resultadosDe } = require('../services/accesoCuidadorService');
+const gestion = require('../services/personasGestionadasService');
+const { reunirDatos, paginaDatos } = require('../services/misDatosService');
+const { enviarEnlaceCuidador, enviarRegistroCuidador } = require('../services/emailService');
+const { validarEmail, validarLogin, validarPassword, validarPersona, validarPrivacidad } = require('../validaciones/usuario');
 
 const conErrores = accion => async (req, res) => {
     try {
@@ -33,6 +36,13 @@ const conSesion = accion => conErrores(async (req, res) => {
     if (!email) return res.status(401).json({ error: 'Por favor, entre de nuevo.' });
     res.set('Cache-Control', 'no-store');
     await accion(req, res, email);
+});
+
+// Una persona a la que lleva la aplicación
+const conGestionada = accion => conSesion(async (req, res, email) => {
+    const persona = await gestion.buscarGestionada(email, Number(req.params.id));
+    if (!persona) return res.status(404).json({ error: 'No se ha encontrado a esa persona.' });
+    await accion(req, res, persona);
 });
 
 // POST /cuidador/consultar — de quién es el enlace y qué ha respondido hasta ahora
@@ -66,6 +76,22 @@ router.post('/acceso', limiteCuidador, conErrores(async (req, res) => {
     if (token) {
         enviarEnlaceCuidador({ email, token })
             .catch(err => console.error('Error al enviar el enlace al cuidador:', err.message));
+    }
+}));
+
+// POST /cuidador/registro — envía el enlace que confirma el correo de un cuidador nuevo
+router.post('/registro', limiteRegistro, conErrores(async (req, res) => {
+    const email = validarEmail(req.body?.email);
+    if (!email) return res.status(400).json({ error: 'El formato del correo electrónico no es válido.' });
+    const error = validarPrivacidad(req.body.privacidad_version);
+    if (error) return res.status(400).json({ error });
+    const token = await crearEnlaceRegistro(email);
+
+    // La misma respuesta aunque ya esté registrado o haya pedido demasiados
+    res.json({ mensaje: 'Le hemos enviado un correo para terminar el registro.' });
+    if (token) {
+        enviarRegistroCuidador({ email, token })
+            .catch(err => console.error('Error al enviar el registro del cuidador:', err.message));
     }
 }));
 
@@ -107,6 +133,46 @@ router.get('/personas/:id', conSesion(async (req, res, email) => {
     const resultados = await resultadosDe(email, Number(req.params.id));
     if (!resultados) return res.status(404).json({ error: 'Esta persona no comparte sus resultados con usted.' });
     res.json(resultados);
+}));
+
+// POST /cuidador/personas — añade a una persona sin correo ni contraseña. Si aún no se había
+// registrado (solo miraba resultados), acepta aquí la política de privacidad
+router.post('/personas', limiteCuidador, conSesion(async (req, res, email) => {
+    const { error, datos } = validarPersona(req.body, { nueva: true });
+    if (error) return res.status(400).json({ error });
+    if (!(await gestion.estaRegistrado(email))) {
+        const errorPrivacidad = validarPrivacidad(req.body.privacidad_version);
+        if (errorPrivacidad) return res.status(400).json({ error: errorPrivacidad });
+        await gestion.registrarCuidador(email);
+    }
+    const id = await gestion.anadirPersona(email, datos);
+    if (!id) return res.status(400).json({ error: `Puede añadir a ${gestion.MAX_PERSONAS} personas como máximo.` });
+    res.status(201).json({ id });
+}));
+
+// PUT /cuidador/personas/:id — cambia sus datos
+router.put('/personas/:id', conGestionada(async (req, res, persona) => {
+    const { error, datos } = validarPersona(req.body, { nueva: false });
+    if (error) return res.status(400).json({ error });
+    await gestion.cambiarPersona(persona, datos);
+    res.sendStatus(204);
+}));
+
+// GET /cuidador/personas/:id/datos — descarga todo lo que se guarda de ella
+router.get('/personas/:id/datos', conGestionada(async (req, res, persona) => {
+    res.attachment('datos-stimulapp.html');
+    res.send(paginaDatos(await reunirDatos(persona.id_usuario)));
+}));
+
+// DELETE /cuidador/personas/:id — la borra. Se puede recuperar durante 30 días
+router.delete('/personas/:id', conGestionada(async (req, res, persona) => {
+    res.json({ fecha_borrado: await gestion.borrarPersona(persona) });
+}));
+
+// POST /cuidador/personas/:id/recuperar — deshace el borrado dentro del plazo
+router.post('/personas/:id/recuperar', conGestionada(async (req, res, persona) => {
+    await gestion.recuperarPersona(persona);
+    res.sendStatus(204);
 }));
 
 // POST /cuidador/salir — cierra la sesión en este dispositivo

@@ -21,6 +21,7 @@ async function reunirDatos(id) {
             apellidos: usuario.apellidos,
             email: usuario.email,
             fecha_nacimiento: usuario.fecha_nacimiento ? new Date(usuario.fecha_nacimiento).toISOString().slice(0, 10) : null,
+            anio_nacimiento: usuario.anio_nacimiento,
             foto_perfil: usuario.foto_perfil,
             cuenta_creada: usuario.createdAt
         },
@@ -39,6 +40,12 @@ async function reunirDatos(id) {
             rechazado_por_el_cuidador: usuario.cuidador_rechazado_en,
             puede_ver_los_resultados_desde: usuario.cuidador_panel_desde
         },
+        // Solo si un cuidador le lleva la aplicación
+        gestion: usuario.gestor_email ? {
+            email: usuario.gestor_email,
+            permiso: usuario.permiso_de === 'representante' ? 'Lo dio su representante' : 'La persona está de acuerdo',
+            permiso_dado: usuario.privacidad_aceptada_en
+        } : null,
         // Dispositivos en los que mantiene la sesión iniciada
         sesiones_recordadas: sesiones.map(s => ({ desde: s.createdAt, ultimo_uso: s.updatedAt })),
         estadisticas: estadisticas.map(e => ({
@@ -79,7 +86,7 @@ ${filas.map(fila => `<tr>${fila.map((celda, i) => `<td data-columna="${columnas[
 }
 
 // Página suelta, sin nada externo: se abre sin conexión y se puede imprimir
-function paginaDatos({ fecha_descarga, perfil, consentimientos, cuidador, sesiones_recordadas, estadisticas, partidas }) {
+function paginaDatos({ fecha_descarga, perfil, consentimientos, cuidador, gestion, sesiones_recordadas, estadisticas, partidas }) {
     return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -117,11 +124,19 @@ ${ficha([
         ['Nombre', perfil.nombre],
         ['Apellidos', perfil.apellidos],
         ['Correo electrónico', perfil.email],
-        ['Fecha de nacimiento', dia(perfil.fecha_nacimiento)],
+        gestion ? ['Año de nacimiento', perfil.anio_nacimiento] : ['Fecha de nacimiento', dia(perfil.fecha_nacimiento)],
         ['Foto de perfil', perfil.foto_perfil],
         ['Cuenta creada', dia(perfil.cuenta_creada)]
     ])}
 </section>
+${gestion ? `<section>
+<h2>Quién lleva tu aplicación</h2>
+${ficha([
+        ['Correo electrónico', gestion.email],
+        ['Permiso para guardar tus datos', gestion.permiso],
+        ['Desde', dia(gestion.permiso_dado)]
+    ])}
+</section>` : ''}
 <section>
 <h2>Tu cuidador</h2>
 ${ficha([

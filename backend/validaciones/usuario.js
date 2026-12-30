@@ -55,6 +55,19 @@ function validarCuidador(body) {
     return { datos: { nombre, email, autoriza: body?.autoriza === true, permitePanel } };
 }
 
+// Persona que añade su cuidador. Con `nueva`, exige decir quién da el permiso para guardar sus datos
+function validarPersona(body, { nueva }) {
+    const nombre = limpiar(body?.nombre);
+    if (!nombre) return { error: 'Escriba el nombre de la persona.' };
+    if (nombre.length > MAX_TEXTO) return { error: `El nombre no puede superar los ${MAX_TEXTO} caracteres.` };
+    const anio = body.anio ?? null;
+    if (anio !== null && !(Number.isInteger(anio) && anio >= 1900 && anio <= new Date().getFullYear()))
+        return { error: 'El año de nacimiento no es correcto. Escriba las cuatro cifras, por ejemplo 1944.' };
+    if (nueva && !['persona', 'representante'].includes(body.permiso_de))
+        return { error: 'Indique quién da el permiso para guardar sus resultados.' };
+    return { datos: { nombre, anio, permisoDe: body.permiso_de } };
+}
+
 // Devuelve { error } o { datos } con los campos ya limpios y normalizados
 function validarRegistro(body) {
     const b = body ?? {};
@@ -102,4 +115,4 @@ function validarLogin(body) {
     return { datos: { email, password } };
 }
 
-module.exports = { validarPrivacidad, validarCuidador, validarRegistro, validarLogin, validarEmail, validarPassword, fechaNacimientoValida };
+module.exports = { validarPersona, validarPrivacidad, validarCuidador, validarRegistro, validarLogin, validarEmail, validarPassword, fechaNacimientoValida };
