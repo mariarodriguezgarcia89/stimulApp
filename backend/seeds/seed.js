@@ -5,7 +5,7 @@ const bcryptjs = require('bcryptjs');
 
 async function seed() {
     try {
-        // Datos de los tres juegos de la aplicación
+        // Catálogo de juegos. El orden importa: la aplicación usa los ids 1 a 4
         const juegosData = [
             {
                 nombre: 'Acaba el refrán',
@@ -23,6 +23,12 @@ async function seed() {
                 nombre: 'Memory',
                 descripcion: 'Encuentra todas las parejas de cartas y pon a prueba tu memoria visual',
                 categoria_cognitiva: 'Memoria visual / espacial',
+                activo: true
+            },
+            {
+                nombre: 'La compra',
+                descripcion: 'Paga con monedas y billetes y ejercita el cálculo del día a día',
+                categoria_cognitiva: 'Cálculo / funciones ejecutivas',
                 activo: true
             },
         ];

@@ -13,6 +13,7 @@ import MenuView from '@/views/MenuView.vue'
 import RefranView from '@/views/RefranView.vue'
 import MemoryView from '@/views/MemoryView.vue'
 import IntrusoView from '@/views/IntrusoView.vue'
+import CompraView from '@/views/CompraView.vue'
 import EstadisticasView from '@/views/EstadisticasView.vue'
 import SesionCompletadaView from '@/views/SesionCompletadaView.vue'
 import NoEncontradaView from '@/views/NoEncontradaView.vue'
@@ -116,6 +117,13 @@ const router = createRouter({
       path: '/juego/intruso',
       name: 'Intruso',
       component: IntrusoView,
+      meta: { requiresAuth: true, cabecera: true },
+      beforeEnter: exigirDificultad
+    },
+    {
+      path: '/juego/compra',
+      name: 'Compra',
+      component: CompraView,
       meta: { requiresAuth: true, cabecera: true },
       beforeEnter: exigirDificultad
     },

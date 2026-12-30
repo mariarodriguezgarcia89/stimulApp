@@ -99,6 +99,25 @@ export const instruccionesIntrusoDificil = [
   '🏁 La partida acaba después de 3 rondas.'
 ]
 
+export const instruccionesCompraFacil = [
+  '🛒 Verás un producto con su precio.',
+  '👆 Toca las monedas y los billetes de tu monedero para ponerlos en el mostrador.',
+  '↩️ Si te equivocas, toca una pieza del mostrador para quitarla.',
+  '💶 Cuando tengas el dinero justo, pulsa «Pagar».',
+  '✅ Si aciertas a la primera, ganas 10 puntos. Si no, puedes corregirlo una vez.',
+  '🏁 La partida acaba después de 5 compras.'
+]
+
+export const instruccionesCompraDificil = [
+  '🛒 Verás un producto con su precio. Ahora los precios llevan céntimos.',
+  '👆 Toca las monedas y los billetes de tu monedero para ponerlos en el mostrador. Tendrás que sumar de cabeza.',
+  '💶 Cuando tengas el dinero justo, pulsa «Pagar».',
+  '🤝 A veces te pagan a ti: calcula cuánto sobra y pulsa «Dar el cambio».',
+  '✅ Si aciertas a la primera, ganas 10 puntos. Si no, puedes corregirlo una vez.',
+  '⏱ Tienes un minuto para cada compra.',
+  '🏁 La partida acaba después de 5 compras.'
+]
+
 export const mensajesTendencia = {
   titulos: {
     cargando: 'Calculando tu tendencia...',
@@ -141,7 +160,7 @@ export const mensajesGrafico = {
 
 export const mensajesComparar = {
   titulo: 'Comparar mis juegos',
-  subtitulo: 'Aquí puedes ver cómo te va en cada uno de los tres juegos.',
+  subtitulo: 'Aquí puedes ver cómo te va en cada juego.',
   todosBien: 'Vas bien en todos tus juegos',
   todosBienConDatos: 'Vas bien en los juegos que ya podemos comparar',
   iconos: { mejor: '🏆', estable: '➖', peor: '📉' },
@@ -177,6 +196,15 @@ export const elementosTableroMemory = (dificultad) => [
   { icono: '✅', nombre: 'Aciertos', descripcion: 'Cuántas parejas has encontrado.' },
   { icono: '⭐', nombre: 'Puntos', descripcion: 'Los puntos que llevas. Ganas 10 por cada pareja, pierdes 3 por fallo.' },
   { icono: '❌', nombre: 'Fallos', descripcion: 'Veces que has volteado dos cartas que no formaban pareja.' },
+  ...(dificultad === 'dificil' ? [elementoTiempo] : []),
+  elementoSalir,
+  elementoAyuda
+]
+
+export const elementosTableroCompra = (dificultad) => [
+  { icono: '🛒', nombre: 'Compra', descripcion: 'Indica en qué compra vas de las 5 en total.' },
+  { icono: '⭐', nombre: 'Puntos', descripcion: 'Los puntos que llevas acumulados. Ganas 10 por cada acierto a la primera.' },
+  { icono: '✅', nombre: 'Aciertos', descripcion: 'Cuántas compras has resuelto a la primera.' },
   ...(dificultad === 'dificil' ? [elementoTiempo] : []),
   elementoSalir,
   elementoAyuda

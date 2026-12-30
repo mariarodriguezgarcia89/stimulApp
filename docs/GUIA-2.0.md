@@ -103,7 +103,8 @@ Marca `[x]` al completar cada tarea.
 - [x] Memory: 12 temas con dibujos de OpenMoji, sin repetir hasta que han salido todos (`frontend/src/utils/temasMemory.js`)
 - [ ] Assets en SVG
 - [ ] Nuevos juegos
-- [x] Sonidos suaves al acertar y al fallar en los tres juegos, con un botón para quitarlos (`frontend/src/composables/useSonidos.js`)
+- [x] Sonidos suaves al acertar y al fallar en los juegos, con un botón para quitarlos (`frontend/src/composables/useSonidos.js`)
+- [x] Juego nuevo, La compra: pagar justo y dar el cambio (`frontend/src/views/CompraView.vue` y `frontend/src/utils/compra.js`). En una base de datos que ya existe, el juego se añade con `npm run db:migrar`
 - [ ] Dificultad adaptativa según el desempeño
 - [ ] Revisar el umbral de alerta con profesionales
 

@@ -26,13 +26,15 @@ const TEMPLATE_USUARIO = fs.readFileSync(
 const INFO_JUEGOS = {
     1: { nombre: 'Acaba el Refrán',      area: 'Lenguaje · Memoria semántica',       areaCognitiva: 'Memoria semántica' },
     2: { nombre: 'Encuentra el Intruso',  area: 'Atención · Funciones ejecutivas',    areaCognitiva: 'Atención selectiva' },
-    3: { nombre: 'Memory',               area: 'Memoria visual · Atención espacial',  areaCognitiva: 'Memoria visual' }
+    3: { nombre: 'Memory',               area: 'Memoria visual · Atención espacial',  areaCognitiva: 'Memoria visual' },
+    4: { nombre: 'La compra',            area: 'Cálculo · Funciones ejecutivas',     areaCognitiva: 'Cálculo' }
 };
 
 const COLORES_JUEGO = {
     1: '#7B2D3E',
     2: '#3A6B4A',
-    3: '#1A4A6B'
+    3: '#1A4A6B',
+    4: '#8A5A12'
 };
 
 // Cómo se muestra cada nivel de rendimiento: clase CSS y color, etiqueta para el cuidador,
@@ -385,6 +387,10 @@ const AREA_JUEGO = {
     3: {
         tareas: 'memoria visual y atención espacial',
         observar: 'le cuesta orientarse o recordar dónde están los objetos'
+    },
+    4: {
+        tareas: 'cálculo y manejo del dinero',
+        observar: 'le cuesta contar el dinero, comprobar el cambio o hacer la compra'
     }
 };
 
@@ -456,6 +462,18 @@ function obtenerConsejoUsuario(juegoId, nivel) {
                 "Mira una foto familiar y describe el color de la ropa de todos.",
                 "Trata de visualizar mentalmente el plato de comida de ayer.",
                 "Juega a esconder un objeto en la sala y recuérdalo tras 2 minutos."
+            ]
+        },
+        4: { // La compra
+            bajas: [
+                "Suma de cabeza lo que cuestan dos o tres productos antes de pagar.",
+                "Comprueba el cambio con calma cuando te lo den.",
+                "Repasa un tique de la compra y busca lo más caro y lo más barato."
+            ],
+            muyBajas: [
+                "Separa las monedas de tu monedero por su valor.",
+                "Cuenta de 5 en 5 hasta 50, y luego de 10 en 10 hasta 100.",
+                "Junta 2 euros con monedas de distintas maneras."
             ]
         }
     };
