@@ -32,10 +32,13 @@ The design draws on my background in Psychology and Clinical Gerontology: access
 
 | 📖 Acaba el refrán | 🃏 Memory | 🔍 Encuentra el intruso |
 |:---:|:---:|:---:|
-| <img src="docs/capturas/refran.webp" width="230" alt="Refrán a medias con tres finales para elegir"> | <img src="docs/capturas/memory.webp" width="230" alt="Ocho cartas de instrumentos musicales"> | <img src="docs/capturas/intruso.webp" width="230" alt="Cuatro dibujos, uno de ellos fuera de lugar"> |
+| <img src="docs/capturas/refran.webp" width="230" alt="Refrán a medias con tres finales para elegir"> | <img src="docs/capturas/memory.webp" width="230" alt="Ocho cartas de animales del mar"> | <img src="docs/capturas/intruso.webp" width="230" alt="Cuatro dibujos, uno de ellos fuera de lugar"> |
 | Lenguaje y memoria semántica | Memoria visual | Atención y funciones ejecutivas |
 
-Y los dos más nuevos: 🛒 **La compra**, pagar justo y dar el cambio con monedas y billetes, y 📝 **Paso a paso**, ordenar los pasos de una tarea cotidiana.
+| 🛒 La compra | 📝 Paso a paso |
+|:---:|:---:|
+| <img src="docs/capturas/compra.webp" width="230" alt="Un cruasán de 2,50 € y el monedero para pagarlo"> | <img src="docs/capturas/pasos.webp" width="230" alt="Los cuatro pasos para plantar una semilla, desordenados"> |
+| Cálculo y funciones ejecutivas | Planificación y funciones ejecutivas |
 
 **La sesión de hoy** encadena tres juegos, que van cambiando cada día, y recuerda por dónde ibas:
 
@@ -63,6 +66,7 @@ Y los dos más nuevos: 🛒 **La compra**, pagar justo y dar el cambio con moned
 - **Juegos accesibles** con teclado y lector de pantalla.
 - **Botón «Escuchar»**, que lee en alto los refranes, las explicaciones y las instrucciones.
 - **Sonidos suaves** al acertar y al fallar, que se pueden quitar.
+- **Entrada para cuidadores**: ven cómo le va a la persona, con su permiso, y pueden llevarle la aplicación si ella no puede.
 - **Privacidad de verdad**: consentimientos, permiso del cuidador, descarga de los datos y borrado real de la cuenta a los 30 días.
 - **Informes sin terceros**: abrirlos no pide nada a Google ni a otros servidores.
 - **Mantener la sesión iniciada**, para no escribir la contraseña cada vez.
@@ -120,7 +124,7 @@ La **sesión de hoy** encadena tres de los cinco juegos, una partida de cada uno
 ### ♿ Accesibilidad
 - **Modo oscuro** para reducir la fatiga visual.
 - **Ajuste de tamaño de texto** para usuarios con dificultades visuales.
-- **Juegos con teclado**: los tres se juegan sin ratón, y las ventanas mantienen el foco dentro y lo devuelven al cerrarse.
+- **Juegos con teclado**: los cinco se juegan sin ratón, y las ventanas mantienen el foco dentro y lo devuelven al cerrarse.
 - **Lector de pantalla**: se leen las cartas, las imágenes, los resultados y el aviso de que quedan 10 segundos.
 - **Botón «Escuchar»**: usa solo las voces instaladas en el dispositivo, sin enviar los textos fuera. Si no hay ninguna en español, no aparece.
 - **Aciertos y fallos con un signo**, no solo con el color, y sin animaciones para quien las tenga reducidas en su dispositivo.
@@ -193,6 +197,8 @@ Todos los detalles están en la [memoria del TFC](docs/).
 
 ![Arquitectura de StimulApp](docs/arquitectura.png)
 
+> El diagrama y la documentación de `docs/` son los de la entrega del TFC. La base de datos actual está en `backend/migrations/`.
+
 En la carpeta [`docs/`](docs/) están también el diagrama entidad-relación, el diagrama UML, el mapa de navegación, ejemplos de los informes PDF y la memoria completa del TFC.
 
 ---
@@ -207,11 +213,11 @@ StimulApp/
 │   ├── middleware/      # Verificación del token JWT en rutas protegidas
 │   ├── migrations/      # Migraciones: crean y cambian las tablas de la base de datos
 │   ├── models/          # Modelos de datos: Usuario, Juego, Partida, Estadística, etc.
-│   ├── public/          # Archivos generados por la app (informes HTML)
 │   ├── routes/          # Endpoints de la API REST organizados por entidad
 │   ├── seeds/           # Script para poblar la base de datos con datos de ejemplo
 │   ├── services/        # Lógica de negocio: generación de informes y envío de correos
 │   ├── templates/       # Plantilla HTML base para los informes mensuales
+│   ├── storage/         # Informes generados, fuera de la carpeta pública y del repositorio
 │   ├── tests/           # Tests de la API (npm test)
 │   ├── .env.example     # Plantilla de configuración (ver sección de configuración)
 │   ├── app.js           # La aplicación Express: middlewares y rutas (la usan los tests)

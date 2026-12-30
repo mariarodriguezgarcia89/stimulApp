@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "author": "María Rodríguez García",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
