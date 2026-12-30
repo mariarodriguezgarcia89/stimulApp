@@ -1,14 +1,14 @@
 // Tests del correo de aviso al cuidador. No envían nada: sustituyen el transporter
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { transporter, enviarCorreoAlCuidador } = require('../services/emailService');
+const { transporter, enviarCorreoAlCuidador, notaBajaCuidador } = require('../services/emailService');
 
 async function correo(cambios = {}) {
     let enviado;
     transporter.sendMail = async opciones => { enviado = opciones; return { response: 'simulado' }; };
     await enviarCorreoAlCuidador({
         emailCuidador: 'ana@example.com', nombreCuidador: 'Ana', nombreUsuario: 'Carmen',
-        nombreJuego: 'Memory', nivel: 'fácil', mediaUltimas: 15, mediaHabitual: 40, token: '7.firma', ...cambios
+        nombreJuego: 'Memory', nivel: 'Normal', mediaUltimas: 15, mediaHabitual: 40, nota: notaBajaCuidador('7.firma'), ...cambios
     });
     return enviado;
 }

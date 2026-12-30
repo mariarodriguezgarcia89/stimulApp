@@ -14,7 +14,7 @@ const aceptacion = () => ({ privacidad_version: VERSION_PRIVACIDAD, privacidad_a
 const registrarCuidador = email => Cuidador.upsert({ email, ...aceptacion() });
 
 // Devuelve el id, o null si ya ha llegado al máximo
-async function anadirPersona(email, { nombre, anio, permisoDe }) {
+async function anadirPersona(email, { nombre, anio, permisoDe, recibeCorreos }) {
     if (await Usuario.count({ where: { gestor_email: email } }) >= MAX_PERSONAS) return null;
     const persona = await Usuario.create({
         nombre,
@@ -24,8 +24,8 @@ async function anadirPersona(email, { nombre, anio, permisoDe }) {
         permiso_de: permisoDe,
         // La acepta el cuidador por ella
         ...aceptacion(),
-        // Sin correo no hay a dónde enviarlos
-        recibe_informe: false,
+        // El informe y los avisos llegan al cuidador. El recordatorio es para la persona, que no tiene correo
+        recibe_informe: recibeCorreos,
         recibe_recordatorio: false
     });
     return persona.id_usuario;
@@ -35,7 +35,8 @@ async function anadirPersona(email, { nombre, anio, permisoDe }) {
 const buscarGestionada = (email, id) =>
     Number.isInteger(id) ? Usuario.findOne({ where: { id_usuario: id, gestor_email: email } }) : null;
 
-const cambiarPersona = (persona, { nombre, anio }) => persona.update({ nombre, anio_nacimiento: anio });
+const cambiarPersona = (persona, { nombre, anio, recibeCorreos }) =>
+    persona.update({ nombre, anio_nacimiento: anio, recibe_informe: recibeCorreos });
 
 // Ha cambiado la política de privacidad: la acepta el cuidador, por él y por la persona
 async function aceptarPolitica(persona) {

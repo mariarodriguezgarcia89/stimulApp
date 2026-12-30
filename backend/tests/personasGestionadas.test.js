@@ -20,7 +20,7 @@ const pedir = (metodo, ruta, cuerpo, cookie = '') =>
 after(() => sequelize.close());
 
 const ANA = 'ana@ejemplo.com';
-const CARMEN = { nombre: ' Carmen ', anio: 1944, permiso_de: 'persona' };
+const CARMEN = { nombre: ' Carmen ', anio: 1944, permiso_de: 'persona', recibe_correos: true };
 let usuarios, cuidadores, accesos, correos;
 
 const cumple = (fila, where) => {
@@ -118,7 +118,7 @@ test('una vez registrado puede pedir el enlace para entrar, y como mucho tres co
 test('añade a una persona sin correo ni contraseña, con el permiso apuntado', async () => {
     const cookie = await entrarComo();
     const anadir = datos => pedir('post', '/cuidador/personas', { ...CARMEN, ...datos }, cookie);
-    for (const malo of [{ nombre: ' ' }, { nombre: 'a'.repeat(101) }, { anio: 1850 }, { anio: '1944' }, { anio: 2999 }, { permiso_de: undefined }, { permiso_de: 'yo' }])
+    for (const malo of [{ nombre: ' ' }, { nombre: 'a'.repeat(101) }, { anio: 1850 }, { anio: '1944' }, { anio: 2999 }, { permiso_de: undefined }, { permiso_de: 'yo' }, { recibe_correos: undefined }, { recibe_correos: 'no' }])
         assert.equal((await anadir(malo)).status, 400, JSON.stringify(malo));
     assert.equal(usuarios.length, 0);
 
@@ -127,9 +127,9 @@ test('añade a una persona sin correo ni contraseña, con el permiso apuntado', 
     const [{ update, createdAt, privacidad_aceptada_en, ...carmen }] = usuarios;
     assert.deepEqual(carmen, {
         id_usuario: carmen.id_usuario, activo: true, nombre: 'Carmen', apellidos: '', anio_nacimiento: 1944, gestor_email: ANA, permiso_de: 'persona',
-        privacidad_version: VERSION_PRIVACIDAD, recibe_informe: false, recibe_recordatorio: false
+        privacidad_version: VERSION_PRIVACIDAD, recibe_informe: true, recibe_recordatorio: false
     });
-    assert.deepEqual((await lista(cookie)).personas, [{ id: carmen.id_usuario, nombre: 'Carmen', ultima_partida: null, gestionada: true, anio: 1944, borrado_el: null }]);
+    assert.deepEqual((await lista(cookie)).personas, [{ id: carmen.id_usuario, nombre: 'Carmen', ultima_partida: null, gestionada: true, anio: 1944, recibe_correos: true, borrado_el: null }]);
     assert.equal((await pedir('get', `/cuidador/personas/${carmen.id_usuario}`, undefined, cookie)).body.nombre, 'Carmen');
 
     for (let i = 0; i < 9; i++) assert.equal((await anadir({ anio: null })).status, 201);
@@ -151,8 +151,8 @@ test('cambia, descarga, borra y recupera a la persona', async () => {
     const ruta = `/cuidador/personas/${id}`;
 
     assert.equal((await pedir('put', ruta, { nombre: '' }, cookie)).status, 400);
-    assert.equal((await pedir('put', ruta, { nombre: 'Carmela', anio: null, gestor_email: 'x@ejemplo.com', permiso_de: 'representante' }, cookie)).status, 204);
-    assert.deepEqual([usuarios[0].nombre, usuarios[0].anio_nacimiento, usuarios[0].gestor_email, usuarios[0].permiso_de], ['Carmela', null, ANA, 'persona']);
+    assert.equal((await pedir('put', ruta, { nombre: 'Carmela', anio: null, recibe_correos: false, gestor_email: 'x@ejemplo.com', permiso_de: 'representante' }, cookie)).status, 204);
+    assert.deepEqual([usuarios[0].nombre, usuarios[0].anio_nacimiento, usuarios[0].gestor_email, usuarios[0].permiso_de, usuarios[0].recibe_informe], ['Carmela', null, ANA, 'persona', false]);
 
     const datos = await pedir('get', `${ruta}/datos`, undefined, cookie);
     assert.match(datos.headers['content-disposition'], /datos-stimulapp\.html/);
@@ -185,6 +185,36 @@ test('abre los juegos a nombre de la persona, sin acceso al perfil', async () =>
     await pedir('delete', `/cuidador/personas/${id}`, undefined, cookie);
     assert.equal((await jugar()).status, 404);
     assert.equal((await comoCarmen('get', '/partidas/sesion-hoy')).status, 401);
+});
+
+test('si sus resultados bajan mucho, avisa al cuidador que le lleva la aplicación, si quiere', async () => {
+    const cookie = await entrarComo();
+    const { id } = (await pedir('post', '/cuidador/personas', CARMEN, cookie)).body;
+    const { token } = (await pedir('post', `/cuidador/personas/${id}/jugar`, undefined, cookie)).body;
+    const estadistica = { puntuacion_media: 30, total_partidas: 20, mejor_puntuacion: 40, update: async cambios => Object.assign(estadistica, cambios) };
+    mock.method(sequelize, 'transaction', accion => accion({ LOCK: {} }));
+    mock.method(Partida, 'create', async datos => ({ toJSON: () => datos }));
+    mock.method(Partida, 'findAll', async () => [0, 0, 0, ...Array(10).fill([40, 30]).flat()].map(puntuacion => ({ nivel: 'facil', puntuacion })));
+    mock.method(Estadistica, 'findOrCreate', async () => [estadistica, false]);
+    mock.method(Juego, 'findByPk', async () => ({ nombre: 'Memory' }));
+    const jugarMal = async () => {
+        correos = [];
+        estadistica.ultima_alerta = null;
+        const { status } = await request(app).post('/partidas/nueva-partida').set('Authorization', `Bearer ${token}`)
+            .send({ juego_id: 3, puntuacion: 0, duracion_segundos: 60, nivel: 'facil', completada: true });
+        assert.equal(status, 200);
+        await new Promise(setImmediate);
+        return correos;
+    };
+
+    const [aviso] = await jugarMal();
+    assert.equal(aviso.to, ANA);
+    assert.match(aviso.subject, /Carmen ha bajado en Memory/);
+    assert.match(aviso.html, /nivel Normal/);
+    assert.ok(aviso.html.includes(`/cuidador/personas/${id}/datos`));
+
+    await pedir('put', `/cuidador/personas/${id}`, { ...CARMEN, recibe_correos: false }, cookie);
+    assert.deepEqual(await jugarMal(), []);
 });
 
 test('si cambia la política de privacidad, la acepta el cuidador antes de seguir jugando', async () => {
