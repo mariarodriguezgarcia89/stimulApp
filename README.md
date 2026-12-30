@@ -20,7 +20,7 @@ StimulApp se dirige a personas mayores sin deterioro cognitivo o con un grado le
 
 <br>
 
-StimulApp is a cognitive stimulation web app for older adults, built as my final project for the Higher Technician Degree in Multiplatform Application Development (DAM). It offers four cognitive games with two difficulty levels, tracks each user's performance over time, emails the caregiver automatically when performance drops, and sends a monthly PDF report.
+StimulApp is a cognitive stimulation web app for older adults, built as my final project for the Higher Technician Degree in Multiplatform Application Development (DAM). It offers five cognitive games with two difficulty levels, tracks each user's performance over time, emails the caregiver automatically when performance drops, and sends a monthly PDF report.
 
 **Stack:** Vue 3, Pinia, Node.js, Express, Sequelize, MariaDB, JWT, Puppeteer, Nodemailer, node-cron.
 
@@ -35,7 +35,7 @@ The design draws on my background in Psychology and Clinical Gerontology: access
 | <img src="docs/capturas/refran.webp" width="230" alt="Refrán a medias con tres finales para elegir"> | <img src="docs/capturas/memory.webp" width="230" alt="Ocho cartas de instrumentos musicales"> | <img src="docs/capturas/intruso.webp" width="230" alt="Cuatro dibujos, uno de ellos fuera de lugar"> |
 | Lenguaje y memoria semántica | Memoria visual | Atención y funciones ejecutivas |
 
-Y el más nuevo, 🛒 **La compra**: pagar justo y dar el cambio con monedas y billetes.
+Y los dos más nuevos: 🛒 **La compra**, pagar justo y dar el cambio con monedas y billetes, y 📝 **Paso a paso**, ordenar los pasos de una tarea cotidiana.
 
 **La sesión de hoy** encadena tres juegos y recuerda por dónde ibas:
 
@@ -57,7 +57,7 @@ Y el más nuevo, 🛒 **La compra**: pagar justo y dar el cambio con monedas y b
 ## ✨ Lo nuevo de la versión 2
 
 - **Bienvenida guiada** la primera vez que se entra.
-- **Juego nuevo, La compra**: pagar justo y dar el cambio con monedas y billetes.
+- **Dos juegos nuevos**: La compra (pagar justo y dar el cambio) y Paso a paso (ordenar los pasos de una tarea cotidiana).
 - **Sesión de hoy**, con tres juegos seguidos y los días seguidos que llevas jugando.
 - **Contenido que no se repite**: más de 200 refranes, 83 rondas del Intruso y 12 temas de Memory.
 - **Juegos accesibles** con teclado y lector de pantalla.
@@ -96,6 +96,8 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 - **Encuentra el intruso** — Se muestran cuatro imágenes y el usuario debe identificar cuál no pertenece al grupo. En nivel Normal las diferencias son evidentes; en nivel Avanzado son semánticamente más sutiles.
 
 - **La compra** — Aparece un producto con su precio y hay que pagarlo con monedas y billetes. Son cinco compras por partida. En nivel Normal los precios son sencillos, se ve la suma y no hay tiempo; en nivel Avanzado llevan céntimos, a veces hay que dar el cambio y hay un minuto por compra. Cada compra se puede corregir una vez.
+
+- **Paso a paso** — Aparece una tarea cotidiana, como poner la lavadora o ir al médico, con sus pasos desordenados, y hay que tocarlos en orden. Son tres tareas por partida y no se repiten hasta que han salido todas. En nivel Normal tienen cuatro pasos y no hay tiempo; en nivel Avanzado, seis pasos y un minuto y medio por tarea. Al segundo fallo en un paso se señala cuál toca.
 
 La **sesión de hoy** encadena tres juegos (Acaba el refrán, Memory y Encuentra el intruso), una partida de cada uno, con el último nivel que usó la persona. Se puede dejar a medias y seguir más tarde, también en otro dispositivo.
 
@@ -142,6 +144,7 @@ StimulApp parte de mi formación en Psicología y Gerontología Clínica. Por es
 | Encuentra el intruso | Atención y funciones ejecutivas |
 | Memory | Memoria visual |
 | La compra | Cálculo y funciones ejecutivas |
+| Paso a paso | Planificación y funciones ejecutivas |
 
 Gracias a esta separación, el informe del cuidador analiza el rendimiento por área cognitiva y no solo por juego.
 
@@ -371,7 +374,7 @@ node seeds/seed.js
 
 Este script insertará de forma automática:
 
-- Los **4 juegos** disponibles en la aplicación
+- Los **5 juegos** disponibles en la aplicación
 - **3 usuarios de prueba** con los que podrás navegar y probar todas las funcionalidades
 - **Más de 200 refranes** para el juego *Acaba el refrán* (están en `backend/data/refranes.js`)
 - **83 rondas** para el juego *Encuentra el intruso*: 41 de nivel Normal y 42 de nivel Avanzado (están en `backend/data/intrusos.js`)

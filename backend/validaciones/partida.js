@@ -2,13 +2,14 @@
 
 const NIVELES_VALIDOS = ['facil', 'dificil'];
 
-// Puntuación máxima alcanzable por juego y nivel (10 puntos por acierto)
-// Refrán: 10 refranes · Intruso: 3 rondas · Memory: 4 parejas en fácil y 8 en difícil · La compra: 5 compras
+// Puntuación máxima alcanzable por juego y nivel (10 puntos por acierto; en Paso a paso, por tarea sin fallos)
+// Refrán: 10 refranes · Intruso: 3 rondas · Memory: 4 parejas en fácil y 8 en difícil · La compra: 5 compras · Paso a paso: 3 tareas
 const MAX_PUNTUACION = {
     1: { facil: 100, dificil: 100 },
     2: { facil: 30, dificil: 30 },
     3: { facil: 40, dificil: 80 },
-    4: { facil: 50, dificil: 50 }
+    4: { facil: 50, dificil: 50 },
+    5: { facil: 30, dificil: 30 }
 };
 
 // Una partida no dura más de un día: por encima es un dato corrupto o manipulado
