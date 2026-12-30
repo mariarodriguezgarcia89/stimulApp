@@ -4,10 +4,8 @@ const router = express.Router();
 const auth = require('../middleware/auth').conConsentimiento;
 const { sequelize, Estadistica, Partida, Juego } = require('../models');
 const { Op } = require('sequelize');
-const { compararRendimiento, NIVEL } = require('../services/criterioRendimiento');
+const { valorarUltimas, NIVEL } = require('../services/criterioRendimiento');
 const { calcularRacha } = require('../services/sesionService');
-
-const PARTIDAS_TENDENCIA = 5;
 
 // ─────────────────────────────────────────────────────────────
 // Funciones auxiliares (helpers internos del módulo)
@@ -32,10 +30,7 @@ async function calcularTendencia(usuarioId, juegoId) {
 
     if (partidas.length === 0) return { tendencia: null, mensaje: 'sin_datos', total_partidas: 0 };
 
-    const comparacion = compararRendimiento(
-        partidas.slice(0, PARTIDAS_TENDENCIA),
-        partidas.slice(PARTIDAS_TENDENCIA)
-    );
+    const comparacion = valorarUltimas(partidas);
     if (comparacion.nivel === NIVEL.SIN_DATOS)
         return { tendencia: null, mensaje: 'pocas_partidas', total_partidas: partidas.length };
 

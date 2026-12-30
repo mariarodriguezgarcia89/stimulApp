@@ -1,14 +1,16 @@
 <script setup>
 // Página del cuidador: acepta recibir los correos o se da de baja. Se le trata de usted, como en sus correos
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import cuidadorService from '@/services/cuidadorService'
 
+const router = useRouter()
 const token = useRoute().hash.slice(1)
 const datos = ref(null)
 const problema = ref('')
 const enviando = ref(false)
 const respondido = ref(false)
+const enlaceEnviado = ref(false)
 
 const ENLACE_NO_VALIDO = 'Este enlace ya no sirve. Puede que la persona haya cambiado de cuidador o haya cerrado su cuenta.'
 const SIN_CONEXION = 'No se ha podido conectar con StimulApp. Compruebe su conexión a internet e inténtelo de nuevo en unos minutos.'
@@ -24,19 +26,36 @@ onMounted(async () => {
   }
 })
 
-async function responder(acepta) {
+async function intentar(accion) {
   if (enviando.value) return
   enviando.value = true
   problema.value = ''
   try {
-    datos.value.estado = (await cuidadorService.responder(token, acepta)).estado
-    respondido.value = true
+    await accion()
   } catch (err) {
     problema.value = explicar(err)
   } finally {
     enviando.value = false
   }
 }
+
+const responder = acepta => intentar(async () => {
+  datos.value.estado = (await cuidadorService.responder(token, acepta)).estado
+  respondido.value = true
+})
+
+// Si este dispositivo no le recuerda, le envía el enlace para entrar sin que escriba su correo
+const verResultados = () => intentar(async () => {
+  try {
+    await cuidadorService.obtenerPersonas()
+  } catch (err) {
+    if (err.response?.status !== 401) throw err
+    await cuidadorService.pedirEnlaceConToken(token)
+    enlaceEnviado.value = true
+    return
+  }
+  await router.push({ name: 'PersonasCuidador' })
+})
 </script>
 
 <template>
@@ -55,7 +74,8 @@ async function responder(acepta) {
           <p>Usted recibe un informe al mes de <strong>{{ datos.persona }}</strong>, y un aviso si sus resultados bajan bastante.</p>
           <template v-if="datos.panel">
             <p>También le deja ver sus resultados cuando quiera.</p>
-            <RouterLink to="/cuidador/personas" class="btn-principal enlace-boton">Ver sus resultados</RouterLink>
+            <p v-if="enlaceEnviado" class="exito" role="status">📩 Le acabamos de enviar un correo. Ábralo y pulse <strong>Entrar</strong> para ver los resultados. Funciona durante 15 minutos.</p>
+            <button v-else class="btn-principal" :disabled="enviando" @click="verResultados">Ver sus resultados</button>
             <p>Si deja de recibir los correos, tampoco podrá verlos.</p>
           </template>
           <button class="btn-volver" :disabled="enviando" @click="responder(false)">Dejar de recibirlos</button>
@@ -94,11 +114,6 @@ async function responder(acepta) {
 
 .caja p {
   margin: 0;
-}
-
-.enlace-boton {
-  text-align: center;
-  text-decoration: none;
 }
 
 .caja .exito {

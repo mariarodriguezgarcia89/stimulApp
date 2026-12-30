@@ -1,5 +1,5 @@
 // Criterio común para valorar el rendimiento: lo usan el informe mensual, el aviso al
-// cuidador y la tendencia de la pantalla de estadísticas.
+// cuidador, la tendencia de la pantalla de estadísticas y el panel del cuidador.
 //
 // Compara a cada persona consigo misma: cuánto se aleja de su media en relación con lo que
 // suelen variar sus propias partidas (desviación típica, DT). Un porcentaje fijo no sirve
@@ -13,6 +13,8 @@ const MIN_PARTIDAS_ANTERIORES = 8;   // con menos, la DT es poco fiable
 // La DT cuenta como mínimo un acierto (10 puntos): a quien casi siempre saca lo mismo
 // le saldría casi 0 y un solo fallo parecería una caída importante
 const DT_MINIMA = 10;
+
+const PARTIDAS_TENDENCIA = 5;
 
 const NIVEL = {
     POR_ENCIMA: 'por-encima',
@@ -83,4 +85,8 @@ function compararRendimiento(recientes, anteriores) {
     };
 }
 
-module.exports = { compararRendimiento, NIVEL, MIN_PARTIDAS_RECIENTES, MIN_PARTIDAS_ANTERIORES };
+// Compara las últimas cinco partidas de un juego con todas las anteriores. Van de la más reciente a la más antigua
+const valorarUltimas = partidas =>
+    compararRendimiento(partidas.slice(0, PARTIDAS_TENDENCIA), partidas.slice(PARTIDAS_TENDENCIA));
+
+module.exports = { compararRendimiento, valorarUltimas, NIVEL, MIN_PARTIDAS_RECIENTES, MIN_PARTIDAS_ANTERIORES };

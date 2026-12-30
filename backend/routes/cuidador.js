@@ -1,13 +1,13 @@
 // Rutas del cuidador. No tiene que registrarse: acepta los correos o se da de baja con el enlace firmado que
-// llevan. Ese enlace no caduca, así que no enseña resultados: para verlos pide otro,
-// de un solo uso, o entra con su contraseña si la ha creado.
+// llevan. Ese enlace no caduca, así que solo abre los resultados la primera vez, al aceptar. Después
+// pide otro, de un solo uso, o entra con su contraseña si la ha creado.
 // El enlace solo abre la página: aceptar exige pulsar un botón, para que no lo haga
 // por su cuenta un antivirus o un filtro de correo que visite los enlaces
 const express = require('express');
 const router = express.Router();
 const { limiteCuidador, limiteLogin } = require('../middleware/limitesPeticiones');
-const { buscarPorToken, estadoCuidador, responderCuidador } = require('../services/cuidadorService');
-const { crearEnlace, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe } = require('../services/accesoCuidadorService');
+const { buscarPorToken, estadoCuidador, cuidadorPuedeVer, responderCuidador } = require('../services/cuidadorService');
+const { crearEnlace, iniciarSesion, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe, resultadosDe } = require('../services/accesoCuidadorService');
 const { enviarEnlaceCuidador } = require('../services/emailService');
 const { validarEmail, validarLogin, validarPassword } = require('../validaciones/usuario');
 
@@ -48,7 +48,10 @@ router.post('/consultar', limiteCuidador, conPersona((req, res, usuario) => {
 // POST /cuidador/responder — aceptar los correos o dejar de recibirlos
 router.post('/responder', limiteCuidador, conPersona(async (req, res, usuario) => {
     if (typeof req.body.acepta !== 'boolean') return res.status(400).json({ error: 'Falta la respuesta.' });
+    const primeraVez = estadoCuidador(usuario) === 'pendiente';
     await responderCuidador(usuario, req.body.acepta);
+    // Acaba de llegar desde su correo: entra ya, sin pedirle otro enlace
+    if (primeraVez && cuidadorPuedeVer(usuario)) await iniciarSesion(req, res, usuario.email_cuidador);
     res.json({ estado: estadoCuidador(usuario) });
 }));
 
@@ -64,6 +67,16 @@ router.post('/acceso', limiteCuidador, conErrores(async (req, res) => {
         enviarEnlaceCuidador({ email, token })
             .catch(err => console.error('Error al enviar el enlace al cuidador:', err.message));
     }
+}));
+
+// POST /cuidador/enlace — lo mismo desde el enlace firmado: el correo ya se sabe y no hay que escribirlo
+router.post('/enlace', limiteCuidador, conPersona(async (req, res, usuario) => {
+    if (!cuidadorPuedeVer(usuario)) return res.status(403).json({ error: 'Esta persona no comparte sus resultados con usted.' });
+    const email = usuario.email_cuidador;
+    const token = await crearEnlace(email);
+    if (!token) return res.status(429).json({ error: 'Ya le hemos enviado varios correos. Use el último o espere una hora.' });
+    await enviarEnlaceCuidador({ email, token });
+    res.sendStatus(204);
 }));
 
 // POST /cuidador/entrar — gasta el enlace e inicia la sesión en este dispositivo.
@@ -87,6 +100,13 @@ router.post('/login', limiteLogin, conErrores(async (req, res) => {
 // GET /cuidador/personas — personas que le dejan ver sus resultados
 router.get('/personas', conSesion(async (req, res, email) => {
     res.json(await personasDe(email));
+}));
+
+// GET /cuidador/personas/:id — días que ha jugado una persona y cómo va en cada juego
+router.get('/personas/:id', conSesion(async (req, res, email) => {
+    const resultados = await resultadosDe(email, Number(req.params.id));
+    if (!resultados) return res.status(404).json({ error: 'Esta persona no comparte sus resultados con usted.' });
+    res.json(resultados);
 }));
 
 // POST /cuidador/salir — cierra la sesión en este dispositivo

@@ -94,7 +94,7 @@ Marca `[x]` al completar cada tarea.
 ## Fase 7 · Panel del cuidador y roles
 - [x] Permiso aparte para que el cuidador vea los resultados, desactivado por defecto (Perfil → Cuidador)
 - [x] Entrada del cuidador con un enlace por correo de un solo uso y, si la crea, con contraseña (`backend/services/accesoCuidadorService.js`). Necesita `npm run db:migrar`
-- [ ] Panel: días jugados, cómo va en cada juego y evolución
+- [x] Panel de solo lectura: días jugados en cuatro semanas, cómo va en cada juego y evolución (`backend/services/panelCuidadorService.js`)
 - [ ] Cuidador que lleva la aplicación de otra persona: añadirla sin que necesite correo ni contraseña, «Jugar con…» y gestionar su perfil. Antes de publicar, consultar con un profesional quién puede dar el consentimiento
 - [ ] Más adelante, residencias
 
