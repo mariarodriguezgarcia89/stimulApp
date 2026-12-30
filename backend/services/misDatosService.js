@@ -46,6 +46,7 @@ async function reunirDatos(id) {
             mejor_puntuacion: e.mejor_puntuacion,
             puntuacion_media: Number(e.puntuacion_media),
             ultima_partida: e.ultima_partida,
+            nivel_elegido: NIVELES[e.nivel_elegido] ?? null,
             ultimo_aviso_al_cuidador: e.ultima_alerta
         })),
         partidas: partidas.map(p => ({

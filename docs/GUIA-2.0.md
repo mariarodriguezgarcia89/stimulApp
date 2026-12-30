@@ -107,7 +107,8 @@ Marca `[x]` al completar cada tarea.
 - [x] Sonidos suaves al acertar y al fallar en los juegos, con un botón para quitarlos (`frontend/src/composables/useSonidos.js`)
 - [x] Juego nuevo, La compra: pagar justo y dar el cambio (`frontend/src/views/CompraView.vue` y `frontend/src/utils/compra.js`). En una base de datos que ya existe, el juego se añade con `npm run db:migrar`
 - [x] Juego nuevo, Paso a paso: ordenar los pasos de una tarea cotidiana (`frontend/src/views/PasosView.vue`; las tareas, en `frontend/src/utils/pasos.js`). También se añade con `npm run db:migrar`
-- [ ] Dificultad adaptativa según el desempeño
+- [x] Dificultad adaptativa: se sugiere cambiar de nivel tras tres partidas seguidas muy buenas o muy flojas (`backend/services/nivelService.js`). Necesita `npm run db:migrar`
+- [ ] Revisar con profesionales los cortes de la sugerencia de nivel
 - [ ] Revisar el umbral de alerta con profesionales
 
 ## Fase 9 · IA en los informes

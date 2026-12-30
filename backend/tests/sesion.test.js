@@ -7,7 +7,7 @@ const jwt = require('jsonwebtoken');
 const request = require('supertest');
 
 const app = require('../app');
-const { sequelize, Usuario, Partida, Juego } = require('../models');
+const { sequelize, Usuario, Partida, Juego, Estadistica } = require('../models');
 const { calcularRacha, elegirJuegos, resumirSesion } = require('../services/sesionService');
 const { VERSION_PRIVACIDAD } = require('../config/privacidad');
 
@@ -27,7 +27,7 @@ test('el día cambia a medianoche en España, no en UTC', () => {
     // 00:30 del 11 de mayo en España = 22:30 UTC del día 10
     const deMadrugada = '2026-05-10T22:30Z';
     assert.equal(calcularRacha([deMadrugada], new Date('2026-05-11T09:00Z')).ultima_partida, '2026-05-11');
-    const { juegos } = resumirSesion(JUEGOS, [{ juego_id: 1, nivel: 'facil', fecha: deMadrugada }], new Date('2026-05-11T09:00Z'));
+    const { juegos } = resumirSesion(JUEGOS, [{ juego_id: 1, nivel: 'facil', fecha: deMadrugada }], { ahora: new Date('2026-05-11T09:00Z') });
     assert.equal(juegos[0].hecho, true);
 });
 
@@ -44,7 +44,7 @@ test('la sesión usa el último nivel de cada juego y solo marca lo jugado hoy',
         { juego_id: 3, nivel: 'dificil', fecha: '2026-05-10T09:00Z' },
         { juego_id: 1, nivel: 'facil', fecha: '2026-05-10T08:00Z' }
     ];
-    assert.deepEqual(resumirSesion(JUEGOS, partidas, new Date('2026-05-11T09:00Z')), {
+    assert.deepEqual(resumirSesion(JUEGOS, partidas, { ahora: new Date('2026-05-11T09:00Z') }), {
         juegos: [
             { juego_id: 1, nivel: 'dificil', hecho: true },
             { juego_id: 3, nivel: 'dificil', hecho: false },
@@ -68,7 +68,7 @@ test('los juegos rotan: en cinco sesiones sale tres veces cada uno', () => {
 
 test('la sesión no cambia al ir jugando y avanza al día siguiente, aunque se salten días', () => {
     const activos = [1, 2, 3, 4, 5].map(id_juego => ({ id_juego }));
-    const ids = (partidas, ahora) => resumirSesion(activos, partidas, new Date(ahora)).juegos.map(j => j.juego_id);
+    const ids = (partidas, ahora) => resumirSesion(activos, partidas, { ahora: new Date(ahora) }).juegos.map(j => j.juego_id);
     const partidas = [];
     assert.deepEqual(ids(partidas, '2026-05-11T08:00Z'), [1, 3, 4]);
     for (const juego_id of [1, 3, 4, 5]) {
@@ -82,12 +82,16 @@ test('GET /partidas/sesion-hoy pide solo los juegos activos y las partidas de qu
     mock.method(Usuario, 'findByPk', async () => ({ id_usuario: 7, activo: true, privacidad_version: VERSION_PRIVACIDAD }));
     const juegos = mock.method(Juego, 'findAll', async () => JUEGOS);
     const partidas = mock.method(Partida, 'findAll', async () => [{ juego_id: 2, nivel: 'dificil', fecha: new Date() }]);
+    const estadisticas = mock.method(Estadistica, 'findAll', async () => [{ juego_id: 1, nivel_elegido: 'dificil' }, { juego_id: 2, nivel_elegido: null }]);
 
     const res = await request(app).get('/partidas/sesion-hoy')
         .set('Authorization', `Bearer ${jwt.sign({ id: 7 }, process.env.JWT_SECRET)}`);
 
     assert.equal(res.status, 200);
     assert.deepEqual(res.body.juegos.map(j => j.hecho), [false, false, true]);
+    // El refrán, en el nivel que ha elegido; el intruso, en el último que usó
+    assert.deepEqual(res.body.juegos.map(j => j.nivel), ['dificil', 'facil', 'dificil']);
+    assert.deepEqual(estadisticas.mock.calls[0].arguments[0].where, { usuario_id: 7 });
     assert.equal(res.body.racha, 1);
     assert.deepEqual(juegos.mock.calls[0].arguments[0].where, { activo: true });
     assert.deepEqual(partidas.mock.calls[0].arguments[0].where, { usuario_id: 7 });

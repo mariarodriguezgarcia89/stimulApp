@@ -35,4 +35,8 @@ function validarPartida(body) {
     return { datos: { juego_id, puntuacion, duracion_segundos, nivel, completada } };
 }
 
-module.exports = { validarPartida, MAX_PUNTUACION, MAX_DURACION_SEGUNDOS };
+// El nivel que elige la persona para la próxima vez que juegue a ese juego
+const esNivelDeJuego = ({ juego_id, nivel } = {}) =>
+    Number.isInteger(juego_id) && Boolean(MAX_PUNTUACION[juego_id]) && NIVELES_VALIDOS.includes(nivel);
+
+module.exports = { validarPartida, esNivelDeJuego, MAX_PUNTUACION, MAX_DURACION_SEGUNDOS };

@@ -18,7 +18,7 @@ import { elegirTema, elegirDibujos, rutaDibujo } from '@/utils/temasMemory.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE, PUNTOS_PENALIZACION } from '@/utils/constantes.js'
 import { instruccionesMemoryFacil, instruccionesMemoryDificil, elementosTableroMemory } from '@/utils/mensajes.js'
 
-const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado, sugerencia } = usePartida()
 const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(60)
@@ -313,6 +313,7 @@ function jugarOtraVez() {
       :puntuacionHistorica="puntuacionHistorica"
     @cerrar="router.push('/menu')"
     :estadoGuardado="estadoGuardado"
+    :sugerencia="sugerencia"
     @reintentar="reintentarGuardado"
     @jugarOtraVez="jugarOtraVez"
 />

@@ -64,14 +64,14 @@ export function quitarPartida(uid) {
     escribir(leer().filter(p => p.uid !== uid))
 }
 
-// Envía una partida de la cola. Devuelve false si ya se estaba enviando; lanza el error de axios si falla.
+// Envía una partida de la cola. Devuelve la partida guardada o false si ya se estaba enviando; lanza el error de axios si falla.
 export async function enviarPartida(pendiente) {
     if (enviando.has(pendiente.uid)) return false
     enviando.add(pendiente.uid)
     try {
-        await partidaService.guardarPartida(pendiente.datos)
+        const guardada = await partidaService.guardarPartida(pendiente.datos)
         quitarPartida(pendiente.uid)
-        return true
+        return guardada
     } catch (error) {
         if (esRechazoDefinitivo(error)) quitarPartida(pendiente.uid)
         throw error

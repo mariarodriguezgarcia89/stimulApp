@@ -5,8 +5,9 @@ const auth = require('../middleware/auth').conConsentimiento;
 const { sequelize, Partida, Estadistica, Juego, Usuario } = require('../models');
 const { cuidadorRecibe, tokenCuidador } = require('../services/cuidadorService');
 const { enviarCorreoAlCuidador } = require('../services/emailService');
-const { validarPartida } = require('../validaciones/partida');
+const { validarPartida, esNivelDeJuego } = require('../validaciones/partida');
 const { resumirSesion } = require('../services/sesionService');
+const { sugerirNivel, PARTIDAS_SEGUIDAS } = require('../services/nivelService');
 const { compararRendimiento, NIVEL, MIN_PARTIDAS_RECIENTES } = require('../services/criterioRendimiento');
 
 // Alerta al cuidador si las últimas 3 partidas quedan bastante por debajo de lo habitual
@@ -32,16 +33,18 @@ router.get('/mis-partidas', auth, async (req, res) => {
 // y si todavía no ha jugado nunca (para enseñar la bienvenida)
 router.get('/sesion-hoy', auth, async (req, res) => {
     try {
-        const [juegos, partidas] = await Promise.all([
+        const [juegos, partidas, estadisticas] = await Promise.all([
             Juego.findAll({ where: { activo: true }, attributes: ['id_juego'], raw: true }),
             Partida.findAll({
                 where: { usuario_id: req.user.id },
                 attributes: ['juego_id', 'nivel', 'fecha'],
                 order: [['fecha', 'DESC'], ['id_partida', 'DESC']],
                 raw: true
-            })
+            }),
+            Estadistica.findAll({ where: { usuario_id: req.user.id }, attributes: ['juego_id', 'nivel_elegido'], raw: true })
         ]);
-        res.json(resumirSesion(juegos, partidas));
+        const nivelesElegidos = Object.fromEntries(estadisticas.map(e => [e.juego_id, e.nivel_elegido]));
+        res.json(resumirSesion(juegos, partidas, { nivelesElegidos }));
     } catch (error) {
         console.error('Error al obtener la sesión de hoy:', error);
         res.status(500).json({ error: 'Error al obtener la sesión de hoy.' });
@@ -89,7 +92,38 @@ async function avisarAlCuidador(juegoId, alerta) {
     await enviarCorreoAlCuidador({ ...alerta, nombreJuego: juego ? juego.nombre : 'un juego' });
 }
 
+// Decide si se propone cambiar de nivel tras guardar una partida y, si se propone, lo apunta para no insistir
+async function comprobarNivel({ usuarioId, juegoId, estadistica, transaction }) {
+    const ultimas = await Partida.findAll({
+        where: { usuario_id: usuarioId, juego_id: juegoId },
+        attributes: ['nivel', 'puntuacion'],
+        order: [['fecha', 'DESC'], ['id_partida', 'DESC']],
+        limit: PARTIDAS_SEGUIDAS,
+        transaction
+    });
+    const totalPartidas = estadistica.total_partidas;
+    const sugerencia = sugerirNivel({ juegoId, ultimas, totalPartidas, partidasAlSugerir: estadistica.partidas_al_sugerir });
+    if (sugerencia) await estadistica.update({ partidas_al_sugerir: totalPartidas }, { transaction });
+    return sugerencia;
+}
+
+// PUT /partidas/nivel — la persona acepta probar otro nivel la próxima vez que juegue a ese juego
+router.put('/nivel', auth, async (req, res) => {
+    if (!esNivelDeJuego(req.body)) return res.status(400).json({ error: 'Juego o nivel no válido.' });
+    const { juego_id, nivel } = req.body;
+    try {
+        const estadistica = await Estadistica.findOne({ where: { usuario_id: req.user.id, juego_id } });
+        if (!estadistica) return res.status(404).json({ error: 'Todavía no hay partidas de ese juego.' });
+        await estadistica.update({ nivel_elegido: nivel });
+        res.json({ nivel });
+    } catch (error) {
+        console.error('Error al guardar el nivel:', error.message);
+        res.status(500).json({ error: 'Error al guardar el nivel.' });
+    }
+});
+
 // POST /partidas/nueva-partida — guarda la partida y actualiza estadísticas; alerta al cuidador si hay bajada significativa
+// y devuelve en `sugerencia` el nivel que se propone para la próxima vez, si lo hay
 router.post('/nueva-partida', auth, async (req, res) => {
     try {
         // Tipos estrictos: un "10" en texto se sumaría como cadena al calcular la media
@@ -99,7 +133,7 @@ router.post('/nueva-partida', auth, async (req, res) => {
 
         // Partida y estadísticas van juntas: o se guardan las dos o ninguna.
         // Si algo falla a mitad, la transacción se deshace y no quedan descuadradas
-        const { nuevaPartida, alerta } = await sequelize.transaction(async (t) => {
+        const { nuevaPartida, alerta, sugerencia } = await sequelize.transaction(async (t) => {
             // Bloquea la fila del usuario hasta el final de la transacción: si llegan dos
             // partidas a la vez (dos pestañas, un reintento), se procesan de una en una
             // y no se pierde ninguna suma ni se duplica la fila de estadísticas
@@ -139,15 +173,17 @@ router.post('/nueva-partida', auth, async (req, res) => {
                     total_partidas: total + 1,
                     puntuacion_media: (media * total + puntuacion) / (total + 1),
                     mejor_puntuacion: Math.max(estadisticaUsuario.mejor_puntuacion, puntuacion),
-                    ultima_partida: new Date()
+                    ultima_partida: new Date(),
+                    nivel_elegido: null
                 }, { transaction: t });
             }
 
             const alerta = await comprobarCaida({ usuario, juegoId: juego_id, nivel, estadistica: estadisticaUsuario, transaction: t });
-            return { nuevaPartida, alerta };
+            const sugerencia = await comprobarNivel({ usuarioId: req.user.id, juegoId: juego_id, estadistica: estadisticaUsuario, transaction: t });
+            return { nuevaPartida, alerta, sugerencia };
         });
 
-        res.json(nuevaPartida);
+        res.json({ ...nuevaPartida.toJSON(), sugerencia });
 
         // El correo sale después de responder: la persona no espera a Gmail y, si el envío
         // falla, la partida ya está guardada (solo queda el error en el log)

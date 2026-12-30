@@ -44,6 +44,18 @@ const Estadisticas = sequelize.define('estadisticas_usuario', {
     ultima_alerta: {
         type: DataTypes.DATE,
         allowNull: true
+    },
+
+    // Nivel que ha aceptado probar la próxima vez ('facil' o 'dificil'). Se borra al jugar
+    nivel_elegido: {
+        type: DataTypes.STRING(10),
+        allowNull: true
+    },
+
+    // Partidas que llevaba cuando se le sugirió cambiar de nivel por última vez (para no insistir)
+    partidas_al_sugerir: {
+        type: DataTypes.INTEGER,
+        allowNull: true
     }
 
 }, {

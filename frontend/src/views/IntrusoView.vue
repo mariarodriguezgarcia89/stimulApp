@@ -18,7 +18,7 @@ import { barajar } from '@/utils/barajar.js'
 import { PUNTOS_ACIERTO, UMBRAL_TIEMPO_URGENTE } from '@/utils/constantes.js'
 import { instruccionesIntrusoFacil, instruccionesIntrusoDificil, elementosTableroIntruso } from '@/utils/mensajes.js'
 
-const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado, sugerencia } = usePartida()
 const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
@@ -281,6 +281,7 @@ async function jugarOtraVez() {
         :puntuacionHistorica="puntuacionHistorica"
       labelAcertados="intrusos"
       :estadoGuardado="estadoGuardado"
+      :sugerencia="sugerencia"
       @reintentar="reintentarGuardado"
       @cerrar="router.push('/menu')"
       @jugarOtraVez="jugarOtraVez"

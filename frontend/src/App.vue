@@ -46,7 +46,8 @@ onUnmounted(() => window.removeEventListener('online', reenviarPartidas))
       <span class="etiqueta" aria-hidden="true">ZOOM</span>
     </div>
   </div>
-  <router-view></router-view>
+  <!-- La clave vuelve a montar el juego si se cambia de nivel al terminar una partida -->
+  <router-view :key="route.query.dificultad"></router-view>
 </template>
 
 <style scoped>

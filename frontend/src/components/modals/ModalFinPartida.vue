@@ -4,6 +4,8 @@ import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useVentana } from '@/composables/useVentana'
 import { useSesionStore } from '@/stores/sesion'
+import SugerenciaNivel from '@/components/SugerenciaNivel.vue'
+import { NOMBRE_NIVEL } from '@/utils/juegos.js'
 
 // Sin Escape: hay que elegir entre jugar otra vez o volver al menú
 const { ventana } = useVentana()
@@ -18,10 +20,12 @@ const props = defineProps({
     puntuacionHistorica: Number,
     labelAcertados: { type: String, default: 'elementos' },
     // null | 'guardando' | 'guardada' | 'error' | 'rechazada' (ver usePartida)
-    estadoGuardado: { type: String, default: null }
+    estadoGuardado: { type: String, default: null },
+    // { juegoId, nivel } si se propone cambiar de nivel
+    sugerencia: { type: Object, default: null }
 })
 
-defineEmits(['jugarOtraVez', 'cerrar', 'reintentar'])
+const emit = defineEmits(['jugarOtraVez', 'cerrar', 'reintentar'])
 
 // Dentro de la sesión de hoy, el botón principal lleva al juego siguiente o a la felicitación final
 const route = useRoute()
@@ -40,6 +44,15 @@ onMounted(async () => {
 
 function seguirSesion() {
     router.push(sesion.siguiente ? sesion.rutaDe(sesion.siguiente) : '/sesion-completada')
+}
+
+// Si ha aceptado cambiar de nivel, la siguiente partida ya es en el nuevo (App.vue vuelve a montar el juego)
+const nivelNuevo = ref(null)
+const textoOtraVez = computed(() => nivelNuevo.value ? `Jugar en ${NOMBRE_NIVEL[nivelNuevo.value]}` : 'Jugar otra vez')
+
+function otraVez() {
+    if (!nivelNuevo.value) return emit('jugarOtraVez')
+    router.replace({ path: route.path, query: { ...route.query, dificultad: nivelNuevo.value } })
 }
 
 const medalla = computed(() => {
@@ -123,6 +136,8 @@ const mejora = computed(() =>
                     <span v-if="mejora > 0" class="historico-diff">+{{ mejora }} pts</span>
                 </div>
 
+                <SugerenciaNivel v-if="sugerencia" v-bind="sugerencia" @aceptado="nivelNuevo = sugerencia.nivel" />
+
                 <!-- Acciones -->
                 <div class="acciones">
                     <template v-if="enSesion">
@@ -130,9 +145,9 @@ const mejora = computed(() =>
                         <button class="btn-principal" @click="seguirSesion">
                             {{ sesion.siguiente ? `Siguiente: ${sesion.siguiente.nombre}` : 'Terminar la sesión' }} <span aria-hidden="true">→</span>
                         </button>
-                        <button class="btn-menu" @click="$emit('jugarOtraVez')">🔄 Jugar otra vez</button>
+                        <button class="btn-menu" @click="otraVez">🔄 {{ textoOtraVez }}</button>
                     </template>
-                    <button v-else class="btn-principal" @click="$emit('jugarOtraVez')">🔄 Jugar otra vez</button>
+                    <button v-else class="btn-principal" @click="otraVez">🔄 {{ textoOtraVez }}</button>
                     <button class="btn-menu" @click="$emit('cerrar')">← Volver al menú</button>
                 </div>
 

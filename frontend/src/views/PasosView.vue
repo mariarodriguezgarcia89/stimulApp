@@ -23,7 +23,7 @@ const ESPERA_DOBLE_CLIC = 400
 
 const route = useRoute()
 const router = useRouter()
-const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
+const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado, sugerencia } = usePartida()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(SEGUNDOS_POR_TAREA)
 const { aviso, avisar } = useAvisos(tiempoRestante)
 const { sonarAcierto, sonarFallo } = useSonidos()
@@ -295,6 +295,7 @@ function jugarOtraVez() {
       :puntuacionHistorica="puntuacionHistorica"
       labelAcertados="tareas sin fallos"
       :estadoGuardado="estadoGuardado"
+      :sugerencia="sugerencia"
       @reintentar="reintentarGuardado"
       @cerrar="router.push('/menu')"
       @jugarOtraVez="jugarOtraVez"

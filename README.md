@@ -99,7 +99,9 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 
 - **Paso a paso** — Aparece una tarea cotidiana, como poner la lavadora o ir al médico, con sus pasos desordenados, y hay que tocarlos en orden. Son tres tareas por partida y no se repiten hasta que han salido todas. En nivel Normal tienen cuatro pasos y no hay tiempo; en nivel Avanzado, seis pasos y un minuto y medio por tarea. Al segundo fallo en un paso se señala cuál toca.
 
-La **sesión de hoy** encadena tres de los cinco juegos, una partida de cada uno. Van rotando según los días que ha jugado la persona, así que en cinco sesiones sale tres veces cada juego. Usa el último nivel que se jugó. Se puede dejar a medias y seguir más tarde, también en otro dispositivo.
+La **sesión de hoy** encadena tres de los cinco juegos, una partida de cada uno. Van rotando según los días que ha jugado la persona, así que en cinco sesiones sale tres veces cada juego. Usa el último nivel que se jugó, o el que se haya elegido para la próxima vez. Se puede dejar a medias y seguir más tarde, también en otro dispositivo.
+
+**El nivel se adapta, pero decide la persona.** Tras tres partidas seguidas muy buenas en Normal, la aplicación propone probar Avanzado; si cuestan mucho en Avanzado, propone volver a Normal. Va juego a juego y, si dice que no, no se le vuelve a preguntar hasta cinco partidas después. Los porcentajes que se usan son orientativos, no están validados.
 
 ### 📊 Estadísticas y seguimiento
 - **Panel de estadísticas** con evolución de puntuaciones mediante gráficas (ApexCharts).
