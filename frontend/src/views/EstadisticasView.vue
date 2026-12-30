@@ -3,21 +3,17 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
 import estadisticasService from '@/services/estadisticasService'
-import iconoRefran from '@/assets/icono-refran.png'
-import iconoMemory from '@/assets/icono-memory.png'
-import iconoIntruso from '@/assets/icono-intruso.png'
-import iconoCompra from '@/assets/icono-compra.svg'
-import iconoPasos from '@/assets/icono-pasos.svg'
+import { ICONOS_JUEGOS } from '@/utils/iconosJuegos.js'
 import { mensajesTendencia, mensajesStats, mensajesGrafico, mensajesComparar } from '@/utils/mensajes'
 import fondoEstadisticas from '@/assets/fondo-estadisticas.png'
 import es from 'apexcharts/dist/locales/es.json'
 
 const juegos = [
-  { id: 1, nombre: 'Acaba el refrán', icono: iconoRefran },
-  { id: 2, nombre: 'Encuentra el intruso', icono: iconoIntruso },
-  { id: 3, nombre: 'Memory', icono: iconoMemory },
-  { id: 4, nombre: 'La compra', icono: iconoCompra },
-  { id: 5, nombre: 'Paso a paso', icono: iconoPasos }
+  { id: 1, nombre: 'Acaba el refrán', icono: ICONOS_JUEGOS[1] },
+  { id: 2, nombre: 'Encuentra el intruso', icono: ICONOS_JUEGOS[2] },
+  { id: 3, nombre: 'Memory', icono: ICONOS_JUEGOS[3] },
+  { id: 4, nombre: 'La compra', icono: ICONOS_JUEGOS[4] },
+  { id: 5, nombre: 'Paso a paso', icono: ICONOS_JUEGOS[5] }
 ]
 
 const juegoSeleccionado = ref(null)

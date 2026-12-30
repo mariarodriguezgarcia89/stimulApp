@@ -13,6 +13,11 @@ function responder(token, acepta) {
   return api.post('/cuidador/responder', { token, acepta }).then(res => res.data)
 }
 
+// Con el mismo enlace, pide el de un solo uso para entrar a ver los resultados
+function pedirEnlaceConToken(token) {
+  return api.post('/cuidador/enlace', { token }, SIN_CUENTA)
+}
+
 // Entrar a ver los resultados, con el enlace del correo o con contraseña. La sesión es una cookie
 function pedirEnlace(email) {
   return api.post('/cuidador/acceso', { email }, SIN_CUENTA)
@@ -35,4 +40,8 @@ function obtenerPersonas() {
   return api.get('/cuidador/personas', SIN_CUENTA).then(res => res.data)
 }
 
-export default { consultar, responder, pedirEnlace, entrar, entrarConPassword, salir, obtenerPersonas }
+function obtenerResultados(id) {
+  return api.get(`/cuidador/personas/${id}`, SIN_CUENTA).then(res => res.data)
+}
+
+export default { consultar, responder, pedirEnlaceConToken, pedirEnlace, entrar, entrarConPassword, salir, obtenerPersonas, obtenerResultados }

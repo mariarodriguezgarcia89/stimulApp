@@ -2,8 +2,9 @@
 // contraseña. El enlace demuestra que el correo es suyo: por eso solo desde él se crea o se cambia. Lo que ve depende siempre del permiso que tenga cada persona en ese momento
 const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
-const { sequelize, Usuario, Partida, AccesoCuidador, Cuidador } = require('../models');
+const { sequelize, Usuario, Partida, Juego, AccesoCuidador, Cuidador } = require('../models');
 const { nuevoSecreto, esSecreto, calcularHuella, leerCookie, guardarCookie, borrarCookie } = require('../utils/cookieSecreta');
+const { resumirResultados } = require('./panelCuidadorService');
 
 const COOKIE = 'stimulapp_cuidador';
 const MS_MINUTO = 60 * 1000;
@@ -43,7 +44,7 @@ async function crearEnlace(email, ahora = new Date()) {
     return recientes >= MAX_POR_HORA ? null : crearAcceso(email, 'enlace', MINUTOS_ENLACE * MS_MINUTO, ahora);
 }
 
-async function iniciarSesion(req, res, email, ahora) {
+async function iniciarSesion(req, res, email, ahora = new Date()) {
     await salir(req, res);
     guardarCookie(res, COOKIE, await crearAcceso(email, 'sesion', MS_SESION, ahora), MS_SESION);
 }
@@ -114,6 +115,32 @@ async function personasDe(email) {
     }));
 }
 
+// Resultados de una de esas personas, o null si no le deja verlos
+async function resultadosDe(email, id) {
+    const permitidas = await Usuario.findAll({
+        where: quePermiten(email),
+        attributes: ['id_usuario', 'nombre', 'apellidos'],
+        raw: true
+    });
+    const persona = permitidas.find(p => p.id_usuario === id);
+    if (!persona) return null;
+
+    const [juegos, partidas] = await Promise.all([
+        Juego.findAll({ where: { activo: true }, attributes: ['id_juego', 'nombre'], order: [['id_juego', 'ASC']], raw: true }),
+        Partida.findAll({
+            where: { usuario_id: id },
+            attributes: ['juego_id', 'nivel', 'puntuacion', 'fecha'],
+            order: [['fecha', 'DESC'], ['id_partida', 'DESC']],
+            raw: true
+        })
+    ]);
+    return {
+        nombre: `${persona.nombre} ${persona.apellidos}`,
+        cuida_a_varias: permitidas.length > 1,
+        ...resumirResultados(juegos, partidas)
+    };
+}
+
 // Limpieza diaria: lo caducado (los enlaces cuentan una hora para el límite) y lo de quien ya no cuida a nadie
 async function borrarAccesosSinUso(ahora = new Date()) {
     const sinPersonas = { email: { [Op.notIn]: sequelize.literal('(SELECT email_cuidador FROM usuarios WHERE email_cuidador IS NOT NULL)') } };
@@ -123,4 +150,4 @@ async function borrarAccesosSinUso(ahora = new Date()) {
     });
 }
 
-module.exports = { crearEnlace, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe, borrarAccesosSinUso };
+module.exports = { crearEnlace, iniciarSesion, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe, resultadosDe, borrarAccesosSinUso };
