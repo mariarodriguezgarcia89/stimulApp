@@ -1,7 +1,7 @@
 // Rutas de usuario: consultar, actualizar, descargar y eliminar los datos del usuario autenticado
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
+const auth = require('../middleware/auth').conCuentaPropia;
 const { Usuario } = require('../models');  
 const bcrypt = require('bcryptjs')
 const { VERSION_PRIVACIDAD } = require('../config/privacidad');

@@ -67,9 +67,14 @@ function recuperarPersona(id) {
   return api.post(`/cuidador/personas/${id}/recuperar`, null, SIN_CUENTA)
 }
 
+// Abre los juegos a su nombre. `privacidad_version`, solo si hay una política nueva que aceptar
+function jugar(id, privacidad_version) {
+  return api.post(`/cuidador/personas/${id}/jugar`, { privacidad_version }, SIN_CUENTA).then(res => res.data)
+}
+
 async function descargarDatos(id) {
   const { data } = await api.get(`/cuidador/personas/${id}/datos`, { ...SIN_CUENTA, responseType: 'blob' })
   descargar(data, 'datos-stimulapp.html')
 }
 
-export default { consultar, responder, pedirEnlaceConToken, pedirEnlace, entrar, entrarConPassword, salir, obtenerPersonas, obtenerResultados, registrar, anadirPersona, cambiarPersona, borrarPersona, recuperarPersona, descargarDatos }
+export default { consultar, responder, pedirEnlaceConToken, pedirEnlace, entrar, entrarConPassword, salir, obtenerPersonas, obtenerResultados, registrar, anadirPersona, cambiarPersona, borrarPersona, recuperarPersona, jugar, descargarDatos }

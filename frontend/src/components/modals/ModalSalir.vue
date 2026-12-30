@@ -1,7 +1,12 @@
 <script setup>
-// Modal de confirmación para abandonar la partida en curso
+// Modal de confirmación para abandonar la partida en curso o, con otros textos, terminar de jugar
 import { useVentana } from '@/composables/useVentana'
 
+defineProps({
+    titulo: { type: String, default: '¿Salir de la partida?' },
+    texto: { type: String, default: 'Si sales ahora, perderás el progreso de esta partida.' },
+    confirmar: { type: String, default: 'Sí, salir' }
+})
 const emit = defineEmits(['confirmar', 'cancelar'])
 
 const { ventana } = useVentana(() => emit('cancelar'))
@@ -13,13 +18,13 @@ const { ventana } = useVentana(() => emit('cancelar'))
 
             <div class="salir-header">
                 <div class="icono-aviso" aria-hidden="true">⚠️</div>
-                <h2 id="titulo-ventana">¿Salir de la partida?</h2>
-                <p class="aviso-texto">Si sales ahora, perderás el progreso de esta partida.</p>
+                <h2 id="titulo-ventana">{{ titulo }}</h2>
+                <p class="aviso-texto">{{ texto }}</p>
             </div>
 
             <div class="acciones">
                 <button class="btn-continuar" @click="$emit('cancelar')">Seguir jugando</button>
-                <button class="btn-salir" @click="$emit('confirmar')">Sí, salir</button>
+                <button class="btn-salir" @click="$emit('confirmar')">{{ confirmar }}</button>
             </div>
 
         </div>

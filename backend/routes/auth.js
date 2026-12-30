@@ -1,7 +1,6 @@
 // Rutas públicas de autenticación: registro, login, renovar y cerrar la sesión, comprobación de email y recuperación de contraseña
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const { Usuario } = require('../models');
 const { validarRegistro, validarLogin, validarEmail, validarPassword } = require('../validaciones/usuario');
 const { VERSION_PRIVACIDAD } = require('../config/privacidad');
@@ -9,19 +8,11 @@ const { datosAutorizacion, invitarCuidador } = require('../services/cuidadorServ
 const { recuperarCuenta, fechaBorrado } = require('../services/bajaService');
 const { crearRecuperacion, restablecerPassword } = require('../services/recuperacionService');
 const { recordarSesion, renovarSesion, olvidarSesion } = require('../services/sesionRecordadaService');
+const { datosSesion } = require('../utils/datosSesion');
 const { enviarCorreoRecuperacion } = require('../services/emailService');
 const { limiteLogin, limiteRegistro, limiteCheckEmail, limiteRecuperar, limiteRestablecer } = require('../middleware/limitesPeticiones');
 
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET;
-
-// Lo que recibe el frontend al entrar o al renovar la sesión: un JWT de 1 hora y los datos de la cabecera
-const datosSesion = usuario => ({
-    token: jwt.sign({ id: usuario.id_usuario }, JWT_SECRET, { expiresIn: '1h' }),
-    nombre: usuario.nombre,
-    foto_perfil: usuario.foto_perfil,
-    falta_consentimiento: usuario.privacidad_version !== VERSION_PRIVACIDAD
-});
 
 // POST /auth/register — crea un nuevo usuario tras validar los campos del body
 router.post('/register', limiteRegistro, async (req, res) => {

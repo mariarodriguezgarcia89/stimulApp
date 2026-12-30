@@ -85,7 +85,7 @@ const router = createRouter({
       path: '/consentimiento',
       name: 'Consentimiento',
       component: ConsentimientoView,
-      meta: { requiresAuth: true, sinConsentimiento: true }
+      meta: { requiresAuth: true, cuentaPropia: true, sinConsentimiento: true }
     },
     {
       // Enlace de los correos al cuidador, que no tiene cuenta
@@ -129,7 +129,7 @@ const router = createRouter({
       name: 'Perfil',
       component: PerfilView,
       // Sin aceptar la política también se puede descargar los datos o eliminar la cuenta
-      meta: { requiresAuth: true, cabecera: true, sinConsentimiento: true }
+      meta: { requiresAuth: true, cuentaPropia: true, cabecera: true, sinConsentimiento: true }
     },
     {
       path: '/menu',
@@ -182,7 +182,7 @@ const router = createRouter({
       path: '/estadisticas',
       name: 'Estadisticas',
       component: EstadisticasView,
-      meta: { requiresAuth: true, cabecera: true }
+      meta: { requiresAuth: true, cuentaPropia: true, cabecera: true }
     },
     {
       path: '/:pathMatch(.*)*',
@@ -200,9 +200,16 @@ router.beforeEach(async (to) => {
         // Sin conexión se deja pasar: la sesión se renovará con la primera petición que llegue al servidor
         const resultado = authStore.recordada ? await renovarSesion() : 'caducada'
         if (resultado === 'caducada') {
-            authStore.logout()
+            const { gestionada } = authStore
+            if (gestionada) authStore.terminarConPersona()
+            else authStore.logout()
+            if (gestionada && to.meta.requiresAuth) return { name: 'PersonasCuidador' }
             if (to.meta.requiresAuth) return { name: 'Login', query: { sesion: 'caducada' } }
         }
+    }
+    // Con los juegos abiertos para otra persona, solo se juega: ni «Atrás» lleva a la lista del cuidador
+    if (authStore.gestionada && to.name !== 'Privacidad' && (!to.meta.requiresAuth || to.meta.cuentaPropia)) {
+        return { name: 'Menu' }
     }
     if (to.meta.requiresAuth && !authStore.token) {
         return { name: 'Login' }
