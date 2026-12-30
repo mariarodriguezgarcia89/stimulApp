@@ -98,7 +98,7 @@ Marca `[x]` al completar cada tarea.
 - [ ] Seguir ampliando el banco de refranes
 - [x] Encuentra el intruso: 83 rondas con dibujos de OpenMoji, sin repetir por usuario hasta recorrerlas (`npm run db:intrusos`)
 - [ ] Refranes en Avanzado: aceptar pequeñas erratas y versiones equivalentes (ahora exige el texto exacto, sin contar tildes ni signos)
-- [ ] Memory: animación de volteo real
+- [x] Memory: las cartas giran al descubrirse y al taparse (sin animación con «reducir movimiento»)
 - [x] Memory: 12 temas con dibujos de OpenMoji, sin repetir hasta que han salido todos (`frontend/src/utils/temasMemory.js`)
 - [ ] Assets en SVG
 - [ ] Nuevos juegos

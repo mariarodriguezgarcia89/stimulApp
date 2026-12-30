@@ -280,8 +280,9 @@ function jugarOtraVez() {
             :aria-disabled="carta.emparejada"
             @click="voltearCarta(carta)"
           >
-            <img v-if="!carta.visible && !carta.emparejada" :src="cartaReverso" alt="" class="carta-img" />
-            <img v-else :src="rutaDibujo(carta.valor)" :alt="nombreCarta(carta.valor)" class="carta-dibujo" />
+            <!-- Las dos caras están siempre: el nombre lo da el aria-label, que no desvela las tapadas -->
+            <span class="cara cara-reverso"><img :src="cartaReverso" alt="" class="carta-img" /></span>
+            <span class="cara cara-dibujo"><img :src="rutaDibujo(carta.valor)" alt="" class="carta-dibujo" /></span>
           </button>
         </div>
       </div>
@@ -399,38 +400,78 @@ function jugarOtraVez() {
 
 /* ── CARTAS ── */
 .carta {
-  border: 2px solid transparent;
+  --giro: 0.35s;
+  border: none;
   padding: 0;
   font-family: inherit;
-  background-color: var(--color-principal);
+  background: none;
   border-radius: var(--radio-m);
-  box-shadow: var(--sombra-s);
   aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s;
+  transition: transform 0.2s;
 }
 
 .carta:hover:not(.emparejada) {
   transform: scale(1.04);
 }
 
-.carta.visible {
+/* Las dos caras giran a la vez y cada una se oculta al quedar de espaldas */
+.cara {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  box-shadow: var(--sombra-s);
+  backface-visibility: hidden;
+  transition: transform var(--giro) ease-in-out, background-color 0.3s ease;
+}
+
+.cara-reverso {
+  background-color: var(--color-principal);
+  transform: perspective(600px) rotateY(0deg);
+}
+
+.cara-dibujo {
   background-color: var(--color-caja);
-  border: 2px solid var(--color-borde);
+  border-color: var(--color-borde);
+  transform: perspective(600px) rotateY(-180deg);
+}
+
+.carta.visible .cara-reverso {
+  transform: perspective(600px) rotateY(180deg);
+}
+
+.carta.visible .cara-dibujo {
+  transform: perspective(600px) rotateY(0deg);
 }
 
 .carta.emparejada {
-  background-color: var(--color-exito-fondo);
-  border: 2px solid var(--color-exito);
   cursor: default;
 }
 
-.carta.incorrecta {
+.carta.emparejada .cara-dibujo {
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-exito);
+}
+
+.carta.incorrecta .cara-dibujo {
   background-color: var(--color-error-fondo);
-  border: 2px solid var(--color-error);
+  border-color: var(--color-error);
+}
+
+/* El signo de acierto o fallo sale cuando la carta ya ha girado */
+@media (prefers-reduced-motion: no-preference) {
+  .carta.emparejada::after,
+  .carta.incorrecta::after {
+    animation: aparecer 0.1s var(--giro) backwards;
+  }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; }
 }
 
 .carta-img {
@@ -446,15 +487,15 @@ function jugarOtraVez() {
 }
 
 /* Los dibujos tienen el contorno negro: necesitan una carta clara */
-[data-theme="dark"] .carta.visible {
+[data-theme="dark"] .cara-dibujo {
   background-color: #f5f0e8;
 }
 
-[data-theme="dark"] .carta.emparejada {
+[data-theme="dark"] .carta.emparejada .cara-dibujo {
   background-color: #dcefe0;
 }
 
-[data-theme="dark"] .carta.incorrecta {
+[data-theme="dark"] .carta.incorrecta .cara-dibujo {
   background-color: #f8dcd9;
 }
 
