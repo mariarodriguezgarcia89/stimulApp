@@ -59,6 +59,7 @@ The design draws on my background in Psychology and Clinical Gerontology: access
 - **Contenido que no se repite**: más de 200 refranes, 83 rondas del Intruso y 12 temas de Memory.
 - **Juegos accesibles** con teclado y lector de pantalla.
 - **Botón «Escuchar»**, que lee en alto los refranes, las explicaciones y las instrucciones.
+- **Sonidos suaves** al acertar y al fallar, que se pueden quitar.
 - **Privacidad de verdad**: consentimientos, permiso del cuidador, descarga de los datos y borrado real de la cuenta a los 30 días.
 - **Informes sin terceros**: abrirlos no pide nada a Google ni a otros servidores.
 - **Contraseña olvidada**: se recupera con un enlace por correo.
@@ -110,6 +111,7 @@ La **sesión de hoy** encadena los tres juegos, una partida de cada uno, con el 
 - **Lector de pantalla**: se leen las cartas, las imágenes, los resultados y el aviso de que quedan 10 segundos.
 - **Botón «Escuchar»**: usa solo las voces instaladas en el dispositivo, sin enviar los textos fuera. Si no hay ninguna en español, no aparece.
 - **Aciertos y fallos con un signo**, no solo con el color, y sin animaciones para quien las tenga reducidas en su dispositivo.
+- **Sonidos opcionales**: acompañan al acierto y al fallo, y se quitan con un botón durante el juego.
 - Diseño adaptado a dispositivos móviles.
 
 ---

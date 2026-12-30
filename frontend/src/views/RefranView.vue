@@ -11,6 +11,7 @@ import { ref, nextTick, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePartida } from '@/composables/usePartida'
 import { useTemporizador } from '@/composables/useTemporizador'
+import { useSonidos } from '@/composables/useSonidos'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
 import fondoRefran from '@/assets/fondo-refran.png'
 import { barajar } from '@/utils/barajar.js'
@@ -27,6 +28,7 @@ const elementosTablero = elementosTableroRefran(dificultad)
 const { finalizarPartida, reintentarGuardado, puntuacionHistorica, estadoGuardado } = usePartida()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
 const { aviso } = useAvisos(tiempoRestante)
+const { sonarAcierto, sonarFallo } = useSonidos()
 const pregunta = ref(null)
 const resultado = ref(null)
 const tiempoAgotado = ref(false)
@@ -72,6 +74,7 @@ const enfocar = (elemento) => nextTick(() => elemento.value?.focus())
 
 function onTiempoAgotado() {
     tiempoAgotado.value = true
+    sonarFallo()
     avisoRespuestaVacia.value = false
     respondido.value = true
     ultimaRespuestaCorrecta.value = false
@@ -105,10 +108,17 @@ function responder(opcion) {
     if (respondido.value) return // evita sumar dos veces con clics rápidos
     respondido.value = true
     opcionElegida.value = opcion
-    ultimaRespuestaCorrecta.value = opcion === refranActual.value.opcion_correcta
-    if (ultimaRespuestaCorrecta.value) {
+    puntuar(opcion === refranActual.value.opcion_correcta)
+}
+
+function puntuar(acierto) {
+    ultimaRespuestaCorrecta.value = acierto
+    if (acierto) {
         puntos.value += PUNTOS_ACIERTO
         acertados.value++
+        sonarAcierto()
+    } else {
+        sonarFallo()
     }
     enfocar(resultado)
 }
@@ -133,12 +143,7 @@ function responderTexto() {
     respondido.value = true
     const respuestaLimpia = normalizarTexto(respuestaTexto.value)
     const correctaLimpia = normalizarTexto(refranActual.value.opcion_correcta)
-    ultimaRespuestaCorrecta.value = respuestaLimpia === correctaLimpia
-    if (ultimaRespuestaCorrecta.value) {
-        puntos.value += PUNTOS_ACIERTO
-        acertados.value++
-    }
-    enfocar(resultado)
+    puntuar(respuestaLimpia === correctaLimpia)
 }
 
 function siguiente() {

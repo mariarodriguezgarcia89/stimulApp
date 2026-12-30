@@ -103,7 +103,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Memory: 12 temas con dibujos de OpenMoji, sin repetir hasta que han salido todos (`frontend/src/utils/temasMemory.js`)
 - [ ] Assets en SVG
 - [ ] Nuevos juegos
-- [ ] Sonidos suaves y agradables en los tres juegos: uno al acertar y otro, igual de amable, al fallar. Con opción de quitarlos y sin pisar la voz de «Escuchar»
+- [x] Sonidos suaves al acertar y al fallar en los tres juegos, con un botón para quitarlos (`frontend/src/composables/useSonidos.js`)
 - [ ] Dificultad adaptativa según el desempeño
 - [ ] Revisar el umbral de alerta con profesionales
 
