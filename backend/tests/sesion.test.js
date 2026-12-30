@@ -8,7 +8,7 @@ const request = require('supertest');
 
 const app = require('../app');
 const { sequelize, Usuario, Partida, Juego } = require('../models');
-const { calcularRacha, resumirSesion } = require('../services/sesionService');
+const { calcularRacha, elegirJuegos, resumirSesion } = require('../services/sesionService');
 const { VERSION_PRIVACIDAD } = require('../config/privacidad');
 
 after(() => sequelize.close());
@@ -47,13 +47,35 @@ test('la sesión usa el último nivel de cada juego y solo marca lo jugado hoy',
     assert.deepEqual(resumirSesion(JUEGOS, partidas, new Date('2026-05-11T09:00Z')), {
         juegos: [
             { juego_id: 1, nivel: 'dificil', hecho: true },
-            { juego_id: 2, nivel: 'facil', hecho: false },
-            { juego_id: 3, nivel: 'dificil', hecho: false }
+            { juego_id: 3, nivel: 'dificil', hecho: false },
+            { juego_id: 2, nivel: 'facil', hecho: false }
         ],
         primeraVez: false,
         racha: 2
     });
     assert.equal(resumirSesion(JUEGOS, []).primeraVez, true);
+});
+
+test('los juegos rotan: en cinco sesiones sale tres veces cada uno', () => {
+    const TODOS = [1, 2, 3, 4, 5];
+    const dias = [0, 1, 2, 3, 4].map(n => elegirJuegos(TODOS, n));
+    assert.deepEqual(dias, [[1, 3, 4], [2, 5, 1], [3, 4, 2], [5, 1, 3], [4, 2, 5]]);
+    assert.deepEqual(elegirJuegos(TODOS, 5), dias[0]);
+    // Si se desactiva algún juego, siguen saliendo tres distintos
+    for (let n = 0; n < 8; n++) assert.equal(new Set(elegirJuegos([1, 2, 4, 5], n)).size, 3);
+    assert.deepEqual(elegirJuegos([2, 5], 3), [2, 5]);
+});
+
+test('la sesión no cambia al ir jugando y avanza al día siguiente, aunque se salten días', () => {
+    const activos = [1, 2, 3, 4, 5].map(id_juego => ({ id_juego }));
+    const ids = (partidas, ahora) => resumirSesion(activos, partidas, new Date(ahora)).juegos.map(j => j.juego_id);
+    const partidas = [];
+    assert.deepEqual(ids(partidas, '2026-05-11T08:00Z'), [1, 3, 4]);
+    for (const juego_id of [1, 3, 4, 5]) {
+        partidas.unshift({ juego_id, nivel: 'facil', fecha: '2026-05-11T09:00Z' });
+        assert.deepEqual(ids(partidas, '2026-05-11T10:00Z'), [1, 3, 4]);
+    }
+    assert.deepEqual(ids(partidas, '2026-05-16T10:00Z'), [2, 5, 1]);
 });
 
 test('GET /partidas/sesion-hoy pide solo los juegos activos y las partidas de quien pregunta', async () => {
@@ -65,7 +87,7 @@ test('GET /partidas/sesion-hoy pide solo los juegos activos y las partidas de qu
         .set('Authorization', `Bearer ${jwt.sign({ id: 7 }, process.env.JWT_SECRET)}`);
 
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.juegos.map(j => j.hecho), [false, true, false]);
+    assert.deepEqual(res.body.juegos.map(j => j.hecho), [false, false, true]);
     assert.equal(res.body.racha, 1);
     assert.deepEqual(juegos.mock.calls[0].arguments[0].where, { activo: true });
     assert.deepEqual(partidas.mock.calls[0].arguments[0].where, { usuario_id: 7 });

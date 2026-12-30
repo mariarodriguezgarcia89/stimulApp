@@ -1,4 +1,4 @@
-// Sesión de hoy: una partida de cada juego. Se calcula con las partidas guardadas en el servidor,
+// Sesión de hoy: una partida de tres juegos, que van rotando. Se calcula con las partidas guardadas en el servidor,
 // así que se puede empezar en un dispositivo y seguir en otro
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
@@ -34,9 +34,9 @@ export const useSesionStore = defineStore('sesion', () => {
       if (actual !== usuario) return false
       // Las partidas que esperan a tener conexión también cuentan como hechas
       const enCola = juegosPendientes()
-      juegos.value = JUEGOS.flatMap(juego => {
-        const dato = datos.juegos.find(d => d.juego_id === juego.id)
-        return dato ? [{ ...juego, nivel: dato.nivel, hecho: dato.hecho || enCola.includes(juego.id) }] : []
+      juegos.value = datos.juegos.flatMap(dato => {
+        const juego = JUEGOS.find(j => j.id === dato.juego_id)
+        return juego ? [{ ...juego, nivel: dato.nivel, hecho: dato.hecho || enCola.includes(juego.id) }] : []
       })
       racha.value = datos.racha
       cargada.value = true

@@ -28,7 +28,7 @@ router.get('/mis-partidas', auth, async (req, res) => {
     }
 });
 
-// GET /partidas/sesion-hoy — juegos hechos hoy, nivel que toca en cada uno, días seguidos jugando
+// GET /partidas/sesion-hoy — los tres juegos de hoy, cuáles ha hecho, nivel que toca en cada uno, días seguidos jugando
 // y si todavía no ha jugado nunca (para enseñar la bienvenida)
 router.get('/sesion-hoy', auth, async (req, res) => {
     try {
