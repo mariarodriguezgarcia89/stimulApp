@@ -82,6 +82,7 @@ Marca `[x]` al completar cada tarea.
 - [x] "Mantener la sesión iniciada" (`backend/services/sesionRecordadaService.js` y `frontend/src/services/sesionRecordada.js`)
 - [ ] Foto de perfil desde PerfilView
 - [x] Sesión de hoy: los tres juegos seguidos desde el menú, con el último nivel usado y los días seguidos
+- [x] La sesión de hoy rota entre los cinco juegos (`backend/services/sesionService.js`)
 - [x] Celebración breve al completar la sesión de hoy (sin animación con «reducir movimiento»)
 - [x] Bienvenida en tres pasos en el primer uso, que se puede volver a ver desde el perfil
 - [x] RGPD: consentimiento en el registro y al entrar, permiso y respuesta del cuidador, preferencias de correo

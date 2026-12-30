@@ -37,7 +37,7 @@ The design draws on my background in Psychology and Clinical Gerontology: access
 
 Y los dos más nuevos: 🛒 **La compra**, pagar justo y dar el cambio con monedas y billetes, y 📝 **Paso a paso**, ordenar los pasos de una tarea cotidiana.
 
-**La sesión de hoy** encadena tres juegos y recuerda por dónde ibas:
+**La sesión de hoy** encadena tres juegos, que van cambiando cada día, y recuerda por dónde ibas:
 
 ![Menú con la sesión de hoy a medias: un juego hecho y dos por hacer](docs/capturas/menu-web.webp)
 
@@ -58,7 +58,7 @@ Y los dos más nuevos: 🛒 **La compra**, pagar justo y dar el cambio con moned
 
 - **Bienvenida guiada** la primera vez que se entra.
 - **Dos juegos nuevos**: La compra (pagar justo y dar el cambio) y Paso a paso (ordenar los pasos de una tarea cotidiana).
-- **Sesión de hoy**, con tres juegos seguidos y los días seguidos que llevas jugando.
+- **Sesión de hoy**, con tres juegos que van rotando y los días seguidos que llevas jugando.
 - **Contenido que no se repite**: más de 200 refranes, 83 rondas del Intruso y 12 temas de Memory.
 - **Juegos accesibles** con teclado y lector de pantalla.
 - **Botón «Escuchar»**, que lee en alto los refranes, las explicaciones y las instrucciones.
@@ -99,7 +99,7 @@ Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 
 - **Paso a paso** — Aparece una tarea cotidiana, como poner la lavadora o ir al médico, con sus pasos desordenados, y hay que tocarlos en orden. Son tres tareas por partida y no se repiten hasta que han salido todas. En nivel Normal tienen cuatro pasos y no hay tiempo; en nivel Avanzado, seis pasos y un minuto y medio por tarea. Al segundo fallo en un paso se señala cuál toca.
 
-La **sesión de hoy** encadena tres juegos (Acaba el refrán, Memory y Encuentra el intruso), una partida de cada uno, con el último nivel que usó la persona. Se puede dejar a medias y seguir más tarde, también en otro dispositivo.
+La **sesión de hoy** encadena tres de los cinco juegos, una partida de cada uno. Van rotando según los días que ha jugado la persona, así que en cinco sesiones sale tres veces cada juego. Usa el último nivel que se jugó. Se puede dejar a medias y seguir más tarde, también en otro dispositivo.
 
 ### 📊 Estadísticas y seguimiento
 - **Panel de estadísticas** con evolución de puntuaciones mediante gráficas (ApexCharts).
