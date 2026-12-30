@@ -96,7 +96,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Entrada del cuidador con un enlace por correo de un solo uso y, si la crea, con contraseña (`backend/services/accesoCuidadorService.js`). Necesita `npm run db:migrar`
 - [x] Panel de solo lectura: días jugados en cuatro semanas, cómo va en cada juego y evolución (`backend/services/panelCuidadorService.js`)
 - [x] Registro del cuidador y personas a las que lleva la aplicación, sin correo ni contraseña: añadirlas, cambiar sus datos, descargarlos y borrarlos (`backend/services/personasGestionadasService.js`). Necesita `npm run db:migrar`
-- [ ] «Jugar con…»: el cuidador abre los juegos a nombre de la persona y vuelve a su lista al terminar
+- [x] «Jugar con…»: el cuidador abre los juegos a nombre de la persona, sin perfil ni ajustes, y vuelve a su lista al terminar
 - [ ] Antes de publicar, consultar con un profesional quién puede dar el consentimiento por otra persona y si hace falta el año de nacimiento
 - [ ] Más adelante, residencias
 

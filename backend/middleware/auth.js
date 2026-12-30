@@ -23,13 +23,14 @@ const auth = async (req, res, next) => {
     try {
         // Un token sigue siendo válido aunque la cuenta se haya desactivado después:
         // se comprueba en cada petición que el usuario existe y está activo
-        const usuario = await Usuario.findByPk(decoded.id, { attributes: ['id_usuario', 'activo', 'fecha_baja', 'privacidad_version'] });
+        const usuario = await Usuario.findByPk(decoded.id, { attributes: ['id_usuario', 'activo', 'fecha_baja', 'privacidad_version', 'gestor_email'] });
         if (!usuario || !usuario.activo) {
             return res.status(401).json({
                 error: 'Esta cuenta está desactivada.',
                 codigo: usuario?.fecha_baja ? 'CUENTA_EN_BAJA' : 'CUENTA_DESACTIVADA'
             });
         }
+        decoded.gestionada = Boolean(usuario.gestor_email);
         decoded.faltaConsentimiento = usuario.privacidad_version !== VERSION_PRIVACIDAD;
     } catch (error) {
         // Fallo de la base de datos: no es culpa del usuario, no se le cierra la sesión
@@ -44,6 +45,13 @@ const auth = async (req, res, next) => {
 
 // Exportación para aplicar como middleware en las rutas protegidas
 module.exports = auth;
+
+// El perfil es solo para quien lleva su propia cuenta. Los datos de las demás personas los cambia su
+// cuidador desde su lista: así nadie los toca con los juegos abiertos
+module.exports.conCuentaPropia = [auth, (req, res, next) => {
+    if (!req.user.gestionada) return next();
+    res.status(403).json({ error: 'Estos datos los lleva su cuidador.' });
+}];
 
 // Para jugar y ver estadísticas hace falta haber aceptado la política de privacidad vigente.
 // El perfil queda fuera: sin aceptar se puede descargar los datos o eliminar la cuenta

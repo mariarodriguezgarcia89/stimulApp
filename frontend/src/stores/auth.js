@@ -12,6 +12,9 @@ export const useAuthStore = defineStore('auth', () => {
   // true si marcó «Mantener la sesión iniciada»: al caducar el token se pide otro (services/sesionRecordada.js)
   const recordada = ref(localStorage.getItem('sesionRecordada') === 'true')
 
+  // Id de la persona a la que un cuidador le ha abierto los juegos, o null si es una sesión propia
+  const gestionada = ref(Number(localStorage.getItem('gestionada')) || null)
+
   function marcarConsentimiento(falta) {
     faltaConsentimiento.value = falta
     if (falta) localStorage.setItem('faltaConsentimiento', 'true')
@@ -36,6 +39,8 @@ export const useAuthStore = defineStore('auth', () => {
   function logout() {
     marcarConsentimiento(false)
     recordada.value = false
+    gestionada.value = null
+    localStorage.removeItem('gestionada')
     localStorage.removeItem('sesionRecordada')
     token.value = null
     nombre.value = null
@@ -45,5 +50,23 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('foto_perfil')
   }
 
-  return { token, nombre, foto_perfil, faltaConsentimiento, recordada, marcarConsentimiento, login, logout }
+  // El cuidador abre los juegos a nombre de otra persona. Si alguien tenía su propia sesión en este
+  // dispositivo, se aparta y vuelve al terminar
+  function empezarConPersona(id, datos) {
+    if (token.value && !gestionada.value) {
+      localStorage.setItem('sesionApartada', JSON.stringify([token.value, nombre.value, foto_perfil.value, faltaConsentimiento.value, recordada.value]))
+    }
+    login(datos.token, datos.nombre, datos.foto_perfil, false, true)
+    gestionada.value = id
+    localStorage.setItem('gestionada', id)
+  }
+
+  function terminarConPersona() {
+    const apartada = localStorage.getItem('sesionApartada')
+    localStorage.removeItem('sesionApartada')
+    logout()
+    if (apartada) login(...JSON.parse(apartada))
+  }
+
+  return { token, nombre, foto_perfil, faltaConsentimiento, recordada, gestionada, marcarConsentimiento, login, logout, empezarConPersona, terminarConPersona }
 })

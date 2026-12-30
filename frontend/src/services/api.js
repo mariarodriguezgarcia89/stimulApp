@@ -35,6 +35,12 @@ api.interceptors.response.use(
         if (resultado === 'ok') return api({ ...error.config, repetida: true })
         if (resultado === 'sin-conexion') return Promise.reject(new axios.AxiosError('Sin conexión al renovar la sesión', axios.AxiosError.ERR_NETWORK, error.config))
       }
+      // Los juegos los había abierto su cuidador: se vuelve a su lista
+      if (authStore.gestionada) {
+        authStore.terminarConPersona()
+        router.replace({ name: 'PersonasCuidador' })
+        return Promise.reject(error)
+      }
       authStore.logout()
       // La cuenta se ha desactivado o eliminado (por ejemplo, desde otro dispositivo): se avisa aparte
       const motivo = { CUENTA_DESACTIVADA: 'desactivada', CUENTA_EN_BAJA: 'eliminada' }[error.response.data?.codigo] ?? 'caducada'
@@ -42,8 +48,14 @@ api.interceptors.response.use(
     }
     // Hay una política de privacidad nueva (o nunca se aceptó): se pide antes de seguir
     if (error.response?.data?.codigo === 'FALTA_CONSENTIMIENTO') {
-      useAuthStore().marcarConsentimiento(true)
-      router.push({ name: 'Consentimiento' })
+      const authStore = useAuthStore()
+      if (authStore.gestionada) {
+        authStore.terminarConPersona()
+        router.replace({ name: 'PersonasCuidador' })
+      } else {
+        authStore.marcarConsentimiento(true)
+        router.push({ name: 'Consentimiento' })
+      }
     }
     return Promise.reject(error)
   }

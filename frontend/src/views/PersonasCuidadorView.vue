@@ -5,6 +5,9 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import cuidadorService from '@/services/cuidadorService'
 import { useSalirCuidador } from '@/composables/useSalirCuidador'
+import { useAuthStore } from '@/stores/auth'
+import { enviarPendientes } from '@/services/partidasPendientes'
+import { VERSION_PRIVACIDAD } from '@/utils/privacidad.js'
 import { haceCuanto } from '@/utils/fechas.js'
 
 const router = useRouter()
@@ -42,6 +45,31 @@ async function recuperar(persona) {
   }
 }
 
+// Abre los juegos a nombre de la persona. Si la política de privacidad ha cambiado, pide aceptarla antes
+const authStore = useAuthStore()
+const abriendo = ref(false)
+const pidePolitica = ref(null)
+
+async function jugar(persona, version) {
+  if (abriendo.value) return
+  abriendo.value = true
+  problema.value = ''
+  try {
+    authStore.empezarConPersona(persona.id, await cuidadorService.jugar(persona.id, version))
+    enviarPendientes()
+    // Sin dejar la lista en el historial: con «Atrás» no se vuelve a ella
+    await router.replace({ name: 'Menu' })
+  } catch (err) {
+    const { status, data } = err.response ?? {}
+    if (status === 401) return router.replace({ name: 'EntrarCuidador' })
+    if (data?.codigo === 'POLITICA_NUEVA') pidePolitica.value = persona.id
+    else if (status === 404) await cargar()
+    else problema.value = 'No se han podido abrir los juegos. Compruebe su conexión a internet e inténtelo de nuevo.'
+  } finally {
+    abriendo.value = false
+  }
+}
+
 const enFecha = fecha => new Date(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
 </script>
 
@@ -62,7 +90,14 @@ const enFecha = fecha => new Date(fecha).toLocaleDateString('es-ES', { day: 'num
             </template>
             <template v-else>
               <p>{{ persona.ultima_partida ? `Jugó por última vez ${haceCuanto(persona.ultima_partida)}.` : 'Todavía no ha jugado.' }}</p>
-              <RouterLink :to="resultados(persona)" class="btn-principal enlace-boton">Ver sus resultados<span class="solo-lector"> de {{ persona.nombre }}</span></RouterLink>
+              <template v-if="persona.gestionada">
+                <template v-if="pidePolitica === persona.id">
+                  <p class="aviso-politica" role="status">La <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a> ha cambiado. Léala y acéptela para seguir jugando con {{ persona.nombre }}.</p>
+                  <button type="button" class="btn-principal" :disabled="abriendo" @click="jugar(persona, VERSION_PRIVACIDAD)">Aceptar y jugar</button>
+                </template>
+                <button v-else type="button" class="btn-principal" :disabled="abriendo" @click="jugar(persona)"><span aria-hidden="true">▶</span> Jugar con {{ persona.nombre }}</button>
+              </template>
+              <RouterLink :to="resultados(persona)" :class="persona.gestionada ? 'btn-volver' : 'btn-principal'" class="enlace-boton">Ver sus resultados<span class="solo-lector"> de {{ persona.nombre }}</span></RouterLink>
               <RouterLink v-if="persona.gestionada" :to="{ name: 'DatosPersona', params: { id: persona.id } }" class="btn-volver enlace-boton">Sus datos<span class="solo-lector">: {{ persona.nombre }}</span></RouterLink>
             </template>
           </li>
@@ -119,6 +154,9 @@ const enFecha = fecha => new Date(fecha).toLocaleDateString('es-ES', { day: 'num
   border-radius: var(--radio-m);
   background: var(--color-fondo);
 }
+
+.aviso-politica { margin-top: var(--esp-3) !important; }
+.persona .btn-principal { overflow-wrap: anywhere; }
 
 .persona h2 {
   margin: 0 0 4px;

@@ -11,6 +11,8 @@ const { buscarPorToken, estadoCuidador, cuidadorPuedeVer, responderCuidador } = 
 const { crearEnlace, crearEnlaceRegistro, iniciarSesion, entrarConEnlace, entrarConPassword, cuidadorDeLaSesion, salir, personasDe, resultadosDe } = require('../services/accesoCuidadorService');
 const gestion = require('../services/personasGestionadasService');
 const { reunirDatos, paginaDatos } = require('../services/misDatosService');
+const { datosSesion } = require('../utils/datosSesion');
+const { VERSION_PRIVACIDAD } = require('../config/privacidad');
 const { enviarEnlaceCuidador, enviarRegistroCuidador } = require('../services/emailService');
 const { validarEmail, validarLogin, validarPassword, validarPersona, validarPrivacidad } = require('../validaciones/usuario');
 
@@ -156,6 +158,17 @@ router.put('/personas/:id', conGestionada(async (req, res, persona) => {
     if (error) return res.status(400).json({ error });
     await gestion.cambiarPersona(persona, datos);
     res.sendStatus(204);
+}));
+
+// POST /cuidador/personas/:id/jugar — abre los juegos a nombre de la persona. También renueva esa sesión
+router.post('/personas/:id/jugar', conGestionada(async (req, res, persona) => {
+    if (!persona.activo) return res.status(404).json({ error: 'No se ha encontrado a esa persona.' });
+    if (persona.privacidad_version !== VERSION_PRIVACIDAD) {
+        if (validarPrivacidad(req.body?.privacidad_version))
+            return res.status(403).json({ error: 'La política de privacidad ha cambiado.', codigo: 'POLITICA_NUEVA' });
+        await gestion.aceptarPolitica(persona);
+    }
+    res.json(datosSesion(persona));
 }));
 
 // GET /cuidador/personas/:id/datos — descarga todo lo que se guarda de ella

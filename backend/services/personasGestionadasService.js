@@ -37,8 +37,14 @@ const buscarGestionada = (email, id) =>
 
 const cambiarPersona = (persona, { nombre, anio }) => persona.update({ nombre, anio_nacimiento: anio });
 
+// Ha cambiado la política de privacidad: la acepta el cuidador, por él y por la persona
+async function aceptarPolitica(persona) {
+    await registrarCuidador(persona.gestor_email);
+    await persona.update(aceptacion());
+}
+
 module.exports = {
-    MAX_PERSONAS, estaRegistrado, aceptacion, registrarCuidador, anadirPersona, buscarGestionada, cambiarPersona,
+    MAX_PERSONAS, estaRegistrado, aceptacion, registrarCuidador, anadirPersona, buscarGestionada, cambiarPersona, aceptarPolitica,
     borrarPersona: persona => cerrarCuenta(persona.id_usuario),
     recuperarPersona: persona => recuperarCuenta(persona.id_usuario)
 };

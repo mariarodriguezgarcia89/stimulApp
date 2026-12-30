@@ -1,12 +1,14 @@
 <script setup>
 // Cabecera común a todas las pantallas con sesión: MENÚ (panel lateral), logo y botones de accesibilidad.
 // En los juegos (modoJuego) no se muestra MENÚ: para salir está el botón "Salir", que pide confirmación.
+// Si los juegos los ha abierto un cuidador, en vez de MENÚ está TERMINAR, que vuelve a su lista.
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { cerrarSesion } from '@/services/sesionRecordada'
 import { useUiStore } from '@/stores/ui'
 import { useSonidos } from '@/composables/useSonidos'
+import ModalSalir from '@/components/modals/ModalSalir.vue'
 import avatarDefault from '@/assets/avatar-default.jpg'
 
 defineProps({
@@ -44,6 +46,13 @@ function salir() {
   router.push('/login')
 }
 
+const confirmarTerminar = ref(false)
+
+function terminar() {
+  authStore.terminarConPersona()
+  router.replace({ name: 'PersonasCuidador' })
+}
+
 // Al abrir, el foco pasa al panel; al cerrar, vuelve al botón MENÚ
 watch(menuAbierto, (abierto) => {
   setTimeout(() => (abierto ? primerEnlace.value : botonMenu.value)?.focus(), 0)
@@ -59,8 +68,9 @@ onUnmounted(() => document.removeEventListener('keydown', alPulsarTecla))
 <template>
   <header class="cabecera">
     <div class="cabecera-izquierda">
+      <button v-if="!modoJuego && authStore.gestionada" class="btn-menu btn-terminar" @click="confirmarTerminar = true">Terminar</button>
       <button
-        v-if="!modoJuego"
+        v-else-if="!modoJuego"
         ref="botonMenu"
         class="btn-menu"
         aria-controls="panel-lateral"
@@ -105,7 +115,15 @@ onUnmounted(() => document.removeEventListener('keydown', alPulsarTecla))
     </div>
   </header>
 
-  <template v-if="!modoJuego">
+  <ModalSalir
+    v-if="confirmarTerminar"
+    titulo="¿Terminar de jugar?"
+    texto="Volverás a la lista de tu cuidador."
+    confirmar="Sí, terminar"
+    @confirmar="terminar"
+    @cancelar="confirmarTerminar = false" />
+
+  <template v-if="!modoJuego && !authStore.gestionada">
     <aside
       id="panel-lateral"
       class="panel-lateral"
@@ -383,6 +401,13 @@ onUnmounted(() => document.removeEventListener('keydown', alPulsarTecla))
 
 /* Pantallas muy estrechas: MENÚ se queda en el icono (el lector lo sigue anunciando) */
 @media (max-width: 360px) {
+  /* «Terminar» no tiene icono: letra de tamaño fijo para que quepan los demás botones */
+  .btn-terminar {
+    padding: 0 var(--esp-2);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+  }
+
   .btn-menu span:not(.icono-menu) {
     position: absolute;
     width: 1px;

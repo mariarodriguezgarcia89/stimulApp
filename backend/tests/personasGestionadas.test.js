@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { Op } = require('sequelize');
 
 process.env.JWT_SECRET = 'secreto-de-prueba';
+const jwt = require('jsonwebtoken');
 const request = require('supertest');
 
 const app = require('../app');
@@ -164,6 +165,40 @@ test('cambia, descarga, borra y recupera a la persona', async () => {
     assert.equal((await lista(cookie)).personas[0].borrado_el, null);
 });
 
+test('abre los juegos a nombre de la persona, sin acceso al perfil', async () => {
+    const cookie = await entrarComo();
+    const { id } = (await pedir('post', '/cuidador/personas', CARMEN, cookie)).body;
+    const jugar = (cuerpo, galletaDe = cookie) => pedir('post', `/cuidador/personas/${id}/jugar`, cuerpo, galletaDe);
+    const { body } = await jugar();
+    assert.equal(body.nombre, 'Carmen');
+    assert.equal(body.falta_consentimiento, false);
+    assert.equal(jwt.verify(body.token, process.env.JWT_SECRET).id, id);
+
+    const comoCarmen = (metodo, ruta, cuerpo) => request(app)[metodo](ruta).set('Authorization', `Bearer ${body.token}`).send(cuerpo);
+    assert.equal((await comoCarmen('get', '/partidas/sesion-hoy')).status, 200);
+    for (const [metodo, ruta] of [['get', '/usuarios/me'], ['put', '/usuarios/me'], ['delete', '/usuarios/me'], ['get', '/usuarios/me/datos'], ['put', '/usuarios/me/cuidador'], ['post', '/usuarios/me/consentimiento']])
+        assert.equal((await comoCarmen(metodo, ruta, { recibe_informe: true })).status, 403, `${metodo} ${ruta}`);
+    assert.equal(usuarios[0].activo, true);
+
+    assert.equal((await jugar({}, '')).status, 401);
+    // Al borrarla no se puede seguir jugando
+    await pedir('delete', `/cuidador/personas/${id}`, undefined, cookie);
+    assert.equal((await jugar()).status, 404);
+    assert.equal((await comoCarmen('get', '/partidas/sesion-hoy')).status, 401);
+});
+
+test('si cambia la política de privacidad, la acepta el cuidador antes de seguir jugando', async () => {
+    const cookie = await entrarComo();
+    const { id } = (await pedir('post', '/cuidador/personas', CARMEN, cookie)).body;
+    usuarios[0].privacidad_version = cuidadores[0].privacidad_version = '2020-01-01';
+    const jugar = cuerpo => pedir('post', `/cuidador/personas/${id}/jugar`, cuerpo, cookie);
+    assert.equal((await jugar()).body.codigo, 'POLITICA_NUEVA');
+    assert.equal((await jugar({ privacidad_version: '2020-01-01' })).status, 403);
+    assert.equal((await jugar({ privacidad_version: VERSION_PRIVACIDAD })).body.falta_consentimiento, false);
+    assert.deepEqual([usuarios[0].privacidad_version, cuidadores[0].privacidad_version], [VERSION_PRIVACIDAD, VERSION_PRIVACIDAD]);
+    assert.equal((await jugar()).status, 200);
+});
+
 test('no toca a las personas de otro cuidador ni a quien tiene su propia cuenta', async () => {
     const deAna = await entrarComo();
     const { id } = (await pedir('post', '/cuidador/personas', CARMEN, deAna)).body;
@@ -176,7 +211,7 @@ test('no toca a las personas de otro cuidador ni a quien tiene su propia cuenta'
     assert.deepEqual((await lista(deLuis)).personas.map(p => [p.nombre, p.gestionada]), [['Antonio Prueba', false]]);
 
     for (const ajeno of [id, antonio.id_usuario, 'abc']) {
-        for (const [metodo, resto] of [['put', ''], ['delete', ''], ['get', '/datos'], ['post', '/recuperar']])
+        for (const [metodo, resto] of [['put', ''], ['delete', ''], ['get', '/datos'], ['post', '/recuperar'], ['post', '/jugar']])
             assert.equal((await pedir(metodo, `/cuidador/personas/${ajeno}${resto}`, CARMEN, deLuis)).status, 404, `${metodo} ${ajeno}${resto}`);
     }
     assert.equal((await pedir('get', `/cuidador/personas/${id}`, undefined, deLuis)).status, 404);
