@@ -1,8 +1,19 @@
+![Portada de StimulApp: tres pantallas del móvil con los juegos del refrán, las parejas y el intruso](docs/capturas/portada.webp)
+
+<p align="center">
+  <img alt="Vue 3" src="https://img.shields.io/badge/Vue_3-7b1f2e?logo=vuedotjs&logoColor=white">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-7b1f2e?logo=nodedotjs&logoColor=white">
+  <img alt="Express" src="https://img.shields.io/badge/Express-7b1f2e?logo=express&logoColor=white">
+  <img alt="MariaDB" src="https://img.shields.io/badge/MariaDB-7b1f2e?logo=mariadb&logoColor=white">
+  <img alt="PWA" src="https://img.shields.io/badge/PWA-7b1f2e?logo=pwa&logoColor=white">
+  <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-c98a3c">
+</p>
+
 # 🧠 StimulApp
 
-**Aplicación web de estimulación cognitiva para personas mayores**
+**Tres juegos cortos al día para mantener la mente activa, pensados para personas mayores.**
 
-StimulApp es una aplicación web desarrollada como Trabajo Final de Ciclo de 2º DAM. Está dirigida a personas mayores sin deterioro cognitivo o con un grado leve-moderado, y ofrece tres juegos de estimulación cognitiva adaptados a sus necesidades, con seguimiento del rendimiento, análisis de tendencias y alertas automáticas al cuidador.
+StimulApp se dirige a personas mayores sin deterioro cognitivo o con un grado leve-moderado. Cada juego trabaja un área distinta, la app compara a cada persona consigo misma y, si ella lo autoriza, avisa a su cuidador cuando el rendimiento baja. Nació como Trabajo Final de Ciclo de 2º DAM y parte de mi formación en Psicología y Gerontología Clínica.
 
 <details>
 <summary>🇬🇧 English summary</summary>
@@ -16,6 +27,133 @@ StimulApp is a cognitive stimulation web app for older adults, built as my final
 The design draws on my background in Psychology and Clinical Gerontology: accessibility controls are always visible, forms show one field per screen, and caregiver reports break down performance by cognitive area.
 
 </details>
+
+## 👀 Así se ve
+
+| 📖 Acaba el refrán | 🃏 Memory | 🔍 Encuentra el intruso |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/refran.webp" width="230" alt="Refrán a medias con tres finales para elegir"> | <img src="docs/capturas/memory.webp" width="230" alt="Ocho cartas de instrumentos musicales"> | <img src="docs/capturas/intruso.webp" width="230" alt="Cuatro dibujos, uno de ellos fuera de lugar"> |
+| Lenguaje y memoria semántica | Memoria visual | Atención y funciones ejecutivas |
+
+**La sesión de hoy** encadena los tres juegos y recuerda por dónde ibas:
+
+![Menú con la sesión de hoy a medias: un juego hecho y dos por hacer](docs/capturas/menu-web.webp)
+
+**Las estadísticas** explican cómo va cada juego en lenguaje llano:
+
+![Estadísticas con la tendencia, las cifras principales y la gráfica de puntuaciones](docs/capturas/estadisticas-web.webp)
+
+<details>
+<summary>🌙 Modo oscuro</summary>
+
+<br>
+
+![El mismo menú en modo oscuro](docs/capturas/oscuro-web.webp)
+
+</details>
+
+## ✨ Lo nuevo de la versión 2
+
+- **Bienvenida guiada** la primera vez que se entra.
+- **Sesión de hoy**, con los tres juegos seguidos y los días seguidos que llevas jugando.
+- **Contenido que no se repite**: más de 200 refranes, 83 rondas del Intruso y 12 temas de Memory.
+- **Juegos accesibles** con teclado y lector de pantalla.
+- **Privacidad de verdad**: consentimientos, permiso del cuidador, descarga de los datos y borrado real de la cuenta a los 30 días.
+- **Informes sin terceros**: abrirlos no pide nada a Google ni a otros servidores.
+- **Contraseña olvidada**: se recupera con un enlace por correo.
+
+---
+
+## 🎮 Funcionalidades principales
+
+### 👤 Autenticación y perfil
+- **Registro e inicio de sesión** con correo y contraseña, protegido mediante tokens JWT.
+- **Recuperación de contraseña**: se envía por correo un enlace que caduca en 1 hora y solo sirve una vez. En la base de datos se guarda únicamente su huella (SHA-256).
+- **Perfil de usuario** editable: nombre, apellidos, fecha de nacimiento y datos del cuidador.
+- **Consentimientos**: para usar la app hay que aceptar la política de privacidad vigente (`/privacidad`); si cambia, se vuelve a pedir al entrar.
+- **Permiso del cuidador**: la persona autoriza el envío y el cuidador lo acepta desde un correo. Hasta entonces no recibe ningún resultado, y puede darse de baja desde cualquier mensaje.
+- **Preferencias de correo**: el informe mensual y el recordatorio se activan o desactivan por separado.
+- **Descarga de datos**: cada persona puede guardar una copia de todo lo suyo en una página legible o en JSON.
+- **Eliminación de cuenta**: se cierra al momento, se puede recuperar durante 30 días al iniciar sesión y después una tarea diaria borra el perfil, las partidas, las estadísticas y los informes.
+- **Cierre de sesión**.
+- Las rutas privadas están protegidas: si el usuario no está autenticado, se redirige automáticamente al login.
+
+### 🕹️ Juegos cognitivos
+
+Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
+
+- **Acaba el refrán** — Se muestra la primera parte de un refrán popular y el usuario debe completarlo. En nivel Normal, elige entre tres opciones; en nivel Avanzado, escribe la respuesta libremente.
+
+- **Memory** — Juego clásico de memoria visual. Cada partida tiene un tema distinto (12 en total: frutas, animales, instrumentos...). En nivel Normal hay 8 cartas con dibujos fáciles de distinguir; en nivel Avanzado, 16 cartas con dibujos más parecidos y 60 segundos.
+
+- **Encuentra el intruso** — Se muestran cuatro imágenes y el usuario debe identificar cuál no pertenece al grupo. En nivel Normal las diferencias son evidentes; en nivel Avanzado son semánticamente más sutiles.
+
+La **sesión de hoy** encadena los tres juegos, una partida de cada uno, con el último nivel que usó la persona. Se puede dejar a medias y seguir más tarde, también en otro dispositivo.
+
+### 📊 Estadísticas y seguimiento
+- **Panel de estadísticas** con evolución de puntuaciones mediante gráficas (ApexCharts).
+- **Análisis de tendencia**: compara las últimas 5 partidas con las anteriores del mismo nivel y dice si la persona está por encima, en su línea habitual o por debajo.
+- **Comparativa entre juegos**: destaca el mejor y señala los que están por debajo de lo habitual, solo si los hay.
+
+### 📧 Comunicación con el cuidador
+- **Alertas automáticas**: si la media de las últimas 3 partidas de un juego queda más de 2 desviaciones típicas por debajo de lo habitual en ese mismo nivel, se envía un correo de aviso al cuidador registrado (como mucho uno por juego cada 7 días).
+- **Informes mensuales en PDF**: el día 1 de cada mes se genera y envía automáticamente un informe detallado al usuario y al cuidador, con gráficas, análisis por juego y recomendaciones personalizadas. Si no hay partidas suficientes para comparar, lo dice en lugar de valorar.
+- **Informes sin terceros**: la letra y los gráficos van dentro de cada informe, así que al abrirlo no se pide nada a otros servidores.
+- **Criterio de rendimiento**: informe, alertas y estadísticas comparan a cada persona consigo misma, con sus partidas del mismo juego y nivel. Hasta 1 desviación típica de diferencia es su línea habitual; más de 2 por debajo es una bajada importante. Solo se recomienda consultar con un profesional si se repite dos meses seguidos. Son cortes orientativos, no baremos clínicos validados.
+- **Recordatorio de inactividad**: si el usuario lleva 7 días sin jugar, recibe un correo de recordatorio (uno por cada periodo de inactividad y solo en cuentas activas).
+
+### ♿ Accesibilidad
+- **Modo oscuro** para reducir la fatiga visual.
+- **Ajuste de tamaño de texto** para usuarios con dificultades visuales.
+- **Juegos con teclado**: los tres se juegan sin ratón, y las ventanas mantienen el foco dentro y lo devuelven al cerrarse.
+- **Lector de pantalla**: se leen las cartas, las imágenes, los resultados y el aviso de que quedan 10 segundos.
+- **Aciertos y fallos con un signo**, no solo con el color, y sin animaciones para quien las tenga reducidas en su dispositivo.
+- Diseño adaptado a dispositivos móviles.
+
+---
+
+## 🧭 Decisiones de diseño
+
+StimulApp parte de mi formación en Psicología y Gerontología Clínica. Por eso muchas decisiones no son solo técnicas: salen de pensar en quién va a usar la app.
+
+### Pensada para personas mayores
+
+- **Un campo por pantalla en los formularios.** El registro va paso a paso, para no saturar a la persona con demasiada información a la vez.
+- **Mensajes de error en lenguaje llano**, sin tecnicismos.
+- **Controles de accesibilidad siempre visibles.** El modo oscuro y el tamaño de texto están a mano, no escondidos en un menú de ajustes.
+- **Dos niveles de dificultad por juego**, para cubrir tanto a personas sin deterioro cognitivo como a personas con deterioro leve-moderado.
+
+### Cada juego trabaja un área cognitiva
+
+| Juego | Área que estimula |
+|---|---|
+| Acaba el refrán | Lenguaje y memoria semántica |
+| Encuentra el intruso | Atención y funciones ejecutivas |
+| Memory | Memoria visual |
+
+Gracias a esta separación, el informe del cuidador analiza el rendimiento por área cognitiva y no solo por juego.
+
+### Seguimiento y alertas
+
+- **Cada persona se compara consigo misma.** La tendencia compara sus últimas 5 partidas con su propia media histórica, no con una referencia general.
+- **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego queda más de 2 desviaciones típicas por debajo de lo habitual en el mismo nivel (hacen falta al menos 8 partidas previas y se envía como mucho un aviso por juego cada 7 días). Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
+- **Dos informes distintos:** uno para el usuario, con lenguaje cercano, y otro para el cuidador, con una valoración orientativa por área.
+
+### Decisiones técnicas
+
+- **Las estadísticas se recalculan en la misma petición que guarda la partida**, en una sola operación. El panel siempre muestra datos coherentes, sin llamadas extra al servidor.
+- **La accesibilidad cuelga del elemento raíz.** El modo oscuro y el zoom cambian un atributo en `<html>`, así que cualquier vista nueva hereda estas opciones sin trabajo adicional.
+- **Doble protección de rutas:** un guard de Vue Router comprueba el token antes de navegar y un interceptor de Axios cierra la sesión ante cualquier respuesta 401.
+- **MariaDB** porque los datos son relacionales (usuarios, partidas, estadísticas) y las estadísticas necesitan JOINs y agregaciones. Además, era el sistema que usé en las prácticas.
+
+### Problemas que resolví por el camino
+
+- **Gráficas en blanco en los PDF.** PDFKit no renderizaba las gráficas, así que cambié a Puppeteer. Puppeteer capturaba la página antes de que Chart.js terminara de pintar; lo resolví marcando `window.chartsReady` al acabar y esperando a esa señal con `waitForFunction`.
+- **El modo oscuro invertía toda la página.** Un `:global()` dentro de un `<style scoped>` acababa aplicándose al `<html>`. Moví todas las reglas de modo oscuro a `main.css` y los estilos scoped quedaron solo para estructura.
+- **Pinia usado antes de existir.** Llamar a `useAuthStore()` en el nivel superior del router rompía el arranque; lo pasé dentro del `beforeEach`.
+- **El zoom de accesibilidad desbordaba elementos.** `transform: scale()` agranda visualmente pero no afecta al flujo del documento; lo cambié por `zoom` sobre el elemento raíz.
+
+Todos los detalles están en la [memoria del TFC](docs/).
 
 ---
 
@@ -279,99 +417,6 @@ npm test
 ```
 
 Usan el runner de tests que trae Node (`node:test`) y `supertest`, que hace peticiones a la aplicación sin abrir ningún puerto ni enviar correos.
-
----
-
-## 🎮 Funcionalidades principales
-
-### 👤 Autenticación y perfil
-- **Registro e inicio de sesión** con correo y contraseña, protegido mediante tokens JWT.
-- **Recuperación de contraseña**: se envía por correo un enlace que caduca en 1 hora y solo sirve una vez. En la base de datos se guarda únicamente su huella (SHA-256).
-- **Perfil de usuario** editable: nombre, apellidos, fecha de nacimiento y datos del cuidador.
-- **Consentimientos**: para usar la app hay que aceptar la política de privacidad vigente (`/privacidad`); si cambia, se vuelve a pedir al entrar.
-- **Permiso del cuidador**: la persona autoriza el envío y el cuidador lo acepta desde un correo. Hasta entonces no recibe ningún resultado, y puede darse de baja desde cualquier mensaje.
-- **Preferencias de correo**: el informe mensual y el recordatorio se activan o desactivan por separado.
-- **Descarga de datos**: cada persona puede guardar una copia de todo lo suyo en una página legible o en JSON.
-- **Eliminación de cuenta**: se cierra al momento, se puede recuperar durante 30 días al iniciar sesión y después una tarea diaria borra el perfil, las partidas, las estadísticas y los informes.
-- **Cierre de sesión**.
-- Las rutas privadas están protegidas: si el usuario no está autenticado, se redirige automáticamente al login.
-
-### 🕹️ Juegos cognitivos
-
-Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
-
-- **Acaba el refrán** — Se muestra la primera parte de un refrán popular y el usuario debe completarlo. En nivel Normal, elige entre tres opciones; en nivel Avanzado, escribe la respuesta libremente.
-
-- **Memory** — Juego clásico de memoria visual. Cada partida tiene un tema distinto (12 en total: frutas, animales, instrumentos...). En nivel Normal hay 8 cartas con dibujos fáciles de distinguir; en nivel Avanzado, 16 cartas con dibujos más parecidos y 60 segundos.
-
-- **Encuentra el intruso** — Se muestran cuatro imágenes y el usuario debe identificar cuál no pertenece al grupo. En nivel Normal las diferencias son evidentes; en nivel Avanzado son semánticamente más sutiles.
-
-La **sesión de hoy** encadena los tres juegos, una partida de cada uno, con el último nivel que usó la persona. Se puede dejar a medias y seguir más tarde, también en otro dispositivo.
-
-### 📊 Estadísticas y seguimiento
-- **Panel de estadísticas** con evolución de puntuaciones mediante gráficas (ApexCharts).
-- **Análisis de tendencia**: compara las últimas 5 partidas con las anteriores del mismo nivel y dice si la persona está por encima, en su línea habitual o por debajo.
-- **Comparativa entre juegos**: destaca el mejor y señala los que están por debajo de lo habitual, solo si los hay.
-
-### 📧 Comunicación con el cuidador
-- **Alertas automáticas**: si la media de las últimas 3 partidas de un juego queda más de 2 desviaciones típicas por debajo de lo habitual en ese mismo nivel, se envía un correo de aviso al cuidador registrado (como mucho uno por juego cada 7 días).
-- **Informes mensuales en PDF**: el día 1 de cada mes se genera y envía automáticamente un informe detallado al usuario y al cuidador, con gráficas, análisis por juego y recomendaciones personalizadas. Si no hay partidas suficientes para comparar, lo dice en lugar de valorar.
-- **Informes sin terceros**: la letra y los gráficos van dentro de cada informe, así que al abrirlo no se pide nada a otros servidores.
-- **Criterio de rendimiento**: informe, alertas y estadísticas comparan a cada persona consigo misma, con sus partidas del mismo juego y nivel. Hasta 1 desviación típica de diferencia es su línea habitual; más de 2 por debajo es una bajada importante. Solo se recomienda consultar con un profesional si se repite dos meses seguidos. Son cortes orientativos, no baremos clínicos validados.
-- **Recordatorio de inactividad**: si el usuario lleva 7 días sin jugar, recibe un correo de recordatorio (uno por cada periodo de inactividad y solo en cuentas activas).
-
-### ♿ Accesibilidad
-- **Modo oscuro** para reducir la fatiga visual.
-- **Ajuste de tamaño de texto** para usuarios con dificultades visuales.
-- **Juegos con teclado**: los tres se juegan sin ratón, y las ventanas mantienen el foco dentro y lo devuelven al cerrarse.
-- **Lector de pantalla**: se leen las cartas, las imágenes, los resultados y el aviso de que quedan 10 segundos.
-- **Aciertos y fallos con un signo**, no solo con el color, y sin animaciones para quien las tenga reducidas en su dispositivo.
-- Diseño adaptado a dispositivos móviles.
-
----
-
-## 🧭 Decisiones de diseño
-
-StimulApp parte de mi formación en Psicología y Gerontología Clínica. Por eso muchas decisiones no son solo técnicas: salen de pensar en quién va a usar la app.
-
-### Pensada para personas mayores
-
-- **Un campo por pantalla en los formularios.** El registro va paso a paso, para no saturar a la persona con demasiada información a la vez.
-- **Mensajes de error en lenguaje llano**, sin tecnicismos.
-- **Controles de accesibilidad siempre visibles.** El modo oscuro y el tamaño de texto están a mano, no escondidos en un menú de ajustes.
-- **Dos niveles de dificultad por juego**, para cubrir tanto a personas sin deterioro cognitivo como a personas con deterioro leve-moderado.
-
-### Cada juego trabaja un área cognitiva
-
-| Juego | Área que estimula |
-|---|---|
-| Acaba el refrán | Lenguaje y memoria semántica |
-| Encuentra el intruso | Atención y funciones ejecutivas |
-| Memory | Memoria visual |
-
-Gracias a esta separación, el informe del cuidador analiza el rendimiento por área cognitiva y no solo por juego.
-
-### Seguimiento y alertas
-
-- **Cada persona se compara consigo misma.** La tendencia compara sus últimas 5 partidas con su propia media histórica, no con una referencia general.
-- **Alerta al cuidador** cuando la media de las últimas 3 partidas de un juego queda más de 2 desviaciones típicas por debajo de lo habitual en el mismo nivel (hacen falta al menos 8 partidas previas y se envía como mucho un aviso por juego cada 7 días). Es un umbral orientativo: en un uso real habría que revisarlo con profesionales de la gerontopsicología y ajustarlo a la evidencia empírica.
-- **Dos informes distintos:** uno para el usuario, con lenguaje cercano, y otro para el cuidador, con una valoración orientativa por área.
-
-### Decisiones técnicas
-
-- **Las estadísticas se recalculan en la misma petición que guarda la partida**, en una sola operación. El panel siempre muestra datos coherentes, sin llamadas extra al servidor.
-- **La accesibilidad cuelga del elemento raíz.** El modo oscuro y el zoom cambian un atributo en `<html>`, así que cualquier vista nueva hereda estas opciones sin trabajo adicional.
-- **Doble protección de rutas:** un guard de Vue Router comprueba el token antes de navegar y un interceptor de Axios cierra la sesión ante cualquier respuesta 401.
-- **MariaDB** porque los datos son relacionales (usuarios, partidas, estadísticas) y las estadísticas necesitan JOINs y agregaciones. Además, era el sistema que usé en las prácticas.
-
-### Problemas que resolví por el camino
-
-- **Gráficas en blanco en los PDF.** PDFKit no renderizaba las gráficas, así que cambié a Puppeteer. Puppeteer capturaba la página antes de que Chart.js terminara de pintar; lo resolví marcando `window.chartsReady` al acabar y esperando a esa señal con `waitForFunction`.
-- **El modo oscuro invertía toda la página.** Un `:global()` dentro de un `<style scoped>` acababa aplicándose al `<html>`. Moví todas las reglas de modo oscuro a `main.css` y los estilos scoped quedaron solo para estructura.
-- **Pinia usado antes de existir.** Llamar a `useAuthStore()` en el nivel superior del router rompía el arranque; lo pasé dentro del `beforeEach`.
-- **El zoom de accesibilidad desbordaba elementos.** `transform: scale()` agranda visualmente pero no afecta al flujo del documento; lo cambié por `zoom` sobre el elemento raíz.
-
-Todos los detalles están en la [memoria del TFC](docs/).
 
 ---
 
