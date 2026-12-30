@@ -60,7 +60,7 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
       </ul>
 
       <h2>Qué se guarda en tu dispositivo</h2>
-      <p>No usamos cookies ni herramientas de seguimiento. En tu dispositivo se guardan tu sesión, el tamaño de letra, el modo oscuro y las partidas que aún no se han podido enviar.</p>
+      <p>No usamos cookies ni herramientas de seguimiento. En tu dispositivo se guardan tu sesión, el tamaño de letra, el modo oscuro, si quieres sonidos y las partidas que aún no se han podido enviar.</p>
 
       <h2>Tus derechos</h2>
       <p>Puedes ver, corregir, descargar y borrar tus datos desde tu perfil. También puedes pedirnos que limitemos su uso u oponerte a él escribiendo a {{ RESPONSABLE.email }}.</p>

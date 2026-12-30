@@ -6,6 +6,7 @@ import intrusoService from '@/services/intrusoService'
 import { usePartida } from '@/composables/usePartida'
 import { useTemporizador } from '@/composables/useTemporizador'
 import { useAvisos } from '@/composables/useAvisos'
+import { useSonidos } from '@/composables/useSonidos'
 import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import ModalAyuda from '@/components/modals/ModalAyuda.vue'
@@ -22,6 +23,7 @@ const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(30)
 const { aviso } = useAvisos(tiempoRestante)
+const { sonarAcierto, sonarFallo } = useSonidos()
 const pregunta = ref(null)
 const resultado = ref(null)
 const intrusos = ref([])
@@ -106,6 +108,7 @@ onUnmounted(() => detenerTemporizador())
 function onTiempoAgotado() {
     respondido.value = true
     esCorrecta.value = false
+    sonarFallo()
     enfocar(resultado)
 }
 
@@ -131,6 +134,9 @@ function seleccionarOpcion(imagen) {
     if (esCorrecta.value) {
         puntos.value += PUNTOS_ACIERTO
         acertados.value++
+        sonarAcierto()
+    } else {
+        sonarFallo()
     }
     if (dificultad === 'dificil') detenerTemporizador()
     enfocar(resultado)

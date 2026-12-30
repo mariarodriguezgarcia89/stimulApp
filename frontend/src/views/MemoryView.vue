@@ -5,6 +5,7 @@ import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import { usePartida } from '@/composables/usePartida'
 import { useTemporizador } from '@/composables/useTemporizador'
 import { useAvisos } from '@/composables/useAvisos'
+import { useSonidos } from '@/composables/useSonidos'
 import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import cartaReverso from '@/assets/carta-reverso.png'
@@ -22,6 +23,7 @@ const route = useRoute()
 const router = useRouter()
 const { tiempoRestante, tiempoGuardado, iniciarTemporizador, pausarTemporizador, detenerTemporizador } = useTemporizador(60)
 const { aviso, avisar } = useAvisos(tiempoRestante)
+const { sonarAcierto, sonarFallo } = useSonidos()
 const zonaCartas = ref(null)
 const tema = ref(null)
 const cartas = ref([])
@@ -187,6 +189,7 @@ function voltearCarta(carta) {
         if (carta1.valor === carta2.valor) {
             carta1.emparejada = true
             carta2.emparejada = true
+            sonarAcierto()
             acertados.value++
             avisar(`${nombre}. ¡Pareja! Llevas ${acertados.value} de ${totalParejas}.`)
             puntos.value += PUNTOS_ACIERTO
@@ -194,6 +197,7 @@ function voltearCarta(carta) {
             if (acertados.value === totalParejas) terminarPartida()
         } else {
             bloqueado.value = true
+            sonarFallo()
             avisar(`${nombre}. No son pareja.`)
             carta1.incorrecta = true
             carta2.incorrecta = true

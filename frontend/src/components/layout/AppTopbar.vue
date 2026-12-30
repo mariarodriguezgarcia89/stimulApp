@@ -5,6 +5,7 @@ import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
+import { useSonidos } from '@/composables/useSonidos'
 import avatarDefault from '@/assets/avatar-default.jpg'
 
 defineProps({
@@ -15,6 +16,7 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const uiStore = useUiStore()
+const { sonarAcierto } = useSonidos()
 const menuAbierto = ref(false)
 const botonMenu = ref(null)
 const primerEnlace = ref(null)
@@ -28,6 +30,12 @@ const enlaces = [
 function ir(ruta) {
   menuAbierto.value = false
   router.push(ruta)
+}
+
+// Al activarlos suena uno, para comprobar cómo se oye
+function alternarSonido() {
+  uiStore.toggleSonido()
+  sonarAcierto()
 }
 
 function cerrarSesion() {
@@ -59,6 +67,16 @@ onUnmounted(() => document.removeEventListener('keydown', alPulsarTecla))
         @click="menuAbierto = !menuAbierto">
         <span class="icono-menu" aria-hidden="true">☰</span>
         <span>Menú</span>
+      </button>
+      <!-- Solo los juegos tienen sonidos -->
+      <button
+        v-else
+        class="btn-acc"
+        @click="alternarSonido"
+        :aria-label="uiStore.sonido ? 'Quitar los sonidos' : 'Activar los sonidos'"
+        :title="uiStore.sonido ? 'Quitar los sonidos' : 'Activar los sonidos'">
+        <span class="circulo-acc" aria-hidden="true">{{ uiStore.sonido ? '🔔' : '🔕' }}</span>
+        <span class="label-acc" aria-hidden="true">Sonido</span>
       </button>
     </div>
 
