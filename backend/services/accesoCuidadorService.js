@@ -121,7 +121,7 @@ async function personasDe(email) {
     const registrado = await estaRegistrado(email);
     const personas = await Usuario.findAll({
         where: { [Op.or]: [quePermiten(email), { gestor_email: email }] },
-        attributes: ['id_usuario', 'nombre', 'apellidos', 'gestor_email', 'anio_nacimiento', 'activo', 'fecha_baja'],
+        attributes: ['id_usuario', 'nombre', 'apellidos', 'gestor_email', 'anio_nacimiento', 'recibe_informe', 'activo', 'fecha_baja'],
         order: [['nombre', 'ASC'], ['apellidos', 'ASC']],
         raw: true
     });
@@ -140,7 +140,7 @@ async function personasDe(email) {
             nombre: nombreDe(p),
             ultima_partida: ultimaDe.get(p.id_usuario) ?? null,
             gestionada: Boolean(p.gestor_email),
-            ...(p.gestor_email && { anio: p.anio_nacimiento, borrado_el: p.activo ? null : fechaBorrado(p.fecha_baja) })
+            ...(p.gestor_email && { anio: p.anio_nacimiento, recibe_correos: Boolean(p.recibe_informe), borrado_el: p.activo ? null : fechaBorrado(p.fecha_baja) })
         }))
     };
 }

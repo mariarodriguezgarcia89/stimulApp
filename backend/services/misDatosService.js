@@ -153,7 +153,7 @@ ${ficha([
 <h2>Privacidad y correos</h2>
 ${ficha([
         ['Política de privacidad aceptada', dia(consentimientos.aceptada)],
-        ['Informe mensual', consentimientos.recibe_informe_mensual ? 'Sí' : 'No'],
+        [gestion ? 'Informe mensual y avisos a tu cuidador' : 'Informe mensual', consentimientos.recibe_informe_mensual ? 'Sí' : 'No'],
         ['Recordatorio si no juegas', consentimientos.recibe_recordatorio ? 'Sí' : 'No']
     ])}
 </section>

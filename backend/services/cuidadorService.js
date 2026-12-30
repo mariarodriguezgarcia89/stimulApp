@@ -2,7 +2,7 @@
 // se le envían informes y avisos. El mismo enlace le sirve después para darse de baja
 const crypto = require('crypto');
 const { Usuario } = require('../models');
-const { enviarInvitacionCuidador, enviarAvisoPanel } = require('./emailService');
+const { enviarInvitacionCuidador, enviarAvisoPanel, notaBajaCuidador, notaCorreosGestor } = require('./emailService');
 
 const MS_ENTRE_INVITACIONES = 24 * 60 * 60 * 1000;
 
@@ -20,6 +20,16 @@ function estadoCuidador(usuario) {
 
 // Única condición para enviarle resultados de la persona
 const cuidadorRecibe = usuario => estadoCuidador(usuario) === 'aceptado';
+
+// A quién se envían el informe del cuidador y los avisos, y cómo puede dejar de recibirlos; null si a nadie.
+// Quien lleva la aplicación de la persona lo elige en los datos de ella (recibe_informe)
+function destinatarioCuidador(usuario) {
+    if (usuario.gestor_email) {
+        return usuario.recibe_informe ? { email: usuario.gestor_email, nombre: null, nota: notaCorreosGestor(usuario) } : null;
+    }
+    if (!cuidadorRecibe(usuario)) return null;
+    return { email: usuario.email_cuidador, nombre: usuario.nombre_cuidador, nota: notaBajaCuidador(tokenCuidador(usuario)) };
+}
 
 // Ver los resultados en la aplicación es un permiso aparte, que la persona da en su perfil
 const cuidadorPuedeVer = usuario => cuidadorRecibe(usuario) && Boolean(usuario.cuidador_panel_desde);
@@ -90,6 +100,6 @@ async function responderCuidador(usuario, acepta) {
 }
 
 module.exports = {
-    estadoCuidador, cuidadorRecibe, cuidadorPuedeVer, puedeReenviar, datosAutorizacion, invitarCuidador,
+    estadoCuidador, cuidadorRecibe, destinatarioCuidador, cuidadorPuedeVer, puedeReenviar, datosAutorizacion, invitarCuidador,
     guardarCuidador, buscarPorToken, responderCuidador, tokenCuidador
 };

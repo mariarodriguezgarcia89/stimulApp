@@ -43,7 +43,7 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
         <li>Para enviarte un informe al mes y un recordatorio si llevas una semana sin jugar. Puedes quitar los dos en tu perfil.</li>
         <li>Para enviar a tu cuidador un informe al mes y un aviso si tus resultados bajan bastante.</li>
         <li>Para que tu cuidador vea en StimulApp cuándo juegas y cómo te va. Es un permiso aparte: solo si lo marcas en tu perfil.</li>
-        <li>Si un cuidador te lleva la aplicación, para que él vea tus resultados y cuide de tus datos.</li>
+        <li>Si un cuidador te lleva la aplicación, para que él vea tus resultados, reciba por correo un informe al mes y un aviso si bajan bastante, y cuide de tus datos.</li>
       </ul>
       <p>Lo hacemos porque nos das tu permiso. Puedes retirarlo cuando quieras: quita a tu cuidador, desmarca que vea tus resultados, desactiva los correos o elimina tu cuenta. Lo que se hizo antes de retirarlo sigue siendo válido.</p>
 
@@ -74,11 +74,11 @@ const fecha = new Date(`${VERSION_PRIVACIDAD}T12:00:00`).toLocaleDateString('es-
 
       <h2>Si otra persona te lleva la aplicación</h2>
       <p>Tu cuidador puede añadirte sin que tengas correo ni contraseña. Entonces guardamos tu nombre, tu año de nacimiento, si él lo escribe, y tus partidas. Antes tiene que explicártelo y contar con tu permiso, o ser tu representante legal si tú no puedes decidirlo. Guardamos cuál de las dos cosas nos ha dicho.</p>
-      <p>Él puede ver tus resultados y cambiar, descargar o borrar tus datos. Si los borra, tiene 30 días para recuperarlos. Tú también puedes pedirnos que los borremos.</p>
+      <p>Él puede ver tus resultados, recibirlos en su correo y cambiar, descargar o borrar tus datos. Si los borra, tiene 30 días para recuperarlos. Tú también puedes pedirnos que los borremos.</p>
 
       <h2>Si eres cuidador</h2>
-      <p>La persona a la que cuidas nos dio tu nombre y tu correo. Los usamos solo para preguntarte si quieres recibir sus informes y, si aceptas, para enviártelos. Si esa persona te deja ver sus resultados, los usamos también para enviarte el enlace con el que entras y, si creas una contraseña, la guardamos de forma que nadie puede leerla. Todos los correos llevan un enlace para dejar de recibirlos. Borramos tus datos cuando esa persona te quita de su perfil o elimina su cuenta, y también puedes pedírnoslo tú.</p>
-      <p>Si te registras para llevarle la aplicación a otra persona, guardamos tu correo y cuándo aceptaste esta política. Los borramos cuando ya no llevas a nadie y pasas 30 días sin entrar.</p>
+      <p>La persona a la que cuidas nos dio tu nombre y tu correo. Los usamos solo para preguntarte si quieres recibir sus informes y, si aceptas, para enviártelos. Si esa persona te deja ver sus resultados, los usamos también para enviarte el enlace con el que entras y, si creas una contraseña, la guardamos de forma que nadie puede leerla. Los informes y los avisos llevan un enlace para dejar de recibirlos. Borramos tus datos cuando esa persona te quita de su perfil o elimina su cuenta, y también puedes pedírnoslo tú.</p>
+      <p>Si te registras para llevarle la aplicación a otra persona, guardamos tu correo y cuándo aceptaste esta política. Te enviamos sus informes y avisos, si los dejas marcados en los datos de esa persona. Los borramos cuando ya no llevas a nadie y pasas 30 días sin entrar.</p>
 
       <h2>Si cambiamos esta política</h2>
       <p>Te lo diremos al entrar en StimulApp y te pediremos que la aceptes de nuevo.</p>

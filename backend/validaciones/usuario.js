@@ -65,7 +65,9 @@ function validarPersona(body, { nueva }) {
         return { error: 'El año de nacimiento no es correcto. Escriba las cuatro cifras, por ejemplo 1944.' };
     if (nueva && !['persona', 'representante'].includes(body.permiso_de))
         return { error: 'Indique quién da el permiso para guardar sus resultados.' };
-    return { datos: { nombre, anio, permisoDe: body.permiso_de } };
+    if (typeof body.recibe_correos !== 'boolean')
+        return { error: 'Indique si quiere recibir el informe y los avisos.' };
+    return { datos: { nombre, anio, permisoDe: body.permiso_de, recibeCorreos: body.recibe_correos } };
 }
 
 // Devuelve { error } o { datos } con los campos ya limpios y normalizados

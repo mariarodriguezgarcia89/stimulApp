@@ -15,6 +15,7 @@ const nombreGuardado = ref('')
 const nombre = ref('')
 const anio = ref('')
 const permisoDe = ref('')
+const recibeCorreos = ref(true)
 const registrado = ref(true)
 const acepta = ref(false)
 const problema = ref('')
@@ -50,6 +51,7 @@ const cargar = () => intentar(async () => {
     const persona = lista.personas.find(p => p.id === Number(id) && p.gestionada && !p.borrado_el)
     if (!persona) return irALista()
     nombre.value = nombreGuardado.value = persona.nombre
+    recibeCorreos.value = persona.recibe_correos
     anio.value = persona.anio ? String(persona.anio) : ''
   }
   listo.value = true
@@ -59,7 +61,7 @@ onMounted(cargar)
 const guardar = () => intentar(async () => {
   const texto = anio.value.trim()
   // Si no son cifras, el servidor explica cómo escribirlo
-  const datos = { nombre: nombre.value, anio: texto === '' ? null : Number(texto) || 0 }
+  const datos = { nombre: nombre.value, anio: texto === '' ? null : Number(texto) || 0, recibe_correos: recibeCorreos.value }
   if (!nueva) {
     await cuidadorService.cambiarPersona(id, datos)
     nombre.value = nombreGuardado.value = nombre.value.trim()
@@ -115,6 +117,10 @@ const borrar = () => intentar(async () => {
           <label class="opcion"><input v-model="permisoDe" type="radio" value="representante" /> <span>No puede decidirlo y yo la represento legalmente</span></label>
           <p class="help-text">Ser familiar o cuidador no siempre basta para decidir por otra persona.</p>
         </fieldset>
+        <label class="casilla">
+          <input v-model="recibeCorreos" type="checkbox" />
+          <span>Quiero recibir en mi correo un informe al mes y un aviso si sus resultados bajan bastante.</span>
+        </label>
         <label v-if="nueva && !registrado" class="casilla">
           <input v-model="acepta" type="checkbox" />
           <span>He leído la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a> y acepto que StimulApp guarde mi correo y los datos de esta persona.</span>

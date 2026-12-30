@@ -1,7 +1,7 @@
 // Servicio de informes: genera PDFs de seguimiento cognitivo y los envía por correo a usuarios y cuidadores
 const { sequelize, Usuario, Partida } = require('../models/index.js');
-const { transporter, generarHTMLEmail, botonEmail, notaBajaCuidador, NOTA_PREFERENCIAS, urlWeb } = require('./emailService.js');
-const { cuidadorRecibe, tokenCuidador } = require('./cuidadorService.js');
+const { transporter, generarHTMLEmail, botonEmail, NOTA_PREFERENCIAS, urlWeb } = require('./emailService.js');
+const { destinatarioCuidador } = require('./cuidadorService.js');
 const puppeteer = require('puppeteer');
 const { Op } = require('sequelize');
 const fs = require('fs');
@@ -520,8 +520,10 @@ async function enviarInformes() {
     try {
         for (const usuario of usuarios) {
             try {
-                const paraCuidador = cuidadorRecibe(usuario);
-                if (!usuario.recibe_informe && !paraCuidador) continue;
+                const cuidador = destinatarioCuidador(usuario);
+                // Sin correo propio, recibe_informe es el del cuidador que le lleva la aplicación
+                const paraUsuario = usuario.recibe_informe && usuario.email;
+                if (!paraUsuario && !cuidador) continue;
 
                 const hoy = new Date();
                 const hace30dias = new Date();
@@ -536,11 +538,11 @@ async function enviarInformes() {
                 const historico = await obtenerHistorico(usuario.id_usuario, hace30dias);
                 const diasUso    = new Set(partidas.map(p => new Date(p.fecha).toDateString()));
                 const diasUnicos = diasUso.size;
-                if (usuario.recibe_informe) {
+                if (paraUsuario) {
                     await enviarInformeUsuario(browser, usuario, generarHTMLInformeUsuario(usuario, partidas, historico, diasUnicos));
                 }
-                if (paraCuidador) {
-                    await enviarInformeCuidador(browser, usuario, generarHTMLCuidador(usuario, partidas, historico, diasUnicos));
+                if (cuidador) {
+                    await enviarInformeCuidador(browser, usuario, cuidador, generarHTMLCuidador(usuario, partidas, historico, diasUnicos));
                 }
 
                 // Solo el id en el log: nada de datos personales
@@ -608,23 +610,23 @@ async function enviarInformeUsuario(browser, usuario, htmlInforme) {
     });
 }
 
-async function enviarInformeCuidador(browser, usuario, htmlInforme) {
+async function enviarInformeCuidador(browser, usuario, destinatario, htmlInforme) {
     const nombre = escaparHTML(usuario.nombre);
-    const cuidador = escaparHTML(usuario.nombre_cuidador || '');
+    const cuidador = escaparHTML(destinatario.nombre || '');
     const informe = incrustarRecursos(htmlInforme);
     const enlace = guardarInforme(informe, usuario.id_usuario);
     const pdf = await crearPDF(browser, informe, { conGraficos: true });
 
     await transporter.sendMail({
         from:        process.env.EMAIL_USER,
-        to:          usuario.email_cuidador,
+        to:          destinatario.email,
         subject:     `Informe mensual de ${usuario.nombre} — StimulApp 📋`,
         html:        generarHTMLEmail({
             saludo:  cuidador ? `Hola, ${cuidador}:` : 'Hola:',
             icono:   '📋',
             titulo:  `Informe mensual de ${nombre}`,
             cuerpo:  `<p>Le adjuntamos el informe de seguimiento cognitivo correspondiente al último mes de actividad de <strong>${nombre}</strong> en StimulApp. Puede consultarlo en PDF adjunto o verlo online pulsando el botón.</p>`,
-            boton:   botonEmail(enlace, 'Ver informe online') + notaBajaCuidador(tokenCuidador(usuario))
+            boton:   botonEmail(enlace, 'Ver informe online') + destinatario.nota
         }),
         attachments: [{ filename: 'informe_cuidador.pdf', content: pdf }]
     });

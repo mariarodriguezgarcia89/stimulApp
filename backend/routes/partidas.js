@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth').conConsentimiento;
 const { sequelize, Partida, Estadistica, Juego, Usuario } = require('../models');
-const { cuidadorRecibe, tokenCuidador } = require('../services/cuidadorService');
+const { destinatarioCuidador } = require('../services/cuidadorService');
 const { enviarCorreoAlCuidador } = require('../services/emailService');
 const { validarPartida, esNivelDeJuego } = require('../validaciones/partida');
 const { resumirSesion } = require('../services/sesionService');
@@ -15,7 +15,7 @@ const { compararRendimiento, NIVEL, MIN_PARTIDAS_RECIENTES } = require('../servi
 // Como mucho, un aviso por juego cada 7 días: sin esto se enviaba uno por cada partida baja
 const DIAS_ENTRE_ALERTAS = 7;
 const MS_DIA = 24 * 60 * 60 * 1000;
-const NOMBRE_NIVEL = { facil: 'fácil', dificil: 'difícil' };
+const NOMBRE_NIVEL = { facil: 'Normal', dificil: 'Avanzado' };
 
 // GET /partidas/mis-partidas — devuelve todas las partidas del usuario autenticado
 router.get('/mis-partidas', auth, async (req, res) => {
@@ -54,7 +54,8 @@ router.get('/sesion-hoy', auth, async (req, res) => {
 // Decide si hay que avisar al cuidador tras guardar una partida. Devuelve los datos del aviso o null.
 // Compara solo partidas del mismo nivel: en Memory, 40 puntos es el máximo en fácil y la mitad en difícil
 async function comprobarCaida({ usuario, juegoId, nivel, estadistica, transaction }) {
-    if (!cuidadorRecibe(usuario)) return null;
+    const cuidador = destinatarioCuidador(usuario);
+    if (!cuidador) return null;
 
     const ultimaAlerta = estadistica.ultima_alerta;
     if (ultimaAlerta && Date.now() - new Date(ultimaAlerta).getTime() < DIAS_ENTRE_ALERTAS * MS_DIA) return null;
@@ -76,9 +77,9 @@ async function comprobarCaida({ usuario, juegoId, nivel, estadistica, transactio
     // Se marca ya, dentro de la transacción, para que dos partidas seguidas no envíen dos avisos
     await estadistica.update({ ultima_alerta: new Date() }, { transaction });
     return {
-        emailCuidador: usuario.email_cuidador,
-        nombreCuidador: usuario.nombre_cuidador,
-        token: tokenCuidador(usuario),
+        emailCuidador: cuidador.email,
+        nombreCuidador: cuidador.nombre,
+        nota: cuidador.nota,
         nombreUsuario: usuario.nombre,
         nivel: NOMBRE_NIVEL[nivel],
         mediaUltimas: comparacion.actual,
@@ -138,7 +139,7 @@ router.post('/nueva-partida', auth, async (req, res) => {
             // partidas a la vez (dos pestañas, un reintento), se procesan de una en una
             // y no se pierde ninguna suma ni se duplica la fila de estadísticas
             const usuario = await Usuario.findByPk(req.user.id, {
-                attributes: ['id_usuario', 'nombre', 'nombre_cuidador', 'email_cuidador', 'cuidador_autorizado_en', 'cuidador_aceptado_en', 'cuidador_rechazado_en'],
+                attributes: ['id_usuario', 'nombre', 'nombre_cuidador', 'email_cuidador', 'cuidador_autorizado_en', 'cuidador_aceptado_en', 'cuidador_rechazado_en', 'gestor_email', 'recibe_informe'],
                 transaction: t,
                 lock: t.LOCK.UPDATE
             });

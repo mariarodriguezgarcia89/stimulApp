@@ -21,7 +21,7 @@ const transporter = nodemailer.createTransport({
 
 // Avisa al cuidador de que las últimas partidas de un juego han bajado bastante.
 // El tono es tranquilo a propósito: unas pocas partidas bajas pueden deberse a un mal día
-async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsuario, nombreJuego, nivel, mediaUltimas, mediaHabitual, token }) {
+async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsuario, nombreJuego, nivel, mediaUltimas, mediaHabitual, nota }) {
     // Los nombres los escribe el usuario: se escapan antes de meterlos en el HTML
     const usuario  = escaparHTML(nombreUsuario);
     const cuidador = escaparHTML((nombreCuidador || '').trim());
@@ -46,7 +46,7 @@ async function enviarCorreoAlCuidador({ emailCuidador, nombreCuidador, nombreUsu
         cuerpo:  `<p>En sus últimas 3 partidas de <strong>${nombreJuego}</strong> (nivel ${nivel}), ${usuario} ha sacado menos puntos de lo habitual: ${mediaUltimas} de media, cuando suele rondar los ${mediaHabitual}.</p>
                   <p>Puede deberse al cansancio, a un mal día o a una distracción. Este aviso es orientativo, no un diagnóstico.</p>`,
         bloqueDestacado,
-        boton: notaBajaCuidador(token)
+        boton: nota
     });
 
     const mailOptions = {
@@ -182,6 +182,9 @@ const notaEmail = html => `<p style="font-size:16px; line-height:1.6; color:#6B5
 
 const notaBajaCuidador = token => notaEmail(`Recibe este correo porque aceptó ser su cuidador. Si ya no quiere recibirlos, <a href="${enlaceCuidador(token)}" style="color:#7B2D3E;">dese de baja aquí</a>.`);
 
+// Para quien lleva la aplicación de la persona: los quita en los datos de ella, con su sesión
+const notaCorreosGestor = ({ id_usuario, nombre }) => notaEmail(`Recibe este correo porque le lleva la aplicación a ${escaparHTML(nombre)}. Si ya no quiere recibirlos, <a href="${urlWeb()}/cuidador/personas/${id_usuario}/datos" style="color:#7B2D3E;">desmárquelo en los datos de esa persona</a>.`);
+
 const NOTA_PREFERENCIAS = notaEmail('Si no quieres recibir estos correos, puedes quitarlos en la aplicación: Perfil → Correos.');
 
 // Botón de los correos, grande para que sea fácil de pulsar en el móvil
@@ -218,6 +221,7 @@ module.exports = {
     enviarEnlaceCuidador,
     enviarRegistroCuidador,
     notaBajaCuidador,
+    notaCorreosGestor,
     NOTA_PREFERENCIAS,
     urlWeb,
     transporter,
