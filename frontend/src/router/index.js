@@ -11,6 +11,8 @@ import ConsentimientoView from '@/views/ConsentimientoView.vue'
 import CuidadorView from '@/views/CuidadorView.vue'
 import EntrarCuidadorView from '@/views/EntrarCuidadorView.vue'
 import PersonasCuidadorView from '@/views/PersonasCuidadorView.vue'
+import RegistroCuidadorView from '@/views/RegistroCuidadorView.vue'
+import DatosPersonaView from '@/views/DatosPersonaView.vue'
 import ResultadosCuidadorView from '@/views/ResultadosCuidadorView.vue'
 import PerfilView from '@/views/PerfilView.vue'
 import MenuView from '@/views/MenuView.vue'
@@ -101,6 +103,21 @@ const router = createRouter({
       path: '/cuidador/personas',
       name: 'PersonasCuidador',
       component: PersonasCuidadorView
+    },
+    {
+      path: '/cuidador/registro',
+      name: 'RegistroCuidador',
+      component: RegistroCuidadorView
+    },
+    {
+      path: '/cuidador/personas/nueva',
+      name: 'NuevaPersona',
+      component: DatosPersonaView
+    },
+    {
+      path: '/cuidador/personas/:id(\\d+)/datos',
+      name: 'DatosPersona',
+      component: DatosPersonaView
     },
     {
       path: '/cuidador/personas/:id(\\d+)',

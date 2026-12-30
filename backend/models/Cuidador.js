@@ -1,4 +1,5 @@
-// Modelo Sequelize para la tabla cuidadores: los que han creado una contraseña para entrar sin el enlace del correo
+// Modelo Sequelize para la tabla cuidadores: los que se han registrado para llevar la aplicación de otra persona
+// y los que han creado una contraseña para entrar sin el enlace del correo
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
@@ -18,8 +19,12 @@ const Cuidador = sequelize.define('cuidadores', {
 
     password_hash: {
         type: DataTypes.STRING,
-        allowNull: false
-    }
+        allowNull: true
+    },
+
+    // Versión de la política de privacidad que aceptó al registrarse y cuándo (null si solo mira resultados)
+    privacidad_version: { type: DataTypes.STRING(20), allowNull: true },
+    privacidad_aceptada_en: { type: DataTypes.DATE, allowNull: true }
 
 }, { freezeTableName: true });
 

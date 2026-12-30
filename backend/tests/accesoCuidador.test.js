@@ -26,7 +26,9 @@ let usuario, correos, accesos, cuentas;
 
 const permite = () => usuario.activo && cuidadorPuedeVer(usuario);
 const coincide = (fila, where) => Object.entries(where).every(([campo, valor]) =>
-    valor?.[Op.gt] ? fila[campo] > valor[Op.gt] : fila[campo] === valor);
+    valor?.[Op.gt] ? fila[campo] > valor[Op.gt]
+        : valor?.[Op.in] ? valor[Op.in].includes(fila[campo])
+            : fila[campo] === valor);
 
 beforeEach(() => {
     mock.restoreAll();
@@ -43,10 +45,11 @@ beforeEach(() => {
     usuario.toJSON = () => ({ ...usuario });
     mock.method(Usuario, 'findByPk', async () => usuario);
     mock.method(Usuario, 'count', async ({ where }) => (where.email_cuidador === usuario.email_cuidador && permite() ? 1 : 0));
-    mock.method(Usuario, 'findAll', async ({ where }) => (where.email_cuidador === usuario.email_cuidador && permite() ? [usuario] : []));
+    mock.method(Usuario, 'findAll', async ({ where }) => (where[Op.or][0].email_cuidador === usuario.email_cuidador && permite() ? [usuario] : []));
     mock.method(Partida, 'findAll', async () => [{ usuario_id: 7, ultima: '2026-12-30T10:00:00.000Z' }]);
     mock.method(AccesoCuidador, 'create', async datos => { accesos.push({ id_acceso: accesos.length + 1, createdAt: new Date(), update(cambios) { Object.assign(this, cambios); }, ...datos }); });
     mock.method(Cuidador, 'upsert', async datos => { cuentas[datos.email] = datos; });
+    mock.method(Cuidador, 'count', async () => 0);
     mock.method(Cuidador, 'findOne', async ({ where }) => cuentas[where.email] ?? null);
     mock.method(AccesoCuidador, 'count', async ({ where }) => accesos.filter(a => coincide(a, where)).length);
     mock.method(AccesoCuidador, 'findOne', async ({ where }) => accesos.find(a => coincide(a, where)) ?? null);
@@ -133,7 +136,7 @@ test('el enlace sirve una vez y abre una sesión de 30 días', async () => {
     assert.equal((await entrar(token)).body.codigo, 'ENLACE_NO_VALIDO');
 
     const lista = await personas(res.headers['set-cookie'][0].split(';')[0]);
-    assert.deepEqual(lista.body, [{ id: 7, nombre: 'Carmen Prueba', ultima_partida: '2026-12-30T10:00:00.000Z' }]);
+    assert.deepEqual(lista.body, { registrado: false, con_lista: false, personas: [{ id: 7, nombre: 'Carmen Prueba', ultima_partida: '2026-12-30T10:00:00.000Z', gestionada: false }] });
     assert.equal(lista.headers['cache-control'], 'no-store');
 });
 
@@ -151,11 +154,11 @@ test('no se entra con un enlace caducado, inventado ni con el de los correos', a
 
 test('deja de ver a la persona en cuanto pierde el permiso o la cuenta se cierra', async () => {
     const cookie = await iniciarSesion();
-    assert.equal((await personas(cookie)).body.length, 1);
+    assert.equal((await personas(cookie)).body.personas.length, 1);
     for (const cambio of [{ cuidador_panel_desde: null }, { cuidador_rechazado_en: new Date() }, { activo: false }, { email_cuidador: 'ana@ejemplo.com' }]) {
         const antes = { ...usuario };
         Object.assign(usuario, cambio);
-        assert.deepEqual((await personas(cookie)).body, [], Object.keys(cambio)[0]);
+        assert.deepEqual((await personas(cookie)).body.personas, [], Object.keys(cambio)[0]);
         Object.assign(usuario, antes);
     }
 });
@@ -192,7 +195,7 @@ test('puede crear una contraseña desde el enlace y entrar con ella', async () =
 
     const res = await login('clave-larga-1', ' LUIS@ejemplo.com ');
     assert.equal(res.status, 204);
-    assert.equal((await personas(res.headers['set-cookie'][0].split(';')[0])).body.length, 1);
+    assert.equal((await personas(res.headers['set-cookie'][0].split(';')[0])).body.personas.length, 1);
     assert.equal((await login('otra-clave-1')).status, 401);
     assert.equal((await login('clave-larga-1', 'ana@ejemplo.com')).status, 401);
     assert.equal((await login({ $ne: 1 })).status, 400);
@@ -204,7 +207,7 @@ test('con contraseña tampoco ve a quien le ha quitado el permiso', async () => 
     await entrar(tokenDelCorreo(), 'clave-larga-1');
     usuario.cuidador_panel_desde = null;
     const res = await login('clave-larga-1');
-    assert.deepEqual((await personas(res.headers['set-cookie'][0].split(';')[0])).body, []);
+    assert.deepEqual((await personas(res.headers['set-cookie'][0].split(';')[0])).body.personas, []);
 });
 
 test('al aceptar por primera vez entra sin pedir otro enlace; después, el enlace del correo ya no abre nada', async () => {
@@ -215,7 +218,7 @@ test('al aceptar por primera vez entra sin pedir otro enlace; después, el enlac
     assert.equal((await enlace()).status, 403);
 
     const cookie = (await responder(true)).headers['set-cookie'][0].split(';')[0];
-    assert.equal((await personas(cookie)).body[0].nombre, 'Carmen Prueba');
+    assert.equal((await personas(cookie)).body.personas[0].nombre, 'Carmen Prueba');
 
     for (const acepta of [true, false, true]) assert.equal((await responder(acepta)).headers['set-cookie'], undefined);
 
@@ -244,7 +247,7 @@ test('ve los resultados solo de quien le da permiso', async () => {
 
     const { body, headers } = await ver(7);
     assert.equal(body.nombre, 'Carmen Prueba');
-    assert.equal(body.cuida_a_varias, false);
+    assert.equal(body.con_lista, false);
     assert.equal(body.juegos[0].partidas[0].puntuacion, 40);
     assert.equal(headers['cache-control'], 'no-store');
     assert.deepEqual(partidas.mock.calls[0].arguments[0].where, { usuario_id: 7 });

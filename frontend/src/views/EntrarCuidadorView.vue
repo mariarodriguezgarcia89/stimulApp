@@ -144,6 +144,7 @@ const pedirEnlace = () => intentar(async () => {
       <button type="button" class="btn-volver" @click="problema = ''; cambiarModo(!conPassword)">
         {{ conPassword ? 'No tengo contraseña o la he olvidado' : 'Entrar con contraseña' }}
       </button>
+      <p class="registro-link">¿Quiere llevarle la aplicación a otra persona? <RouterLink to="/cuidador/registro">Regístrese</RouterLink></p>
       <p class="registro-link"><RouterLink to="/login">Volver a iniciar sesión</RouterLink></p>
       <p class="registro-link"><RouterLink to="/privacidad">Política de privacidad</RouterLink></p>
     </form>

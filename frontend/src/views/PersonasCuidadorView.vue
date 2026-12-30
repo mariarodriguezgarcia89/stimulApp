@@ -1,6 +1,6 @@
 <script setup>
-// Personas que dejan al cuidador ver sus resultados. Sin sesión, lleva a pedir el enlace; si solo
-// hay una, va directamente a sus resultados
+// Personas que dejan al cuidador ver sus resultados y personas a las que lleva la aplicación. Sin sesión,
+// lleva a pedir el enlace; si solo mira los de una persona, va directamente a sus resultados
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import cuidadorService from '@/services/cuidadorService'
@@ -19,14 +19,30 @@ async function cargar() {
   problema.value = ''
   try {
     const lista = await cuidadorService.obtenerPersonas()
-    if (lista.length === 1) return router.replace(resultados(lista[0]))
-    personas.value = lista
+    if (!lista.con_lista && lista.personas.length) return router.replace(resultados(lista.personas[0]))
+    personas.value = lista.personas
   } catch (err) {
     if (err.response?.status === 401) return router.replace({ name: 'EntrarCuidador' })
     problema.value = 'No se han podido cargar los datos. Compruebe su conexión a internet e inténtelo de nuevo.'
   }
 }
 onMounted(cargar)
+
+const recuperando = ref(false)
+async function recuperar(persona) {
+  if (recuperando.value) return
+  recuperando.value = true
+  try {
+    await cuidadorService.recuperarPersona(persona.id)
+    await cargar()
+  } catch {
+    problema.value = 'No se ha podido recuperar. Compruebe su conexión a internet e inténtelo de nuevo.'
+  } finally {
+    recuperando.value = false
+  }
+}
+
+const enFecha = fecha => new Date(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
 </script>
 
 <template>
@@ -40,11 +56,22 @@ onMounted(cargar)
         <ul v-if="personas.length" class="personas">
           <li v-for="persona in personas" :key="persona.id" class="persona">
             <h2>{{ persona.nombre }}</h2>
-            <p>{{ persona.ultima_partida ? `Jugó por última vez ${haceCuanto(persona.ultima_partida)}.` : 'Todavía no ha jugado.' }}</p>
-            <RouterLink :to="resultados(persona)" class="btn-principal enlace-boton">Ver sus resultados<span class="solo-lector"> de {{ persona.nombre }}</span></RouterLink>
+            <template v-if="persona.borrado_el">
+              <p>Se borrará el {{ enFecha(persona.borrado_el) }}.</p>
+              <button type="button" class="btn-volver enlace-boton" :disabled="recuperando" @click="recuperar(persona)">Recuperar<span class="solo-lector"> a {{ persona.nombre }}</span></button>
+            </template>
+            <template v-else>
+              <p>{{ persona.ultima_partida ? `Jugó por última vez ${haceCuanto(persona.ultima_partida)}.` : 'Todavía no ha jugado.' }}</p>
+              <RouterLink :to="resultados(persona)" class="btn-principal enlace-boton">Ver sus resultados<span class="solo-lector"> de {{ persona.nombre }}</span></RouterLink>
+              <RouterLink v-if="persona.gestionada" :to="{ name: 'DatosPersona', params: { id: persona.id } }" class="btn-volver enlace-boton">Sus datos<span class="solo-lector">: {{ persona.nombre }}</span></RouterLink>
+            </template>
           </li>
         </ul>
-        <p v-else>Ahora mismo nadie comparte sus resultados con usted. La persona a la que cuida puede darle permiso en su perfil, en la pestaña <strong>Cuidador</strong>.</p>
+        <template v-else>
+          <p>Todavía no hay nadie en su lista.</p>
+          <p>Si la persona a la que cuida tiene su propia cuenta, puede darle permiso en su perfil, en la pestaña <strong>Cuidador</strong>. Si no puede llevarla sola, añádala usted.</p>
+        </template>
+        <RouterLink to="/cuidador/personas/nueva" class="btn-volver enlace-boton">+ Añadir a una persona</RouterLink>
       </template>
       <p v-else-if="!problema" role="status">Cargando…</p>
 

@@ -16,7 +16,7 @@ const AccesoCuidador = sequelize.define('accesos_cuidador', {
         allowNull: false
     },
 
-    // 'enlace' (el del correo, de un solo uso) o 'sesion' (la cookie del dispositivo)
+    // 'enlace' (el del correo, de un solo uso), 'registro' (igual, pero además lo registra) o 'sesion' (la cookie del dispositivo)
     tipo: {
         type: DataTypes.STRING(10),
         allowNull: false

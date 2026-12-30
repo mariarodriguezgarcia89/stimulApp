@@ -151,6 +151,26 @@ async function enviarEnlaceCuidador({ email, token }) {
     });
 }
 
+// Confirma el correo de quien se registra como cuidador
+async function enviarRegistroCuidador({ email, token }) {
+    const html = generarHTMLEmail({
+        saludo: 'Hola:',
+        icono:  '🤝',
+        titulo: 'Confirme su correo',
+        cuerpo: `<p>Pulse el botón para terminar su registro como cuidador en StimulApp. Después podrá añadir a la persona a la que cuida.</p>
+                 <p>El enlace funciona durante <strong>15 minutos</strong> y solo se puede usar una vez.</p>
+                 <p>No reenvíe este correo. Si no lo ha pedido, no tiene que hacer nada: no guardaremos su correo.</p>`,
+        boton:  botonEmail(`${urlWeb()}/cuidador/entrar#${token}`, 'Confirmar y entrar')
+    });
+
+    await transporter.sendMail({
+        from:    process.env.EMAIL_USER,
+        to:      email,
+        subject: 'Confirme su correo — StimulApp',
+        html
+    });
+}
+
 // Dirección de la aplicación (la primera de FRONTEND_URL)
 const urlWeb = () => (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
 
@@ -196,6 +216,7 @@ module.exports = {
     enviarInvitacionCuidador,
     enviarAvisoPanel,
     enviarEnlaceCuidador,
+    enviarRegistroCuidador,
     notaBajaCuidador,
     NOTA_PREFERENCIAS,
     urlWeb,
