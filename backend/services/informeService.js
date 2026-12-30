@@ -27,14 +27,16 @@ const INFO_JUEGOS = {
     1: { nombre: 'Acaba el Refrán',      area: 'Lenguaje · Memoria semántica',       areaCognitiva: 'Memoria semántica' },
     2: { nombre: 'Encuentra el Intruso',  area: 'Atención · Funciones ejecutivas',    areaCognitiva: 'Atención selectiva' },
     3: { nombre: 'Memory',               area: 'Memoria visual · Atención espacial',  areaCognitiva: 'Memoria visual' },
-    4: { nombre: 'La compra',            area: 'Cálculo · Funciones ejecutivas',     areaCognitiva: 'Cálculo' }
+    4: { nombre: 'La compra',            area: 'Cálculo · Funciones ejecutivas',     areaCognitiva: 'Cálculo' },
+    5: { nombre: 'Paso a paso',          area: 'Planificación · Funciones ejecutivas', areaCognitiva: 'Planificación' }
 };
 
 const COLORES_JUEGO = {
     1: '#7B2D3E',
     2: '#3A6B4A',
     3: '#1A4A6B',
-    4: '#8A5A12'
+    4: '#8A5A12',
+    5: '#5B4A8A'
 };
 
 // Cómo se muestra cada nivel de rendimiento: clase CSS y color, etiqueta para el cuidador,
@@ -391,6 +393,10 @@ const AREA_JUEGO = {
     4: {
         tareas: 'cálculo y manejo del dinero',
         observar: 'le cuesta contar el dinero, comprobar el cambio o hacer la compra'
+    },
+    5: {
+        tareas: 'planificación y organización de tareas',
+        observar: 'le cuesta seguir los pasos de tareas habituales, como cocinar o poner la lavadora'
     }
 };
 
@@ -474,6 +480,18 @@ function obtenerConsejoUsuario(juegoId, nivel) {
                 "Separa las monedas de tu monedero por su valor.",
                 "Cuenta de 5 en 5 hasta 50, y luego de 10 en 10 hasta 100.",
                 "Junta 2 euros con monedas de distintas maneras."
+            ]
+        },
+        5: { // Paso a paso
+            bajas: [
+                "Antes de cocinar, repasa la receta y piensa qué harás primero.",
+                "Escribe por la mañana tres cosas que quieras hacer hoy y en qué orden.",
+                "Explica a alguien, paso a paso, cómo se hace tu plato preferido."
+            ],
+            muyBajas: [
+                "Haz una sola cosa cada vez y termínala antes de empezar otra.",
+                "Prepara todo lo que necesitas antes de ponerte con una tarea.",
+                "Di en voz alta cada paso mientras preparas el desayuno."
             ]
         }
     };

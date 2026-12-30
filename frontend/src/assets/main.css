@@ -1171,8 +1171,8 @@ select:focus {
   color: var(--color-texto);
 }
 
-[data-theme="dark"] .tarjeta-juego[data-juego="1"] .icono-juego,
-[data-theme="dark"] .tarjeta-juego[data-juego="2"] .icono-juego {
+/* Todos menos Memory, que se ve bien en los dos modos */
+[data-theme="dark"] .tarjeta-juego:not([data-juego="3"]) .icono-juego {
   filter: invert(1);
 }
 

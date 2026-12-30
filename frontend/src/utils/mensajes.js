@@ -118,6 +118,23 @@ export const instruccionesCompraDificil = [
   '🏁 La partida acaba después de 5 compras.'
 ]
 
+export const instruccionesPasosFacil = [
+  '📝 Verás una tarea de cada día con sus 4 pasos desordenados.',
+  '👆 Toca el paso que se hace primero, luego el siguiente, y así hasta el último.',
+  '💡 Si te equivocas, prueba con otro. Al segundo fallo te señalamos cuál es.',
+  '✅ Cada tarea sin fallos son 10 puntos; con un solo fallo, 5.',
+  '🏁 La partida acaba después de 3 tareas.'
+]
+
+export const instruccionesPasosDificil = [
+  '📝 Verás una tarea de cada día con sus 6 pasos desordenados.',
+  '👆 Toca el paso que se hace primero, luego el siguiente, y así hasta el último.',
+  '💡 Si te equivocas, prueba con otro. Al segundo fallo te señalamos cuál es.',
+  '✅ Cada tarea sin fallos son 10 puntos; con un solo fallo, 5.',
+  '⏱ Tienes un minuto y medio para cada tarea.',
+  '🏁 La partida acaba después de 3 tareas.'
+]
+
 export const mensajesTendencia = {
   titulos: {
     cargando: 'Calculando tu tendencia...',
@@ -205,6 +222,15 @@ export const elementosTableroCompra = (dificultad) => [
   { icono: '🛒', nombre: 'Compra', descripcion: 'Indica en qué compra vas de las 5 en total.' },
   { icono: '⭐', nombre: 'Puntos', descripcion: 'Los puntos que llevas acumulados. Ganas 10 por cada acierto a la primera.' },
   { icono: '✅', nombre: 'Aciertos', descripcion: 'Cuántas compras has resuelto a la primera.' },
+  ...(dificultad === 'dificil' ? [elementoTiempo] : []),
+  elementoSalir,
+  elementoAyuda
+]
+
+export const elementosTableroPasos = (dificultad) => [
+  { icono: '📝', nombre: 'Tarea', descripcion: 'Indica en qué tarea vas de las 3 en total.' },
+  { icono: '⭐', nombre: 'Puntos', descripcion: 'Los puntos que llevas acumulados.' },
+  { icono: '✅', nombre: 'Aciertos', descripcion: 'Cuántas tareas has ordenado sin equivocarte.' },
   ...(dificultad === 'dificil' ? [elementoTiempo] : []),
   elementoSalir,
   elementoAyuda

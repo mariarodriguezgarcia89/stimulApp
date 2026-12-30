@@ -36,6 +36,12 @@ const JUEGOS = {
     titulo: '¿Cómo quieres jugar?',
     descripcionFacil: 'Paga cada compra con el dinero justo. Los precios son sencillos y no hay prisa.',
     descripcionDificil: 'Precios con céntimos y, a veces, dar el cambio. Tienes un minuto por compra.'
+  },
+  pasos: {
+    icono: '📝',
+    titulo: '¿Cómo quieres jugar?',
+    descripcionFacil: 'Ordena los 4 pasos de cada tarea. No hay prisa.',
+    descripcionDificil: 'Tareas más largas, de 6 pasos. Tienes un minuto y medio para cada una.'
   }
 }
 
@@ -111,6 +117,15 @@ function seleccionarDificultad(nivel) {
             <h2>La compra</h2>
             <p>Paga con monedas y billetes. Ejercita tu cálculo.</p>
             <button class="btn-principal">¡Jugar! <span class="solo-lector">a La compra</span></button>
+          </div>
+        </div>
+
+        <div class="tarjeta-juego caja" @click="juegoSeleccionado = 'pasos'">
+          <img src="@/assets/icono-pasos.svg" alt="" class="logo-juego icono-oscuro" />
+          <div class="juego-detalle">
+            <h2>Paso a paso</h2>
+            <p>Ordena los pasos de una tarea. Ejercita tu planificación.</p>
+            <button class="btn-principal">¡Jugar! <span class="solo-lector">a Paso a paso</span></button>
           </div>
         </div>
       </div>
@@ -192,6 +207,13 @@ function seleccionarDificultad(nivel) {
   box-shadow: var(--sombra-l);
 }
 
+/* Si la última se queda sola en su fila, va centrada y del mismo ancho que las demás */
+.tarjeta-juego:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--esp-5)) / 2);
+}
+
 .logo-juego { width: 104px; height: 104px; flex-shrink: 0; object-fit: contain; }
 
 /* El texto ocupa el hueco y el botón queda siempre al pie */
@@ -254,6 +276,8 @@ function seleccionarDificultad(nivel) {
     padding: var(--esp-4);
     gap: var(--esp-4);
   }
+
+  .tarjeta-juego:last-child:nth-child(odd) { width: 100%; }
 
   .logo-juego {
     width: 64px;

@@ -7,6 +7,7 @@ import iconoRefran from '@/assets/icono-refran.png'
 import iconoMemory from '@/assets/icono-memory.png'
 import iconoIntruso from '@/assets/icono-intruso.png'
 import iconoCompra from '@/assets/icono-compra.svg'
+import iconoPasos from '@/assets/icono-pasos.svg'
 import { mensajesTendencia, mensajesStats, mensajesGrafico, mensajesComparar } from '@/utils/mensajes'
 import fondoEstadisticas from '@/assets/fondo-estadisticas.png'
 import es from 'apexcharts/dist/locales/es.json'
@@ -15,7 +16,8 @@ const juegos = [
   { id: 1, nombre: 'Acaba el refrán', icono: iconoRefran },
   { id: 2, nombre: 'Encuentra el intruso', icono: iconoIntruso },
   { id: 3, nombre: 'Memory', icono: iconoMemory },
-  { id: 4, nombre: 'La compra', icono: iconoCompra }
+  { id: 4, nombre: 'La compra', icono: iconoCompra },
+  { id: 5, nombre: 'Paso a paso', icono: iconoPasos }
 ]
 
 const juegoSeleccionado = ref(null)
@@ -442,7 +444,7 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
 /* ── SELECTOR DE JUEGO ── */
 .selector-juegos {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -824,6 +826,8 @@ watch(juegoSeleccionado, async (nuevoJuegoId) => {
     padding: 12px 6px;
     gap: 6px;
   }
+
+  .tarjeta-juego:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
   .icono-juego {
     width: 40px;
