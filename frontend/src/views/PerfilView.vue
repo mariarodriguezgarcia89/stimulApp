@@ -7,6 +7,8 @@ import { cerrarSesion } from '@/services/sesionRecordada'
 import usuarioService from '@/services/usuarioService'
 import { mensajes, MIN_PASSWORD } from '@/utils/mensajes.js'
 import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFecha } from '@/utils/fechas.js'
+import { useErroresCampo } from '@/composables/useErroresCampo'
+import ErrorCampo from '@/components/ErrorCampo.vue'
 import avatarDefault from '@/assets/avatar-default.jpg'
 import fondoPerfil from '@/assets/fondo-perfil.png'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
@@ -38,7 +40,8 @@ const confirmarPassword = ref('')
 const mostrarActual = ref(false)
 const mostrarPassword = ref(false)
 const mostrarConfirmar = ref(false)
-const errores = ref([])
+const errorGeneral = ref('')
+const { errores, comprobar, corregir, atributos } = useErroresCampo()
 const exito = ref('')
 const guardando = ref(false)
 const eliminando = ref(false)
@@ -78,7 +81,7 @@ onMounted(() => {
     .catch(err => {
       // El 401 ya lo gestiona el interceptor de api.js (cierra sesión y explica el motivo)
       if (err.response?.status === 401) return
-      errores.value = [mensajes.errorServidor]
+      errorGeneral.value = mensajes.errorServidor
     })
 })
 
@@ -106,13 +109,13 @@ const pidePermiso = computed(() => Boolean(emailCuidador.value.trim())
   && (emailCuidadorCambiado.value || cuidadorEstado.value === 'sin_autorizar'))
 
 async function reenviarInvitacion() {
-  errores.value = []
+  errorGeneral.value = ''
   exito.value = ''
   try {
     actualizarCuidador(await usuarioService.reenviarInvitacion())
     exito.value = '✅ Hemos vuelto a escribir a tu cuidador.'
   } catch (err) {
-    errores.value.push(err.response?.data?.error || mensajes.errorServidor)
+    errorGeneral.value = err.response?.data?.error || mensajes.errorServidor
   }
 }
 
@@ -122,27 +125,43 @@ function quitarCuidador() {
   handleGuardar()
 }
 
+// Pestaña en la que está cada campo que puede fallar
+const PESTANA = {
+  nombre: 'datos', apellidos: 'datos', fecha: 'datos',
+  passwordActual: 'password', nuevaPassword: 'password', confirmarPassword: 'password',
+  emailCuidador: 'cuidador', autorizaCuidador: 'cuidador'
+}
+const conErrores = pestana => Object.keys(errores.value).some(campo => PESTANA[campo] === pestana)
+
+// Señala los campos que fallan y abre la pestaña del primero, que podría estar oculta
+function senalar(fallos) {
+  const primero = Object.keys(fallos).find(campo => fallos[campo])
+  if (primero) tabActiva.value = PESTANA[primero]
+  return comprobar(fallos)
+}
+
+function validar() {
+  const cambiaPassword = nuevaPassword.value || confirmarPassword.value
+  const correo = emailCuidador.value.trim()
+  return senalar({
+    nombre: !nombre.value.trim() && mensajes.nombreObligatorio,
+    apellidos: !apellidos.value.trim() && mensajes.apellidosObligatorios,
+    fecha: !fechaNacimientoValida(dia.value, mes.value, anio.value) && mensajes.fechaNacimientoInvalida,
+    passwordActual: cambiaPassword && !passwordActual.value && mensajes.passwordActualObligatoria,
+    nuevaPassword: cambiaPassword && nuevaPassword.value.length < MIN_PASSWORD && mensajes.passwordMinima,
+    confirmarPassword: nuevaPassword.value.length >= MIN_PASSWORD && nuevaPassword.value !== confirmarPassword.value && mensajes.passwordsNoCoinciden,
+    emailCuidador: correo ? !/\S+@\S+\.\S+/.test(correo) && mensajes.emailCuidadorInvalido
+      : nombreCuidador.value.trim() && mensajes.emailCuidadorObligatorio,
+    // Quien ya tenía cuidador sin permiso puede guardar lo demás; solo se le exige si cambia el correo
+    autorizaCuidador: emailCuidadorCambiado.value && pidePermiso.value && !autorizaCuidador.value && mensajes.permisoCuidador
+  })
+}
+
 async function handleGuardar() {
   if (guardando.value) return
-  errores.value = []
+  errorGeneral.value = ''
   exito.value = ''
-  if (!nombre.value) errores.value.push(mensajes.nombreObligatorio)
-  if (!apellidos.value) errores.value.push(mensajes.apellidosObligatorios)
-  if (nuevaPassword.value || confirmarPassword.value) {
-    if (!passwordActual.value) errores.value.push(mensajes.passwordActualObligatoria)
-    if (nuevaPassword.value.length < MIN_PASSWORD) errores.value.push(mensajes.passwordMinima)
-    if (nuevaPassword.value !== confirmarPassword.value) errores.value.push(mensajes.passwordsNoCoinciden)
-  }
-  if (emailCuidador.value && !/\S+@\S+\.\S+/.test(emailCuidador.value)) {
-    errores.value.push('El formato del correo del cuidador no es válido.')
-  }
-  if (nombreCuidador.value.trim() && !emailCuidador.value.trim()) errores.value.push(mensajes.emailCuidadorObligatorio)
-  // Quien ya tenía cuidador sin permiso puede guardar lo demás; solo se le exige si cambia el correo
-  if (emailCuidadorCambiado.value && pidePermiso.value && !autorizaCuidador.value) errores.value.push(mensajes.permisoCuidador)
-  if (!fechaNacimientoValida(dia.value, mes.value, anio.value)) {
-    errores.value.push(mensajes.fechaNacimientoInvalida)
-  }
-  if (errores.value.length > 0) return
+  if (!validar()) return
 
   const fechaFormateada = formatearFecha(dia.value, mes.value, anio.value)
 
@@ -180,7 +199,9 @@ async function handleGuardar() {
     }
     exito.value = mensajes.exitoActualizarPerfil
   } catch (err) {
-    errores.value.push(err.response?.data?.error || mensajes.errorActualizarPerfil)
+    const mensaje = err.response?.data?.error || mensajes.errorActualizarPerfil
+    if (mensaje.includes('contraseña actual')) senalar({ passwordActual: mensajes.passwordActualIncorrecta })
+    else errorGeneral.value = mensaje
   } finally {
     guardando.value = false
   }
@@ -196,13 +217,13 @@ const descargando = ref(false)
 async function descargarDatos(formato) {
   if (descargando.value) return
   descargando.value = true
-  errores.value = []
+  errorGeneral.value = ''
   exito.value = ''
   try {
     await usuarioService.descargarDatos(formato)
     exito.value = '✅ Tus datos se han descargado. Búscalos en la carpeta de descargas.'
   } catch (err) {
-    if (err.response?.status !== 401) errores.value.push('No se han podido descargar tus datos. Inténtalo de nuevo.')
+    if (err.response?.status !== 401) errorGeneral.value = 'No se han podido descargar tus datos. Inténtalo de nuevo.'
   } finally {
     descargando.value = false
   }
@@ -218,7 +239,7 @@ function handleEliminarCuenta() {
     .then(() => { authStore.logout(); router.push({ name: 'Login', query: { sesion: 'eliminada' } }) })
     .catch(() => {
       mostrarModalEliminar.value = false
-      errores.value.push('No se ha podido eliminar la cuenta. Inténtalo de nuevo.')
+      errorGeneral.value = 'No se ha podido eliminar la cuenta. Inténtalo de nuevo.'
     })
     .finally(() => { eliminando.value = false })
 }
@@ -233,7 +254,7 @@ function handleEliminarCuenta() {
     </div>
 
     <div class="perfil-container">
-      <div class="perfil-layout caja">
+      <div class="perfil-layout caja" @input="corregir">
 
         <!-- Cabecera: foto + nombre + email -->
         <div class="perfil-header">
@@ -248,15 +269,15 @@ function handleEliminarCuenta() {
         <div class="tabs-nav" role="tablist">
           <button class="tab-btn" :class="{ activa: tabActiva === 'datos' }"
             @click="tabActiva = 'datos'" role="tab" :aria-selected="tabActiva === 'datos'">
-            👤 Mis datos
+            👤 Mis datos<span v-if="conErrores('datos')"> ⚠️<span class="solo-lector"> con errores</span></span>
           </button>
           <button class="tab-btn" :class="{ activa: tabActiva === 'password' }"
             @click="tabActiva = 'password'" role="tab" :aria-selected="tabActiva === 'password'">
-            🔒 Contraseña
+            🔒 Contraseña<span v-if="conErrores('password')"> ⚠️<span class="solo-lector"> con errores</span></span>
           </button>
           <button class="tab-btn" :class="{ activa: tabActiva === 'cuidador' }"
             @click="tabActiva = 'cuidador'" role="tab" :aria-selected="tabActiva === 'cuidador'">
-            👨‍👩‍👧 Cuidador
+            👨‍👩‍👧 Cuidador<span v-if="conErrores('cuidador')"> ⚠️<span class="solo-lector"> con errores</span></span>
           </button>
           <button class="tab-btn" :class="{ activa: tabActiva === 'correos' }"
             @click="tabActiva = 'correos'" role="tab" :aria-selected="tabActiva === 'correos'">
@@ -271,29 +292,32 @@ function handleEliminarCuenta() {
             <div class="campo-fila">
               <div class="campo">
                 <label for="nombre">Nombre</label>
-                <input id="nombre" v-model="nombre" type="text" placeholder="Tu nombre" />
+                <input id="nombre" v-bind="atributos('nombre')" v-model="nombre" type="text" placeholder="Tu nombre" />
+                <ErrorCampo campo="nombre" :texto="errores.nombre" />
               </div>
               <div class="campo">
                 <label for="apellidos">Apellidos</label>
-                <input id="apellidos" v-model="apellidos" type="text" placeholder="Tus apellidos" />
+                <input id="apellidos" v-bind="atributos('apellidos')" v-model="apellidos" type="text" placeholder="Tus apellidos" />
+                <ErrorCampo campo="apellidos" :texto="errores.apellidos" />
               </div>
             </div>
-            <div class="campo">
-              <label>Fecha de nacimiento</label>
+            <div class="campo" role="group" aria-labelledby="etiqueta-fecha" data-campo="fecha">
+              <span id="etiqueta-fecha" class="etiqueta-fecha">Fecha de nacimiento</span>
               <div class="fecha-selector-grid">
-                <select v-model="dia" class="select-grande">
+                <select v-model="dia" v-bind="atributos('fecha')" class="select-grande" aria-label="Día">
                   <option value="" disabled>Día</option>
                   <option v-for="d in dias" :key="d" :value="d">{{ d }}</option>
                 </select>
-                <select v-model="mes" class="select-grande">
+                <select v-model="mes" v-bind="atributos('fecha')" class="select-grande" aria-label="Mes">
                   <option value="" disabled>Mes</option>
                   <option v-for="(m, index) in meses" :key="m" :value="index + 1">{{ m }}</option>
                 </select>
-                <select v-model="anio" class="select-grande">
+                <select v-model="anio" v-bind="atributos('fecha')" class="select-grande" aria-label="Año">
                   <option value="" disabled>Año</option>
                   <option v-for="a in anios" :key="a" :value="a">{{ a }}</option>
                 </select>
               </div>
+              <ErrorCampo campo="fecha" :texto="errores.fecha" />
             </div>
           </div>
 
@@ -302,7 +326,7 @@ function handleEliminarCuenta() {
             <div class="campo">
               <label for="passwordActual">Contraseña actual</label>
               <div class="password-wrapper">
-                <input id="passwordActual" v-model="passwordActual"
+                <input id="passwordActual" v-bind="atributos('passwordActual')" v-model="passwordActual"
                   :type="mostrarActual ? 'text' : 'password'"
                   autocomplete="current-password"
                   placeholder="La que usas ahora para entrar" />
@@ -311,11 +335,12 @@ function handleEliminarCuenta() {
                   {{ mostrarActual ? 'Ocultar' : 'Mostrar' }}
                 </button>
               </div>
+              <ErrorCampo campo="passwordActual" :texto="errores.passwordActual" />
             </div>
             <div class="campo">
               <label for="nuevaPassword">Nueva contraseña</label>
               <div class="password-wrapper">
-                <input id="nuevaPassword" v-model="nuevaPassword"
+                <input id="nuevaPassword" v-bind="atributos('nuevaPassword')" v-model="nuevaPassword"
                   :type="mostrarPassword ? 'text' : 'password'"
                   autocomplete="new-password"
                   :placeholder="`Mínimo ${MIN_PASSWORD} caracteres`" />
@@ -324,11 +349,12 @@ function handleEliminarCuenta() {
                   {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
                 </button>
               </div>
+              <ErrorCampo campo="nuevaPassword" :texto="errores.nuevaPassword" />
             </div>
             <div class="campo">
               <label for="confirmarPassword">Confirmar contraseña</label>
               <div class="password-wrapper">
-                <input id="confirmarPassword" v-model="confirmarPassword"
+                <input id="confirmarPassword" v-bind="atributos('confirmarPassword')" v-model="confirmarPassword"
                   :type="mostrarConfirmar ? 'text' : 'password'"
                   autocomplete="new-password"
                   placeholder="Repite la nueva contraseña" />
@@ -337,6 +363,7 @@ function handleEliminarCuenta() {
                   {{ mostrarConfirmar ? 'Ocultar' : 'Mostrar' }}
                 </button>
               </div>
+              <ErrorCampo campo="confirmarPassword" :texto="errores.confirmarPassword" />
             </div>
           </div>
 
@@ -350,17 +377,19 @@ function handleEliminarCuenta() {
               </div>
               <div class="campo">
                 <label for="emailCuidador">Correo del cuidador</label>
-                <input id="emailCuidador" v-model="emailCuidador" type="email"
+                <input id="emailCuidador" v-bind="atributos('emailCuidador')" v-model="emailCuidador" type="email"
                   placeholder="correo@cuidador.com" />
+                <ErrorCampo campo="emailCuidador" :texto="errores.emailCuidador" />
               </div>
             </div>
             <p v-if="!emailCuidadorCambiado && ESTADOS_CUIDADOR[cuidadorEstado]" class="estado-cuidador" role="status">
               {{ ESTADOS_CUIDADOR[cuidadorEstado] }}
             </p>
             <label v-if="pidePermiso" class="casilla">
-              <input v-model="autorizaCuidador" type="checkbox" />
+              <input id="autorizaCuidador" v-bind="atributos('autorizaCuidador')" v-model="autorizaCuidador" type="checkbox" />
               <span>Permito que StimulApp envíe a mi cuidador un informe mensual y avisos de mis resultados. Antes le preguntaremos si quiere recibirlos.</span>
             </label>
+            <ErrorCampo v-if="pidePermiso" campo="autorizaCuidador" :texto="errores.autorizaCuidador" />
             <label v-if="emailCuidador.trim() && (!pidePermiso || autorizaCuidador)" class="casilla">
               <input v-model="permitePanel" type="checkbox" />
               <span>Permito también que mi cuidador vea en StimulApp cómo voy en los juegos, cuando quiera. Podrá verlo cuando acepte los correos, y no podrá cambiar nada. <em>(Opcional)</em></span>
@@ -387,11 +416,11 @@ function handleEliminarCuenta() {
         </div>
 
         <!-- Mensajes -->
-        <div v-if="errores.length > 0" class="error">
-          <ul><li v-for="e in errores" :key="e">⚠️ {{ e }}</li></ul>
-          <button class="error-cerrar" @click="errores.splice(0)" aria-label="Cerrar errores">✕</button>
+        <div v-if="errorGeneral" class="error" role="alert">
+          <span>⚠️ {{ errorGeneral }}</span>
+          <button class="error-cerrar" @click="errorGeneral = ''" aria-label="Cerrar mensaje de error">✕</button>
         </div>
-        <p v-if="exito" class="exito">{{ exito }}</p>
+        <p v-if="exito" class="exito" role="status">{{ exito }}</p>
 
         <!-- Botones -->
         <div class="botones-footer">
@@ -591,7 +620,8 @@ function handleEliminarCuenta() {
   gap: 4px;
 }
 
-.campo label {
+.campo label,
+.etiqueta-fecha {
   font-size: 1rem;
   font-weight: 600;
 }
@@ -626,12 +656,6 @@ function handleEliminarCuenta() {
   padding: 10px 36px 10px 12px;
   font-size: 1rem;
   font-weight: bold;
-}
-
-.error ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .error-cerrar {

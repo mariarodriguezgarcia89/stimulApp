@@ -96,7 +96,7 @@ The design draws on my background in Psychology and Clinical Gerontology: access
 
 Cada juego tiene dos niveles de dificultad: **Normal** y **Avanzado**.
 
-- **Acaba el refrán** — Se muestra la primera parte de un refrán popular y el usuario debe completarlo. En nivel Normal, elige entre tres opciones; en nivel Avanzado, escribe la respuesta libremente.
+- **Acaba el refrán** — Se muestra la primera parte de un refrán popular y el usuario debe completarlo. En nivel Normal, elige entre tres opciones; en nivel Avanzado, escribe la respuesta libremente. Se perdonan las erratas pequeñas y se enseña cómo se escribe.
 
 - **Memory** — Juego clásico de memoria visual. Cada partida tiene un tema distinto (12 en total: frutas, animales, instrumentos...). En nivel Normal hay 8 cartas con dibujos fáciles de distinguir; en nivel Avanzado, 16 cartas con dibujos más parecidos y 60 segundos.
 
@@ -140,7 +140,7 @@ StimulApp parte de mi formación en Psicología y Gerontología Clínica. Por es
 
 ### Pensada para personas mayores
 
-- **Un campo por pantalla en los formularios.** El registro va paso a paso, para no saturar a la persona con demasiada información a la vez.
+- **Un campo por pantalla en los formularios.** El registro va paso a paso, para no saturar a la persona con demasiada información a la vez. Si falta algo, el aviso sale junto al campo que hay que corregir.
 - **Mensajes de error en lenguaje llano**, sin tecnicismos.
 - **Controles de accesibilidad siempre visibles.** El modo oscuro y el tamaño de texto están a mano, no escondidos en un menú de ajustes.
 - **Dos niveles de dificultad por juego**, para cubrir tanto a personas sin deterioro cognitivo como a personas con deterioro leve-moderado.

@@ -229,6 +229,7 @@ h1 {
    ======================================================== */
 .bienvenida,
 label,
+.etiqueta-fecha,
 .help-text,
 .registro-link {
   color: var(--color-texto) !important;
@@ -553,6 +554,20 @@ select:focus {
   text-align: center;
 }
 
+/* Error de un solo campo: el borde y el texto debajo */
+.campo-error {
+  border-color: var(--color-error) !important;
+}
+
+.texto-error-campo {
+  margin: 4px 0 0;
+  color: var(--color-error-texto);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+}
+
 
 /* ========================================================
    10. GRID DE FORMULARIOS
@@ -567,6 +582,17 @@ select:focus {
   display: grid;
   grid-template-columns: 1fr 2fr 1.5fr;
   gap: 10px;
+}
+
+/* En el móvil no caben los tres en una fila: el año pasa debajo */
+@media (max-width: 480px) {
+  .fecha-selector-grid {
+    grid-template-columns: 1fr 2fr !important;
+  }
+
+  .fecha-selector-grid .select-grande:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .select-grande {

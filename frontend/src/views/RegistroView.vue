@@ -6,6 +6,8 @@ import { useRouter } from 'vue-router'
 import { mensajes, MIN_PASSWORD } from '@/utils/mensajes.js'
 import { VERSION_PRIVACIDAD } from '@/utils/privacidad.js'
 import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFecha } from '@/utils/fechas.js'
+import { useErroresCampo } from '@/composables/useErroresCampo'
+import ErrorCampo from '@/components/ErrorCampo.vue'
 import fondoRegistro from '@/assets/fondo-registro.png'
 
 const router = useRouter()
@@ -22,7 +24,8 @@ const autorizaCuidador = ref(false)
 const aceptaPrivacidad = ref(false)
 const mostrarPassword = ref(false)
 const mostrarConfirmar = ref(false)
-const errores = ref([])
+const errorGeneral = ref('')
+const { errores, comprobar, corregir, atributos } = useErroresCampo()
 const enviando = ref(false)
 
 const dia = ref('')
@@ -35,33 +38,41 @@ const anios = aniosNacimiento()
 const dias = computed(() => Array.from({ length: diasDelMes(mes.value, anio.value) }, (_, i) => i + 1))
 watch(dias, lista => { if (dia.value > lista.length) dia.value = '' })
 
-function validarPaso1() {
-  errores.value = []
-  if (!nombre.value) errores.value.push(mensajes.nombreObligatorio)
-  if (!apellidos.value) errores.value.push(mensajes.apellidosObligatorios)
-  return errores.value.length === 0
-}
+const EMAIL_VALIDO = /\S+@\S+\.\S+/
 
-function validarPaso2() {
-  errores.value = []
-  if (!email.value) errores.value.push(mensajes.emailObligatorio)
-  else if (!/\S+@\S+\.\S+/.test(email.value)) errores.value.push(mensajes.emailInvalido)
-  if (!dia.value || !mes.value || !anio.value) errores.value.push(mensajes.fechaNacimientoObligatoria)
-  else if (!fechaNacimientoValida(dia.value, mes.value, anio.value)) errores.value.push(mensajes.fechaNacimientoInvalida)
-  return errores.value.length === 0
-}
+const validarPaso1 = () => comprobar({
+  nombre: !nombre.value.trim() && mensajes.nombreObligatorio,
+  apellidos: !apellidos.value.trim() && mensajes.apellidosObligatorios
+})
+
+const validarPaso2 = () => comprobar({
+  email: !email.value.trim() ? mensajes.emailObligatorio : !EMAIL_VALIDO.test(email.value) && mensajes.emailInvalido,
+  fecha: !dia.value || !mes.value || !anio.value ? mensajes.fechaNacimientoObligatoria
+    : !fechaNacimientoValida(dia.value, mes.value, anio.value) && mensajes.fechaNacimientoInvalida
+})
 
 function validarPaso3() {
-  errores.value = []
-  if (!password.value) errores.value.push(mensajes.passwordObligatoria)
-  else if (password.value.length < MIN_PASSWORD) errores.value.push(mensajes.passwordMinima)
-  else if (!confirmarPassword.value) errores.value.push(mensajes.confirmarPasswordObligatoria)
-  else if (password.value !== confirmarPassword.value) errores.value.push(mensajes.passwordsNoCoinciden)
-  return errores.value.length === 0
+  if (!password.value) return comprobar({ password: mensajes.passwordObligatoria })
+  if (password.value.length < MIN_PASSWORD) return comprobar({ password: mensajes.passwordMinima })
+  return comprobar({
+    confirmarPassword: !confirmarPassword.value ? mensajes.confirmarPasswordObligatoria
+      : password.value !== confirmarPassword.value && mensajes.passwordsNoCoinciden
+  })
+}
+
+function validarPaso4() {
+  const correo = emailCuidador.value.trim()
+  return comprobar({
+    emailCuidador: correo ? !EMAIL_VALIDO.test(correo) && mensajes.emailCuidadorInvalido
+      : nombreCuidador.value.trim() && mensajes.emailCuidadorObligatorio,
+    autorizaCuidador: correo && !autorizaCuidador.value && mensajes.permisoCuidador,
+    aceptaPrivacidad: !aceptaPrivacidad.value && mensajes.privacidadObligatoria
+  })
 }
 
 async function siguientePaso() {
   if (enviando.value) return
+  errorGeneral.value = ''
   if (pasoActual.value === 1 && !validarPaso1()) return
   if (pasoActual.value === 2) {
     if (!validarPaso2()) return
@@ -69,37 +80,34 @@ async function siguientePaso() {
     try {
       const existe = await authService.checkEmail(email.value)
       if (existe) {
-        errores.value = ['Este correo electrónico ya está registrado. Si ya tienes una cuenta, puedes iniciar sesión aquí.']
+        comprobar({ email: mensajes.emailRegistrado })
         return
       }
     } catch (err) {
       // 429 = demasiadas comprobaciones: se muestra el aviso del servidor
-      errores.value = [err.response?.status === 429
+      errorGeneral.value = err.response?.status === 429
         ? (err.response.data?.error || mensajes.demasiadosIntentos)
-        : mensajes.errorRegistro]
+        : mensajes.errorRegistro
       return
     } finally {
       enviando.value = false
     }
   }
   if (pasoActual.value === 3 && !validarPaso3()) return
-  errores.value = []
   pasoActual.value++
 }
 
 function anteriorPaso() {
-  errores.value = []
+  comprobar({})
+  errorGeneral.value = ''
   pasoActual.value--
 }
 
 function handleRegistro() {
   // Un doble clic en "Crear cuenta" mandaría dos registros
   if (enviando.value) return
-  errores.value = []
-  if (nombreCuidador.value.trim() && !emailCuidador.value.trim()) errores.value.push(mensajes.emailCuidadorObligatorio)
-  if (emailCuidador.value.trim() && !autorizaCuidador.value) errores.value.push(mensajes.permisoCuidador)
-  if (!aceptaPrivacidad.value) errores.value.push(mensajes.privacidadObligatoria)
-  if (errores.value.length > 0) return
+  errorGeneral.value = ''
+  if (!validarPaso4()) return
 
   enviando.value = true
   const fechaFormateada = formatearFecha(dia.value, mes.value, anio.value)
@@ -120,9 +128,11 @@ function handleRegistro() {
   })
   .catch((err) => {
     const errorMsg = err.response?.data?.error || mensajes.errorRegistro
-    errores.value.push(errorMsg)
     if (errorMsg.includes('registrado')) {
       pasoActual.value = 2
+      comprobar({ email: mensajes.emailRegistrado })
+    } else {
+      errorGeneral.value = errorMsg
     }
   })
   .finally(() => { enviando.value = false })
@@ -137,7 +147,7 @@ function handleRegistro() {
       <img :src="fondoRegistro" alt="" class="ilustracion" />
     </div>
 
-    <div class="caja">
+    <div class="caja" @input="corregir">
 
       <!-- Indicador de pasos -->
       <div class="pasos-indicador" aria-label="Progreso del formulario">
@@ -156,19 +166,21 @@ function handleRegistro() {
 
         <div class="campo">
           <label for="nombre">Nombre</label>
-          <input id="nombre" v-model="nombre" type="text" autocomplete="given-name"
+          <input id="nombre" v-bind="atributos('nombre')" v-model="nombre" type="text" autocomplete="given-name"
             placeholder="Tu nombre" @keyup.enter="siguientePaso" />
+          <ErrorCampo campo="nombre" :texto="errores.nombre" />
         </div>
 
         <div class="campo">
           <label for="apellidos">Apellidos</label>
-          <input id="apellidos" v-model="apellidos" type="text" autocomplete="family-name"
+          <input id="apellidos" v-bind="atributos('apellidos')" v-model="apellidos" type="text" autocomplete="family-name"
             placeholder="Tus apellidos" @keyup.enter="siguientePaso" />
+          <ErrorCampo campo="apellidos" :texto="errores.apellidos" />
         </div>
 
-        <div v-if="errores.length > 0" class="error error-registro">
-          <ul><li v-for="e in errores" :key="e">⚠️ {{ e }}</li></ul>
-          <button class="error-cerrar" @click="errores.length = 0" aria-label="Cerrar errores">✕</button>
+        <div v-if="errorGeneral" class="error error-registro" role="alert">
+          <span>⚠️ {{ errorGeneral }}</span>
+          <button class="error-cerrar" @click="errorGeneral = ''" aria-label="Cerrar mensaje de error">✕</button>
         </div>
 
         <div class="nav-pasos">
@@ -184,31 +196,33 @@ function handleRegistro() {
 
         <div class="campo">
           <label for="email">Correo electrónico</label>
-          <input id="email" v-model="email" type="email" autocomplete="email"
+          <input id="email" v-bind="atributos('email')" v-model="email" type="email" autocomplete="email"
             inputmode="email" placeholder="ejemplo@correo.com" @keyup.enter="siguientePaso" />
+          <ErrorCampo campo="email" :texto="errores.email" />
         </div>
 
-        <div class="campo">
-          <label>Fecha de nacimiento</label>
+        <div class="campo" role="group" aria-labelledby="etiqueta-fecha" data-campo="fecha">
+          <span id="etiqueta-fecha" class="etiqueta-fecha">Fecha de nacimiento</span>
           <div class="fecha-selector-grid">
-            <select v-model="dia" class="select-grande">
+            <select v-model="dia" v-bind="atributos('fecha')" class="select-grande" aria-label="Día">
               <option value="" disabled>Día</option>
               <option v-for="d in dias" :key="d" :value="d">{{ d }}</option>
             </select>
-            <select v-model="mes" class="select-grande">
+            <select v-model="mes" v-bind="atributos('fecha')" class="select-grande" aria-label="Mes">
               <option value="" disabled>Mes</option>
               <option v-for="(m, index) in meses" :key="m" :value="index + 1">{{ m }}</option>
             </select>
-            <select v-model="anio" class="select-grande">
+            <select v-model="anio" v-bind="atributos('fecha')" class="select-grande" aria-label="Año">
               <option value="" disabled>Año</option>
               <option v-for="a in anios" :key="a" :value="a">{{ a }}</option>
             </select>
           </div>
+          <ErrorCampo campo="fecha" :texto="errores.fecha" />
         </div>
 
-        <div v-if="errores.length > 0" class="error error-registro">
-          <ul><li v-for="e in errores" :key="e">⚠️ {{ e }}</li></ul>
-          <button class="error-cerrar" @click="errores.length = 0" aria-label="Cerrar errores">✕</button>
+        <div v-if="errorGeneral" class="error error-registro" role="alert">
+          <span>⚠️ {{ errorGeneral }}</span>
+          <button class="error-cerrar" @click="errorGeneral = ''" aria-label="Cerrar mensaje de error">✕</button>
         </div>
 
         <div class="nav-pasos">
@@ -224,7 +238,7 @@ function handleRegistro() {
         <div class="campo">
           <label for="password">Contraseña</label>
           <div class="password-wrapper">
-            <input id="password" v-model="password"
+            <input id="password" v-bind="atributos('password')" v-model="password"
               :type="mostrarPassword ? 'text' : 'password'"
               autocomplete="new-password" @keyup.enter="siguientePaso" />
             <button type="button" class="btn-mostrar"
@@ -234,13 +248,14 @@ function handleRegistro() {
               {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
             </button>
           </div>
+          <ErrorCampo campo="password" :texto="errores.password" />
           <small class="help-text">👆 Pulsa <strong>{{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}</strong> para {{ mostrarPassword ? 'ocultar' : 'ver' }} lo que estás escribiendo</small>
         </div>
 
         <div class="campo">
           <label for="confirmarPassword">Confirmar contraseña</label>
           <div class="password-wrapper">
-            <input id="confirmarPassword" v-model="confirmarPassword"
+            <input id="confirmarPassword" v-bind="atributos('confirmarPassword')" v-model="confirmarPassword"
               :type="mostrarConfirmar ? 'text' : 'password'"
               autocomplete="new-password" @keyup.enter="siguientePaso" />
             <button type="button" class="btn-mostrar"
@@ -250,12 +265,13 @@ function handleRegistro() {
               {{ mostrarConfirmar ? 'Ocultar' : 'Mostrar' }}
             </button>
           </div>
+          <ErrorCampo campo="confirmarPassword" :texto="errores.confirmarPassword" />
           <small class="help-text">👆 Pulsa <strong>{{ mostrarConfirmar ? 'Ocultar' : 'Mostrar' }}</strong> para {{ mostrarConfirmar ? 'ocultar' : 'ver' }} lo que estás escribiendo</small>
         </div>
 
-        <div v-if="errores.length > 0" class="error error-registro">
-          <ul><li v-for="e in errores" :key="e">⚠️ {{ e }}</li></ul>
-          <button class="error-cerrar" @click="errores.length = 0" aria-label="Cerrar errores">✕</button>
+        <div v-if="errorGeneral" class="error error-registro" role="alert">
+          <span>⚠️ {{ errorGeneral }}</span>
+          <button class="error-cerrar" @click="errorGeneral = ''" aria-label="Cerrar mensaje de error">✕</button>
         </div>
 
         <div class="nav-pasos">
@@ -276,24 +292,27 @@ function handleRegistro() {
 
         <div class="campo">
           <label for="emailCuidador">Correo del cuidador</label>
-          <input id="emailCuidador" v-model="emailCuidador" type="email"
+          <input id="emailCuidador" v-bind="atributos('emailCuidador')" v-model="emailCuidador" type="email"
             autocomplete="off" inputmode="email" placeholder="correo@cuidador.com" />
+          <ErrorCampo campo="emailCuidador" :texto="errores.emailCuidador" />
         </div>
 
         <label v-if="emailCuidador.trim()" class="casilla">
-          <input v-model="autorizaCuidador" type="checkbox" />
+          <input id="autorizaCuidador" v-bind="atributos('autorizaCuidador')" v-model="autorizaCuidador" type="checkbox" />
           <span>Permito que StimulApp envíe a mi cuidador un informe mensual y avisos de mis resultados. Antes le preguntaremos si quiere recibirlos.</span>
         </label>
+        <ErrorCampo v-if="emailCuidador.trim()" campo="autorizaCuidador" :texto="errores.autorizaCuidador" />
 
         <label class="casilla casilla-privacidad">
-          <input v-model="aceptaPrivacidad" type="checkbox" />
+          <input id="aceptaPrivacidad" v-bind="atributos('aceptaPrivacidad')" v-model="aceptaPrivacidad" type="checkbox" />
           <!-- En otra pestaña: aquí se perdería lo que ya ha escrito -->
           <span>He leído la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a> y acepto que StimulApp guarde mis datos y los resultados de mis partidas.</span>
         </label>
+        <ErrorCampo campo="aceptaPrivacidad" :texto="errores.aceptaPrivacidad" />
 
-        <div v-if="errores.length > 0" class="error error-registro">
-          <ul><li v-for="e in errores" :key="e">⚠️ {{ e }}</li></ul>
-          <button class="error-cerrar" @click="errores.length = 0" aria-label="Cerrar errores">✕</button>
+        <div v-if="errorGeneral" class="error error-registro" role="alert">
+          <span>⚠️ {{ errorGeneral }}</span>
+          <button class="error-cerrar" @click="errorGeneral = ''" aria-label="Cerrar mensaje de error">✕</button>
         </div>
 
         <div class="nav-pasos">
@@ -445,6 +464,7 @@ select {
   color: var(--color-principal);
   font-size: 1rem;
   font-weight: 700;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -452,6 +472,11 @@ select {
 .btn-secundario:hover {
   background: var(--color-principal);
   color: var(--color-sobre-principal);
+}
+
+[data-theme="dark"] .btn-secundario {
+  color: var(--color-texto);
+  border-color: var(--color-texto);
 }
 
 .casilla-privacidad {
@@ -464,12 +489,6 @@ select {
   position: relative;
   text-align: left;
   padding-right: 28px;
-}
-
-.error-registro ul {
-  margin: 0;
-  padding-left: 4px;
-  list-style: none;
 }
 
 .error-cerrar {

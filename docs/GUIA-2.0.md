@@ -109,7 +109,9 @@ Si la persona lleva su propia cuenta, el cuidador solo mira: no reactiva la cuen
 - [x] Banco de más de 200 refranes, sin repetir por usuario hasta recorrerlo entero (`npm run db:refranes`)
 - [ ] Seguir ampliando el banco de refranes
 - [x] Encuentra el intruso: 83 rondas con dibujos de OpenMoji, sin repetir por usuario hasta recorrerlas (`npm run db:intrusos`)
-- [ ] Refranes en Avanzado: aceptar pequeñas erratas y versiones equivalentes (ahora exige el texto exacto, sin contar tildes ni signos)
+- [x] Refranes en Avanzado: aceptar pequeñas erratas, sin dar por buenos los finales falsos (`frontend/src/utils/respuestaRefran.js`)
+- [x] Entrada, registro y perfil: señalar cada error junto a su campo
+- [ ] Refranes en Avanzado: aceptar versiones equivalentes del mismo refrán
 - [x] Memory: las cartas giran al descubrirse y al taparse (sin animación con «reducir movimiento»)
 - [x] Memory: 12 temas con dibujos de OpenMoji, sin repetir hasta que han salido todos (`frontend/src/utils/temasMemory.js`)
 - [ ] Assets en SVG
