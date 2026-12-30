@@ -1,5 +1,6 @@
 <script setup>
 // Modal de ayuda: muestra las instrucciones del juego y la leyenda de iconos del tablero
+import BotonEscuchar from '@/components/BotonEscuchar.vue'
 import { useVentana } from '@/composables/useVentana'
 
 const props = defineProps({
@@ -19,6 +20,7 @@ const { ventana } = useVentana(() => emit('cerrar'))
             <div class="modal-header">
                 <span class="icono-principal" aria-hidden="true">❓</span>
                 <h2 id="titulo-ventana">¿Cómo se juega?</h2>
+                <BotonEscuchar class="escuchar" :textos="instrucciones" />
             </div>
 
             <div class="modal-cuerpo">
@@ -79,6 +81,10 @@ const { ventana } = useVentana(() => emit('cerrar'))
 
 .modal-header h2 {
   font-size: 1rem;
+}
+
+.escuchar {
+  margin-left: auto;
 }
 
 .icono-principal {

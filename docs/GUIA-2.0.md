@@ -63,6 +63,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Memory e Intruso jugables con teclado (`<button>` + `aria-label`)
 - [x] Imágenes del intruso con nombre para el lector de pantalla
 - [x] Lector de pantalla: aciertos, fallos y avisos de tiempo
+- [x] Botón «Escuchar» en refranes, intruso, ayudas y bienvenida, solo con voces instaladas en el dispositivo
 - [ ] Probar los juegos con un lector real (NVDA y TalkBack) y valorar más tiempo en el nivel Avanzado
 - [x] Estados que no dependan solo del color; `prefers-reduced-motion`
 - [ ] Formularios: errores asociados al campo (`aria-describedby`, `aria-invalid`)

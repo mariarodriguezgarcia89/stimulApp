@@ -4,6 +4,7 @@ import refranService from '@/services/refranService'
 import ModalSalir from '@/components/modals/ModalSalir.vue'
 import ModalFinPartida from '@/components/modals/ModalFinPartida.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import BotonEscuchar from '@/components/BotonEscuchar.vue'
 import EstadoCarga from '@/components/EstadoCarga.vue'
 import { useAvisos } from '@/composables/useAvisos'
 import { ref, nextTick, onMounted, onUnmounted, computed } from 'vue'
@@ -53,6 +54,17 @@ const opcionesAleatorias = computed(() => {
         refranActual.value.opcion_dos,
         refranActual.value.opcion_correcta
     ])
+})
+
+// Lo que lee el botón «Escuchar»: la pregunta con sus opciones o, al responder, el refrán completo
+const textosLectura = computed(() => {
+    const { primera_parte, opcion_correcta } = refranActual.value
+    if (respondido.value) {
+        const resultado = ultimaRespuestaCorrecta.value ? '¡Correcto!' : 'El refrán completo es:'
+        return [resultado, `${primera_parte} ${opcion_correcta}`]
+    }
+    if (dificultad === 'dificil') return ['Completa el refrán:', primera_parte]
+    return ['Completa el refrán:', primera_parte, ...opcionesAleatorias.value.map((opcion, i) => `Opción ${'ABC'[i]}: ${opcion}`)]
 })
 
 // Lleva el foco a lo que hay que leer ahora: el refrán o el resultado
@@ -261,6 +273,7 @@ function reanudarTemporizador() {
         <div class="refran-card">
           <p class="etiqueta">Completa el refrán:</p>
           <h2 class="primera-parte" ref="pregunta" tabindex="-1"><span class="solo-lector">Refrán {{ indiceActual + 1 }} de {{ refranes.length }}.</span> {{ refranActual.primera_parte }}</h2>
+          <BotonEscuchar :textos="textosLectura" />
         </div>
 
         <div class="opciones" v-if="dificultad === 'facil'">
@@ -351,7 +364,7 @@ function reanudarTemporizador() {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  overflow: hidden;
+  overflow: hidden auto; /* si la ventana es baja, los botones deben poder alcanzarse */
   position: relative;
   isolation: isolate;
 }
@@ -366,6 +379,12 @@ function reanudarTemporizador() {
   flex-direction: column;
   gap: 10px;
   width: 100%;
+}
+
+.zona-juego {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* ── ILUSTRACIÓN ── */
@@ -403,6 +422,10 @@ function reanudarTemporizador() {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 700;
+}
+
+.refran-card .btn-escuchar {
+  align-self: flex-start;
 }
 
 .primera-parte {
