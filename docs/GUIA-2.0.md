@@ -82,6 +82,7 @@ Marca `[x]` al completar cada tarea.
 - [ ] "Recuérdame" / refresh token
 - [ ] Foto de perfil desde PerfilView
 - [x] Sesión de hoy: los tres juegos seguidos desde el menú, con el último nivel usado y los días seguidos
+- [x] Celebración breve al completar la sesión de hoy (sin animación con «reducir movimiento»)
 - [x] Bienvenida en tres pasos en el primer uso, que se puede volver a ver desde el perfil
 - [x] RGPD: consentimiento en el registro y al entrar, permiso y respuesta del cuidador, preferencias de correo
 - [ ] RGPD: completar la política de privacidad (datos en `frontend/src/utils/privacidad.js`), revisarla con un profesional y poner `ES_BORRADOR` a `false`
@@ -102,6 +103,7 @@ Marca `[x]` al completar cada tarea.
 - [x] Memory: 12 temas con dibujos de OpenMoji, sin repetir hasta que han salido todos (`frontend/src/utils/temasMemory.js`)
 - [ ] Assets en SVG
 - [ ] Nuevos juegos
+- [ ] Sonidos suaves y agradables en los tres juegos: uno al acertar y otro, igual de amable, al fallar. Con opción de quitarlos y sin pisar la voz de «Escuchar»
 - [ ] Dificultad adaptativa según el desempeño
 - [ ] Revisar el umbral de alerta con profesionales
 

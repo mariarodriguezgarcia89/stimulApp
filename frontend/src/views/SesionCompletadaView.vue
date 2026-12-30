@@ -3,6 +3,7 @@
 import { ref, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import Confeti from '@/components/Confeti.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSesionStore } from '@/stores/sesion'
 
@@ -27,6 +28,7 @@ onMounted(async () => {
   <div>
     <AppTopbar />
     <main v-if="lista" class="final">
+      <Confeti />
       <div class="caja">
         <p class="icono" aria-hidden="true">🎉</p>
         <h1 ref="titulo" tabindex="-1">¡Sesión completada!</h1>
@@ -60,6 +62,12 @@ onMounted(async () => {
   margin: 0;
   font-size: 3.5rem;
   line-height: 1;
+  animation: asomar 0.5s ease-out;
+}
+
+@keyframes asomar {
+  from { transform: scale(0.4); }
+  70% { transform: scale(1.12); }
 }
 
 h1 {
