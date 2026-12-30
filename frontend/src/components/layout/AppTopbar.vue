@@ -4,6 +4,7 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { cerrarSesion } from '@/services/sesionRecordada'
 import { useUiStore } from '@/stores/ui'
 import { useSonidos } from '@/composables/useSonidos'
 import avatarDefault from '@/assets/avatar-default.jpg'
@@ -38,8 +39,8 @@ function alternarSonido() {
   sonarAcierto()
 }
 
-function cerrarSesion() {
-  authStore.logout()
+function salir() {
+  cerrarSesion()
   router.push('/login')
 }
 
@@ -131,7 +132,7 @@ onUnmounted(() => document.removeEventListener('keydown', alPulsarTecla))
           @click="ir(enlace.ruta)">
           <span aria-hidden="true">{{ enlace.icono }}</span> {{ enlace.texto }}
         </button>
-        <button class="panel-enlace panel-salir" @click="cerrarSesion">
+        <button class="panel-enlace panel-salir" @click="salir">
           <span aria-hidden="true">🚪</span> Cerrar sesión
         </button>
       </nav>

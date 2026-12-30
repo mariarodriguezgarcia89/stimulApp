@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
 const { sequelize, Usuario, Tokens } = require('../models');
+const { olvidarDispositivos } = require('./sesionRecordadaService');
 
 const MS_HORA = 60 * 60 * 1000;
 // Si cambia, actualizar también el texto del correo (emailService.js)
@@ -58,6 +59,8 @@ async function restablecerPassword(token, password, ahora = new Date()) {
 
         // Anula este enlace y los demás que hubiera pedido
         await Tokens.update({ usado: true }, { where: { usuario_id: fila.usuario_id }, transaction });
+        // Si la cambia porque alguien más la sabía, esa persona también queda fuera
+        await olvidarDispositivos(fila.usuario_id, { transaction });
         return true;
     });
 }

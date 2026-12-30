@@ -12,7 +12,7 @@ const request = require('supertest');
 const { Op } = require('sequelize');
 
 const app = require('../app');
-const { sequelize, Usuario, Partida, Estadistica, Tokens } = require('../models');
+const { sequelize, Usuario, Partida, Estadistica, Tokens, SesionRecordada } = require('../models');
 const { borrarCuentasCaducadas } = require('../services/bajaService');
 const { rutaInforme } = require('../services/almacenInformes');
 
@@ -46,6 +46,8 @@ beforeEach(() => {
     for (const [nombre, modelo] of Object.entries({ partidas: Partida, estadisticas: Estadistica, tokens: Tokens })) {
         mock.method(modelo, 'destroy', async ({ where }) => { if (where.usuario_id === 7) borrados.push(nombre); });
     }
+    mock.method(SesionRecordada, 'destroy', async () => {});
+    mock.method(SesionRecordada, 'findAll', async () => []);
     mock.method(sequelize, 'transaction', async accion => accion({ LOCK: { UPDATE: 'UPDATE' } }));
     mock.method(fs, 'existsSync', () => true);
     mock.method(fs, 'readdirSync', () => archivos);

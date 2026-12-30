@@ -3,6 +3,7 @@
 const { Op } = require('sequelize');
 const { sequelize, Usuario, Partida, Estadistica, Tokens } = require('../models');
 const { borrarInformesDe } = require('./almacenInformes');
+const { olvidarDispositivos } = require('./sesionRecordadaService');
 
 const DIAS_PARA_RECUPERAR = 30;
 const MS_PLAZO = DIAS_PARA_RECUPERAR * 24 * 60 * 60 * 1000;
@@ -12,6 +13,7 @@ const fechaBorrado = fechaBaja => new Date(fechaBaja.getTime() + MS_PLAZO);
 
 async function cerrarCuenta(id, ahora = new Date()) {
     await Usuario.update({ activo: false, fecha_baja: ahora }, { where: { id_usuario: id, activo: true } });
+    await olvidarDispositivos(id);
     return fechaBorrado(ahora);
 }
 

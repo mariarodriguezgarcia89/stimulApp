@@ -32,7 +32,8 @@ const origenesPermitidos = (process.env.FRONTEND_URL || 'http://localhost:5173,h
 
 // Middlewares globales: cabeceras de seguridad, CORS restringido y lectura de JSON
 app.use(helmet());
-app.use(cors({ origin: origenesPermitidos }));
+// credentials: deja pasar la cookie de «Mantener la sesión iniciada»
+app.use(cors({ origin: origenesPermitidos, credentials: true }));
 app.use(express.json());
 
 // Registro de rutas agrupadas por entidad

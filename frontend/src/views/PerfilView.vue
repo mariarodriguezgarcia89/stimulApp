@@ -3,6 +3,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { cerrarSesion } from '@/services/sesionRecordada'
 import usuarioService from '@/services/usuarioService'
 import { mensajes, MIN_PASSWORD } from '@/utils/mensajes.js'
 import { MESES, aniosNacimiento, diasDelMes, fechaNacimientoValida, formatearFecha } from '@/utils/fechas.js'
@@ -177,8 +178,8 @@ async function handleGuardar() {
   }
 }
 
-function cerrarSesion() {
-  authStore.logout()
+function salir() {
+  cerrarSesion()
   router.push('/login')
 }
 
@@ -386,7 +387,7 @@ function handleEliminarCuenta() {
           <button class="btn-principal" :disabled="guardando" @click="handleGuardar">
             {{ guardando ? 'Guardando…' : 'Guardar cambios' }}
           </button>
-          <button class="btn-cerrar" @click="cerrarSesion">🚪 Cerrar sesión</button>
+          <button class="btn-cerrar" @click="salir">🚪 Cerrar sesión</button>
         </div>
 
         <!-- Descargar mis datos -->

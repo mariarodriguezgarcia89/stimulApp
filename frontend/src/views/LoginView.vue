@@ -11,6 +11,7 @@ import { mensajes } from '@/utils/mensajes.js'
 const email = ref('')
 const password = ref('')
 const mostrarPassword = ref(false)
+const recordar = ref(false)
 const error = ref('')
 
 const route = useRoute()
@@ -39,9 +40,9 @@ function handleLogin(reactivar = false) {
   if (enviando.value) return
   error.value = ''
   enviando.value = true
-  authService.login(email.value, password.value, reactivar)
+  authService.login(email.value, password.value, { reactivar, recordar: recordar.value })
     .then(datos => {
-      authStore.login(datos.token, datos.nombre, datos.foto_perfil, datos.falta_consentimiento)
+      authStore.login(datos.token, datos.nombre, datos.foto_perfil, datos.falta_consentimiento, recordar.value)
       enviarPendientes()
       router.push('/menu')
     })
@@ -129,6 +130,11 @@ function handleLogin(reactivar = false) {
           para {{ mostrarPassword ? 'ocultar' : 'ver' }} lo que estás escribiendo
         </small>
       </div>
+
+      <label class="casilla">
+        <input v-model="recordar" type="checkbox" />
+        <span><strong>Mantener la sesión iniciada</strong><br>No la marques si el dispositivo lo usa más gente.</span>
+      </label>
 
       <div v-if="error" class="error">
         <span>⚠️ {{ error }}</span>

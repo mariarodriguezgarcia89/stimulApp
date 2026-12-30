@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import authService from '@/services/authService'
 import { useAuthStore } from '@/stores/auth'
+import { cerrarSesion } from '@/services/sesionRecordada'
 import { mensajes, MIN_PASSWORD } from '@/utils/mensajes.js'
 
 const route = useRoute()
@@ -52,7 +53,7 @@ async function guardar() {
 
 // La vista de recuperar es solo para quien no tiene la sesión iniciada
 function pedirOtro() {
-  authStore.logout()
+  cerrarSesion()
   router.push({ name: 'Recuperar' })
 }
 </script>

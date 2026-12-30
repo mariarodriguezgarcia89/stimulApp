@@ -79,7 +79,7 @@ Marca `[x]` al completar cada tarea.
 
 ## Fase 6 · Cuenta y privacidad
 - [x] "Olvidé mi contraseña" (tabla `tokens` + email con enlace de un solo uso)
-- [ ] "Recuérdame" / refresh token
+- [x] "Mantener la sesión iniciada" (`backend/services/sesionRecordadaService.js` y `frontend/src/services/sesionRecordada.js`)
 - [ ] Foto de perfil desde PerfilView
 - [x] Sesión de hoy: los tres juegos seguidos desde el menú, con el último nivel usado y los días seguidos
 - [x] Celebración breve al completar la sesión de hoy (sin animación con «reducir movimiento»)
@@ -112,6 +112,7 @@ Marca `[x]` al completar cada tarea.
 - [ ] Comentario cualitativo en el informe mensual (solo datos seudonimizados; orienta, no diagnostica)
 
 ## Fase 10 · Despliegue
+- [ ] Web y API en el mismo dominio (por ejemplo, `app.` y `api.`) y `BACKEND_URL` con `https://`: sin eso no funciona «Mantener la sesión iniciada»
 - [ ] VPS con HTTPS, proxy inverso y proceso gestionado (pm2/systemd)
 - [ ] Entorno de staging (se puede adelantar después de la fase 5)
 - [ ] Backups de la BD, logs y monitorización

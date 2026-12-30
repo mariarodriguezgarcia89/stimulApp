@@ -9,6 +9,7 @@ const cuidadorService = require('../services/cuidadorService');
 const { fechaNacimientoValida, validarPassword, validarPrivacidad, validarCuidador } = require('../validaciones/usuario');
 const { limiteCambioPassword, limiteInvitaciones } = require('../middleware/limitesPeticiones');
 const { cerrarCuenta } = require('../services/bajaService');
+const { olvidarDispositivos } = require('../services/sesionRecordadaService');
 const { reunirDatos, paginaDatos } = require('../services/misDatosService');
 
 // Lo que el perfil necesita saber del cuidador
@@ -91,6 +92,8 @@ router.put('/me', auth, limiteCambioPassword, async (req, res) => {
         }
 
         await Usuario.update(datosActualizar, { where: { id_usuario: req.user.id } });
+        // Con la contraseña nueva, los demás dispositivos tienen que volver a entrar
+        if (datosActualizar.password_hash) await olvidarDispositivos(req.user.id, { req });
 
         res.json({ mensaje: 'Usuario actualizado exitosamente.' });
 

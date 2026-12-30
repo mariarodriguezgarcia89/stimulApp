@@ -5,6 +5,7 @@ const sequelize = require('../config/database');
 const Usuario = require('./Usuario');
 const Juego = require('./Juego');
 const Tokens = require('./Tokens');
+const SesionRecordada = require('./SesionRecordada');
 const Partida = require('./Partida');
 const Estadistica = require('./Estadistica');
 const Refran = require('./Refran');
@@ -23,6 +24,10 @@ Partida.belongsTo(Juego, { foreignKey: 'juego_id' });
 Usuario.hasOne(Tokens, { foreignKey: 'usuario_id' });
 Tokens.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 
+// Un usuario puede mantener la sesión iniciada en varios dispositivos.
+Usuario.hasMany(SesionRecordada, { foreignKey: 'usuario_id' });
+SesionRecordada.belongsTo(Usuario, { foreignKey: 'usuario_id' });
+
 // Un usuario tiene estadísticas por juego (máximo una fila por combinación usuario+juego).
 Usuario.hasMany(Estadistica, { foreignKey: 'usuario_id' });
 Estadistica.belongsTo(Usuario, { foreignKey: 'usuario_id' });
@@ -37,6 +42,7 @@ module.exports = {
     Usuario,
     Juego,
     Tokens,
+    SesionRecordada,
     Partida,
     Estadistica,
     Refran, 
